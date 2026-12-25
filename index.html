@@ -3422,8 +3422,8 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
         'void main(){',
         '  vec3 d = normalize(vDir);',
         '  float h = clamp(d.y, 0.0, 1.0);',
-        '  vec3 col = mix(uHor, uTop, pow(h, 0.62));',
-        '  col = mix(col, uBot, (1.0 - smoothstep(0.0, 0.42, h)) * 0.75);',
+        '  vec3 col = mix(uHor, uTop, pow(h, 0.42));',
+        '  col = mix(col, uBot, (1.0 - smoothstep(0.0, 0.3, h)) * 0.5);',
         '  float sd = max(dot(d, normalize(uSunDir)), 0.0);',
         '  col += uSunCol * (pow(sd, 260.0) * 1.7 + pow(sd, 14.0) * 0.30) * uSunAmt;',
         '  gl_FragColor = vec4(col, 1.0);',
@@ -3456,9 +3456,9 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
     rt.clouds = [];
     for (k = 0; k < 10; k++) {
       var sp = new T.Sprite(cloudMat);
-      var ang = (k / 10) * Math.PI * 2 + rnd() * 0.5, rad = 100 + rnd() * 70;
-      sp.position.set(Math.cos(ang) * rad, 40 + rnd() * 26, Math.sin(ang) * rad);
-      var sc = 44 + rnd() * 44; sp.scale.set(sc * 1.9, sc * 0.86, 1);
+      var ang = (k / 10) * Math.PI * 2 + rnd() * 0.5, rad = 105 + rnd() * 70;
+      sp.position.set(Math.cos(ang) * rad, 13 + rnd() * 20, Math.sin(ang) * rad);
+      var sc = 34 + rnd() * 36; sp.scale.set(sc * 1.9, sc * 0.86, 1);
       sp.userData.v = 0.5 + rnd() * 0.8; sp.userData.ang = ang; sp.userData.rad = rad;
       rt.scene.add(sp); rt.clouds.push(sp);
     }
@@ -4774,7 +4774,7 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
   /*  주인공 — 걷기 캐릭터 · 운전 자동차 · 카메라 · 조작                          */
   /* ------------------------------------------------------------------ */
   var ZONE_SPAWN = [
-    { x: -5, z: 6.3, rot: Math.PI, yaw: 0.05, pitch: 0.4, dist: 11.5 },
+    { x: -5, z: -6.2, rot: Math.PI, yaw: 0.04, pitch: 0.4, dist: 11.5 },
     { x: -10, z: 6.5, rot: Math.PI, yaw: 0.08, pitch: 0.42, dist: 12 },
     { x: -5, z: 2.2, rot: 0, yaw: Math.PI - 0.06, pitch: 0.4, dist: 12.5 }
   ];
