@@ -3246,13 +3246,13 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
   var SEASON_ATM = {
     spring: { skyTop: '#5aa6ee', skyBot: '#ffd4e5', horizon: '#ffe6f0', sunCol: '#fff3e6', sunDir: [0.5, 0.62, 0.42], sunInt: 1.32,
       hemiSky: '#ffeaf4', hemiGnd: '#7fb163', hemiInt: 0.95, fog: '#f6dce8', fogNear: 46, fogFar: 142, exposure: 1.04,
-      cloud: '#ffffff', cloudOp: 0.9, starOp: 0 },
+      cloud: '#ffffff', cloudOp: 0.75, starOp: 0 },
     summer: { skyTop: '#2483dd', skyBot: '#bfeaff', horizon: '#dff5ff', sunCol: '#fff7e2', sunDir: [0.36, 0.8, 0.36], sunInt: 1.62,
       hemiSky: '#cfeaff', hemiGnd: '#5b9848', hemiInt: 0.9, fog: '#d6efff', fogNear: 50, fogFar: 152, exposure: 1.05,
       cloud: '#ffffff', cloudOp: 0.85, starOp: 0 },
-    autumn: { skyTop: '#4b86d4', skyBot: '#ffd39b', horizon: '#ffc47a', sunCol: '#ffd596', sunDir: [-0.62, 0.36, 0.46], sunInt: 1.58,
-      hemiSky: '#ffe0bd', hemiGnd: '#98864a', hemiInt: 0.82, fog: '#ffe0b8', fogNear: 44, fogFar: 136, exposure: 1.1,
-      cloud: '#fff3df', cloudOp: 0.8, starOp: 0 },
+    autumn: { skyTop: '#5b93da', skyBot: '#ffe1ba', horizon: '#ffd49c', sunCol: '#ffd596', sunDir: [-0.62, 0.36, 0.46], sunInt: 1.58,
+      hemiSky: '#ffe0bd', hemiGnd: '#98864a', hemiInt: 0.82, fog: '#ffe2bf', fogNear: 44, fogFar: 136, exposure: 1.1,
+      cloud: '#fff3df', cloudOp: 0.55, starOp: 0 },
     winter: { skyTop: '#5a8ac9', skyBot: '#e2effb', horizon: '#eef7ff', sunCol: '#eef4ff', sunDir: [0.46, 0.5, 0.5], sunInt: 1.15,
       hemiSky: '#e6f1ff', hemiGnd: '#bfd0e0', hemiInt: 1.0, fog: '#e4eff9', fogNear: 44, fogFar: 142, exposure: 1.0,
       cloud: '#ffffff', cloudOp: 0.8, starOp: 0 }
@@ -3458,7 +3458,7 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       var sp = new T.Sprite(cloudMat);
       var ang = (k / 10) * Math.PI * 2 + rnd() * 0.5, rad = 105 + rnd() * 70;
       sp.position.set(Math.cos(ang) * rad, 13 + rnd() * 20, Math.sin(ang) * rad);
-      var sc = 34 + rnd() * 36; sp.scale.set(sc * 1.9, sc * 0.86, 1);
+      var sc = 26 + rnd() * 30; sp.scale.set(sc * 1.9, sc * 0.86, 1);
       sp.userData.v = 0.5 + rnd() * 0.8; sp.userData.ang = ang; sp.userData.rad = rad;
       rt.scene.add(sp); rt.clouds.push(sp);
     }
@@ -4299,7 +4299,7 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
     var N = 34, pos = new Float32Array(N * 3);
     var pg = new T.BufferGeometry(); pg.setAttribute('position', new T.BufferAttribute(pos, 3));
     rt.zoneRes.push(pg);
-    var pm = new T.PointsMaterial({ map: softDotTex(rt, 'jet', '190,235,255'), size: 0.2, transparent: true, opacity: 0.95, depthWrite: false, blending: T.AdditiveBlending });
+    var pm = new T.PointsMaterial({ map: softDotTex(rt, 'jet', '190,235,255'), size: 0.15, transparent: true, opacity: 0.85, depthWrite: false, blending: T.AdditiveBlending });
     rt.zoneRes.push(pm);
     var pts = new T.Points(pg, pm); pts.frustumCulled = false; g.add(pts);
     rt.fountains.push({ pts: pts, N: N, pos: pos, geo: pg });
