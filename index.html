@@ -5095,7 +5095,7 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
   /* ------------------------------------------------------------------ */
   /*  오버레이 UI · 입력                                                    */
   /* ------------------------------------------------------------------ */
-  var UI = {}, opening = false, openSeq = 0;
+  var UI = {}, RT = null, opening = false, openSeq = 0;
 
   function ensureOverlay() {
     if (UI.root) return;
