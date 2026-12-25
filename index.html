@@ -1,0 +1,2715 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>마을건설단</title>
+
+<!-- 홈 화면에 추가(설치)용 웹앱 메타 -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#3f9b4f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="마을건설단">
+<meta name="application-name" content="마을건설단">
+<meta name="description" content="건물을 짓고 마을을 키우는 마을건설단 — 클래식">
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#2f3a2c; --muted:#6e7a68; --paper:#fbfaf3; --card:#ffffff; --line:#dfe3d2;
+  --green:#3f9b4f; --green-d:#2e7a3b; --leaf:#e6f3dc; --red:#d9534f; --gold:#c98a12;
+  --sky:#e8f4f6; --grass:#bfe0a0; --grass2:#b5d995; --river:#8fcbe8; --hill:#cfc29a;
+}
+html,body{height:100%; overflow:hidden; background:#dfe9d8}
+body{font-family:'Noto Sans KR',sans-serif; color:var(--ink); touch-action:manipulation; -webkit-tap-highlight-color:transparent; user-select:none; -webkit-user-select:none}
+button{font-family:inherit; color:inherit; border:none; background:none; cursor:pointer}
+#seasonBadge{padding:6px 12px; border-radius:10px; font-weight:800; font-size:15px; display:flex; align-items:center; gap:5px; white-space:nowrap}
+#seasonBadge.spring{background:#fce7f3; color:#be185d}
+#seasonBadge.summer{background:#fef3c7; color:#b45309}
+#seasonBadge.autumn{background:#ffedd5; color:#c2410c}
+#seasonBadge.winter{background:#e0f2fe; color:#0369a1}
+[hidden]{display:none !important}
+#wrap{position:fixed; inset:0; display:flex; align-items:center; justify-content:center}
+#stage{position:relative; width:1280px; height:720px; background:var(--paper); transform-origin:center; overflow:hidden; flex:0 0 auto}
+.jua{font-family:'Jua','Noto Sans KR',sans-serif; font-weight:400}
+
+/* ---------- 위 칸 ---------- */
+#top{position:absolute; left:0; top:0; width:1280px; height:72px; display:flex; align-items:center; gap:8px; padding:0 14px; background:#fff; border-bottom:2px solid var(--line); z-index:195}
+#vname{font-size:30px; flex:0 1 auto; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:300px}
+.stat{display:flex; align-items:center; gap:5px; background:var(--paper); border:1.5px solid var(--line); border-radius:999px; padding:6px 12px; font-size:19px; white-space:nowrap}
+.stat b{font-weight:900}
+.stat small{font-size:14px; color:var(--muted)}
+#sCoin b{color:var(--gold)}
+#sEnergy.bad{border-color:#f1b5b3; background:#fdeeee}
+#sEnergy.bad b{color:var(--red)}
+.spacer{flex:1}
+.ibtn{width:52px; height:52px; border-radius:14px; background:var(--paper); border:1.5px solid var(--line); font-size:24px}
+
+/* ---------- 지도 ---------- */
+#map{position:absolute; left:20px; top:90px; width:800px; height:600px; border-radius:18px; overflow:hidden; box-shadow:0 0 0 4px #fff, 0 6px 18px rgba(40,60,30,.15); transition:filter .8s}
+#map.smog{filter:saturate(.55) brightness(.94)}
+.tile{position:absolute; width:100px; height:100px; background:var(--grass)}
+.tile.g2{background:var(--grass2)}
+.tile.river{background:var(--river)}
+.tile.river::before{content:'〰️'; position:absolute; left:24px; top:30px; font-size:26px; opacity:.45}
+.tile.hill{background:var(--hill)}
+.tile .hillmk{position:absolute; left:6px; bottom:4px; font-size:20px; opacity:.8}
+.tile .flower{position:absolute; font-size:16px; opacity:.7}
+.tile.fog::after{content:''; position:absolute; inset:0; background:rgba(245,248,240,.62)}
+.tile.can{cursor:pointer}
+.tile.can::after{content:''; position:absolute; inset:8px; border:3px dashed var(--green); border-radius:16px; background:rgba(63,155,79,.12); animation:blink 1.1s ease-in-out infinite}
+@keyframes blink{50%{opacity:.45}}
+.bld{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:56px}
+.bld .badges{position:absolute; left:4px; top:3px; font-size:15px; letter-spacing:-2px}
+.bld.cons{font-size:44px}
+.bar{position:absolute; left:10px; right:10px; bottom:10px; height:12px; border-radius:6px; background:rgba(0,0,0,.18); overflow:hidden}
+.bar i{display:block; height:100%; background:#f0a53a; width:0}
+.left{position:absolute; left:0; right:0; bottom:22px; text-align:center; font-size:15px; font-weight:900; color:#5a4214; text-shadow:0 0 3px #fff, 0 0 3px #fff}
+.evb{position:absolute; right:2px; top:0; width:44px; height:44px; border-radius:50%; background:#fff; border:3px solid #f0a53a; display:flex; align-items:center; justify-content:center; font-size:24px; animation:bob 1.2s ease-in-out infinite; box-shadow:0 3px 8px rgba(0,0,0,.2)}
+@keyframes bob{50%{transform:translateY(-6px)}}
+#fogMsg{position:absolute; left:500px; top:250px; width:300px; text-align:center; font-size:19px; font-weight:700; color:#3d5a6b; background:rgba(255,255,255,.9); border-radius:14px; padding:10px; pointer-events:none}
+.turb{width:62px; height:78px}
+.turb .blades{transform-origin:31px 26px; animation:spin 2.2s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ---------- 오른쪽 칸 ---------- */
+#panel{position:absolute; left:840px; top:90px; width:420px; height:610px; display:flex; flex-direction:column; gap:10px}
+#zones{display:flex; gap:6px}
+#zones button{flex:1; min-height:44px; border-radius:12px; background:#fff; border:2px solid var(--line); font-size:16px; font-weight:700; color:var(--muted); position:relative; white-space:nowrap}
+#zones button.on{background:var(--ink); border-color:var(--ink); color:#fff}
+#zones button.locked:not(.on){background:#f1f1ec}
+#zones .cnt{position:absolute; top:-8px; right:-4px; min-width:24px; height:24px; border-radius:12px; background:#f0a53a; color:#fff; font-size:14px; line-height:24px; padding:0 5px}
+.tile.mount{background:#a9a28f}
+.tile .mountmk{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:50px; opacity:.85}
+.tile.sea{background:#5aa7d6}
+.tile.sea::before{content:'🌊'; position:absolute; left:30px; top:30px; font-size:30px; opacity:.5}
+.tile.sand{background:#ecdcae}
+#buyCard{position:absolute; left:150px; top:90px; width:500px; z-index:5; background:#fff; border-radius:20px; padding:22px 26px; box-shadow:0 10px 30px rgba(0,0,0,.25); text-align:center}
+#buyCard .bh{font-family:'Jua','Noto Sans KR',sans-serif; font-size:34px; color:var(--green-d)}
+#buyCard .bs{font-size:17px; color:var(--muted); margin-top:4px; line-height:1.5; word-break:keep-all}
+#buyCard .bc{margin:14px auto; text-align:left; font-size:18px; line-height:1.8; display:inline-block}
+#buyCard .bc .ok{color:var(--green-d)} #buyCard .bc .no{color:var(--red)}
+#buyCard .gbtn{width:100%}
+#goal{background:#fff; border:2px solid var(--line); border-radius:16px; padding:12px 16px}
+#goal .gh{font-size:15px; color:var(--muted); font-weight:700}
+#goal .gt{font-size:20px; font-weight:900; margin-top:2px; line-height:1.35}
+#goal .gp{font-size:15px; color:var(--green-d); margin-top:3px}
+.tabs{display:flex; gap:6px}
+.tabs button{flex:1; min-height:50px; border-radius:12px; background:#fff; border:2px solid var(--line); font-size:18px; font-weight:700; color:var(--muted); position:relative}
+.tabs button.on{background:var(--green); border-color:var(--green); color:#fff}
+.tabs .cnt{position:absolute; top:-8px; right:-4px; min-width:26px; height:26px; border-radius:13px; background:#f0a53a; color:#fff; font-size:15px; line-height:26px; padding:0 6px}
+#pbody{flex:1; min-height:0; overflow-y:auto; background:#fff; border:2px solid var(--line); border-radius:16px; padding:8px 10px}
+.card{display:flex; align-items:center; gap:10px; width:100%; text-align:left; padding:9px 6px; border-bottom:1px solid var(--line)}
+.card:last-child{border-bottom:none}
+.card .ce{width:54px; height:54px; flex:0 0 54px; border-radius:14px; background:var(--leaf); display:flex; align-items:center; justify-content:center; font-size:32px}
+.card .ct{flex:1; min-width:0}
+.card .ct b{display:block; font-size:18px}
+.card .ct small{display:block; font-size:14px; color:var(--muted); line-height:1.4; word-break:keep-all}
+.card .cc{font-size:17px; font-weight:900; color:var(--gold); white-space:nowrap; text-align:right}
+.card .cc small{display:block; font-size:13px; color:var(--muted); font-weight:500}
+.card.off{opacity:.45}
+.card.lock .cc{color:var(--muted); font-size:14px; font-weight:500; white-space:normal; width:92px}
+.todo{display:flex; align-items:center; gap:12px; padding:12px 6px; border-bottom:1px solid var(--line)}
+.todo .te{font-size:34px}
+.todo .tt{flex:1; font-size:17px; line-height:1.4}
+.todo .tt small{display:block; font-size:14px; color:var(--muted)}
+.gbtn{min-height:50px; padding:0 18px; border-radius:12px; background:var(--green); color:#fff; font-size:18px; font-weight:700}
+.gbtn:disabled{background:#cfd6c7; color:#fff}
+.gbtn.ghost{background:#fff; color:var(--ink); border:2px solid var(--line)}
+.gbtn.red{background:var(--red)}
+.empty{padding:26px 10px; text-align:center; color:var(--muted); font-size:17px; line-height:1.6}
+.rule{padding:10px 6px; font-size:16px; line-height:1.6; border-bottom:1px solid var(--line)}
+.rule b{font-size:18px}
+.rule .ok{color:var(--green-d)} .rule .no{color:#9aa391}
+#placing{position:absolute; left:20px; top:90px; width:800px; display:flex; justify-content:center; pointer-events:none; z-index:40}
+#placing div{margin-top:10px; pointer-events:auto; background:var(--ink); color:#fff; border-radius:999px; padding:8px 8px 8px 20px; display:flex; align-items:center; gap:12px; font-size:18px; box-shadow:0 4px 12px rgba(0,0,0,.25)}
+#placing button{background:rgba(255,255,255,.2); color:#fff; border-radius:999px; min-height:40px; padding:0 16px; font-size:16px; font-weight:700}
+
+/* ---------- 창 ---------- */
+#modal{position:absolute; inset:0; background:rgba(30,40,25,.45); z-index:400; display:flex; align-items:center; justify-content:center}
+#mbox{width:1000px; max-height:680px; overflow-y:auto; background:#fff; border-radius:24px; padding:26px 30px; box-shadow:0 12px 40px rgba(0,0,0,.3); position:relative; animation:pop .2s ease-out}
+@keyframes pop{from{transform:scale(.94); opacity:.4}}
+#mbox h2{font-size:32px; font-weight:400; font-family:'Jua','Noto Sans KR',sans-serif}
+#mbox .sub{font-size:18px; color:var(--muted); margin-top:4px; line-height:1.55}
+.row{display:flex; gap:12px; align-items:center}
+.foot{display:flex; gap:12px; align-items:center; justify-content:flex-end; margin-top:20px}
+.foot .grow{flex:1; font-size:18px; line-height:1.5}
+.big2{display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:20px}
+.pick{border:3px solid var(--line); border-radius:18px; padding:20px; text-align:left; background:#fff; min-height:130px}
+.pick b{display:block; font-size:26px; font-family:'Jua','Noto Sans KR',sans-serif; font-weight:400}
+.pick span{display:block; font-size:17px; color:var(--muted); margin-top:6px; line-height:1.5}
+.cols{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:16px}
+.col{background:var(--paper); border:2px solid var(--line); border-radius:18px; padding:12px}
+.col h3{font-size:22px; font-weight:400; font-family:'Jua','Noto Sans KR',sans-serif}
+.col h3 small{font-family:'Noto Sans KR'; font-size:14px; color:var(--muted); margin-left:4px}
+.col.na{opacity:.35}
+.opt{display:block; width:100%; text-align:left; margin-top:8px; border:2.5px solid var(--line); background:#fff; border-radius:14px; padding:9px 12px; min-height:64px}
+.opt b{font-size:18px}
+.opt span{display:block; font-size:14px; color:var(--muted); line-height:1.4; word-break:keep-all}
+.opt.on{border-color:var(--green); background:var(--leaf)}
+.opt .pr{float:right; font-size:14px; color:var(--gold); font-weight:700}
+.msg{margin-top:14px; border-radius:14px; padding:12px 16px; font-size:18px; line-height:1.55}
+.msg.bad{background:#fdeeee; color:#9b2c29}
+.msg.good{background:var(--leaf); color:var(--green-d)}
+.msg.info{background:var(--sky); color:#2f5563}
+.stamp{position:absolute; right:60px; top:40px; font-family:'Jua','Noto Sans KR',sans-serif; font-size:56px; padding:4px 22px; border:6px solid; border-radius:16px; transform:rotate(-12deg); animation:stamp .35s ease-out}
+.stamp.ok{color:var(--green); border-color:var(--green)}
+.stamp.no{color:var(--red); border-color:var(--red)}
+@keyframes stamp{from{transform:rotate(-12deg) scale(2.2); opacity:0}}
+.rej{margin-top:16px}
+.rej div{display:flex; gap:12px; font-size:19px; line-height:1.55; padding:10px 0; border-bottom:1px solid var(--line)}
+.rej b{flex:0 0 100px; color:var(--red)}
+
+/* 미니 게임 */
+.item{display:flex; align-items:center; gap:18px; margin-top:16px; background:var(--paper); border-radius:18px; padding:14px 20px}
+.item .ie{font-size:72px}
+.item .in{font-size:28px; font-weight:900}
+.item .in small{display:block; font-size:16px; color:var(--muted); font-weight:500}
+.bins{display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-top:14px}
+.bin{min-height:86px; border-radius:16px; border:3px solid var(--line); background:#fff; font-size:18px; font-weight:700}
+.bin span{display:block; font-size:30px}
+.rooms{display:grid; grid-template-columns:repeat(3,150px); gap:12px; justify-content:center; margin-top:16px; background:#8a8f99; padding:16px; border-radius:18px}
+.room{height:110px; border-radius:10px; font-size:44px; display:flex; align-items:center; justify-content:center; background:#3b4150}
+.room.lit{background:#ffe9a3; box-shadow:inset 0 0 20px rgba(255,190,60,.8)}
+.devs{display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:16px}
+.dev{border:3px solid var(--line); border-radius:18px; padding:12px; text-align:center; background:#fff}
+.dev .de{font-size:52px}
+.dev .dn{font-size:17px; font-weight:700; min-height:48px; line-height:1.4; word-break:keep-all}
+.sw{margin-top:8px; width:100%; min-height:54px; border-radius:999px; font-size:19px; font-weight:900; background:#39a14e; color:#fff}
+.sw.off{background:#9aa391}
+.thermo{display:flex; align-items:center; justify-content:center; gap:30px; margin-top:18px}
+.thermo .tv{font-size:90px; font-family:'Jua','Noto Sans KR',sans-serif; min-width:220px; text-align:center}
+.thermo button{width:96px; height:96px; border-radius:50%; font-size:44px; background:var(--paper); border:3px solid var(--line)}
+
+/* 재난 · 수리 · 고르기 */
+#nowDis{font-size:16px; font-weight:700; color:#9b2c29; background:#fdeeee; border:1.5px solid #f1b5b3; border-radius:999px; padding:6px 14px; white-space:nowrap}
+#map.dark{filter:brightness(.62) saturate(.7)}
+.tile.hurt{background:#e8d9c9}
+.tile.idle .bld{filter:grayscale(.9) opacity(.6)}
+#crisis{position:absolute; left:20px; top:636px; width:800px; display:flex; justify-content:center; z-index:30; pointer-events:none}
+#crisis div{pointer-events:auto; cursor:pointer; max-width:780px; border-radius:16px; padding:9px 18px; font-size:17px; font-weight:700; line-height:1.4; text-align:center; color:#fff; box-shadow:0 4px 14px rgba(0,0,0,.25); word-break:keep-all}
+#crisis.warn div{background:#c98a12}
+#crisis.bad div{background:var(--red); animation:blink 1.1s ease-in-out infinite}
+#crisis.wait div{background:#5a6f80}
+#crisis.back div{background:var(--green)}
+.card.must{background:#fdeeee; box-shadow:inset 4px 0 0 var(--red)}
+.tile.hurt .bld{filter:grayscale(.85) brightness(.9); transform:rotate(-4deg)}
+.tile .hurtmk{position:absolute; left:3px; bottom:2px; font-size:22px; z-index:2; filter:drop-shadow(0 1px 2px #fff)}
+.tile.hurt::after{content:''; position:absolute; inset:0; background:repeating-linear-gradient(45deg,rgba(217,83,79,.13) 0 10px,transparent 10px 20px)}
+.evb.fix{border-color:var(--red); animation:shake .5s ease-in-out infinite}
+@keyframes shake{25%{transform:rotate(-9deg)}75%{transform:rotate(9deg)}}
+.todo.fix{background:#fdf2f1; border-radius:12px}
+.dishd{display:flex; align-items:center; gap:20px; margin-bottom:6px}
+.dishd .dise{font-size:74px; flex:0 0 auto; animation:wob 1.6s ease-in-out infinite}
+@keyframes wob{25%{transform:rotate(-7deg) scale(1.06)}75%{transform:rotate(7deg) scale(1.06)}}
+.disask{margin-top:16px; font-size:23px; font-weight:700; line-height:1.5; background:var(--sky); color:#2f5563; border-radius:14px; padding:14px 18px; word-break:keep-all}
+.disopts{display:flex; flex-direction:column; gap:10px; margin-top:14px}
+.disopt{text-align:left; border:3px solid var(--line); border-radius:16px; background:#fff; padding:15px 18px; font-size:20px; line-height:1.45; word-break:keep-all; min-height:64px}
+.disopt.no{border-color:#f1b5b3; background:#fdeeee; color:#9b2c29; opacity:.65}
+.qopts{display:flex; flex-direction:column; gap:10px; margin-top:14px}
+.qopt{display:flex; align-items:center; gap:16px; text-align:left; border:3px solid var(--line); border-radius:16px; background:#fff; padding:12px 16px; min-height:74px}
+.qopt .qe{font-size:40px; flex:0 0 auto}
+.qopt b{font-size:20px; font-weight:700; line-height:1.45; word-break:keep-all}
+.qopt.no{border-color:#f1b5b3; background:#fdeeee; opacity:.6}
+.pick.fix{min-height:120px}
+.pick.fix.on{border-color:var(--green); background:var(--leaf)}
+.pick:disabled{opacity:.45}
+.panelg{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:16px; background:#2f3d4a; padding:12px; border-radius:16px}
+.pcell{height:84px; border-radius:8px; background:#4a7fa5; border:2px solid #395f7c; box-shadow:inset 0 0 12px rgba(255,255,255,.25)}
+.pcell.dirty{background:#8d7f63; border-color:#6f6350; box-shadow:inset 0 0 14px rgba(60,48,30,.5)}
+
+/* ---- 노동: 문지르기 ---- */
+.scrubg{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:14px; padding:12px; border-radius:16px; touch-action:none; user-select:none; -webkit-user-select:none}
+.scell{height:78px; border-radius:8px; border:2px solid transparent; transition:background .12s, box-shadow .12s; position:relative; touch-action:none}
+/* 깨끗해진 칸 = 안쪽에 하얀 빛 · 남은 겹은 두께만큼 테두리가 굵어진다(흰 눈도 겹이 보이게) */
+.scell.d1{box-shadow:inset 0 0 0 3px rgba(0,0,0,.10), inset 0 2px 7px rgba(0,0,0,.10)}
+.scell.d2{box-shadow:inset 0 0 0 7px rgba(0,0,0,.13), inset 0 3px 10px rgba(0,0,0,.16)}
+.scell.d3{box-shadow:inset 0 0 0 12px rgba(0,0,0,.16), inset 0 4px 13px rgba(0,0,0,.22)}
+.scrubg.snow{background:#4a5b6b}
+.scrubg.snow .scell{background:#6f6255; border-color:#544a40}
+.scrubg.snow .scell.d1{background:#c6d9e6; border-color:#9db7c8}
+.scrubg.snow .scell.d2{background:#e4eef5; border-color:#b4cbda}
+.scrubg.snow .scell.d3{background:#fff; border-color:#c6dae7}
+.scrubg.leaf{background:#5a5348}
+.scrubg.leaf .scell{background:#8aa0b8; border-color:#63788e}
+.scrubg.leaf .scell.d1{background:#d8bb80; border-color:#a98c52}
+.scrubg.leaf .scell.d2{background:#b3853f; border-color:#8e682d}
+.scrubg.leaf .scell.d3{background:#8e6027; border-color:#6d481a}
+
+.scrubg.soot{background:#3b3430}
+.scrubg.soot .scell{background:#f0e3cd; border-color:#c9b697}
+.scrubg.soot .scell.d1{background:#9c8d84; border-color:#6f635b}
+.scrubg.soot .scell.d2{background:#5d534d; border-color:#443c37}
+.scrubg.soot .scell.d3{background:#2b2623; border-color:#171412}
+.scrubg.wall{background:#5c6670}
+.scrubg.wall .scell{background:#f3efe6; border-color:#d3cdc0}
+.scrubg.wall .scell.d1{background:#c4bdaf; border-color:#a9a294}
+.scrubg.wall .scell.d2{background:#a29a8b; border-color:#847d70}
+.scrubg.wall .scell.d3{background:#7e766a; border-color:#625c52}
+.scell.crack::after{content:''; position:absolute; left:14%; top:10%; width:3px; height:80%; background:#3d3a35; transform:rotate(22deg); border-radius:2px; box-shadow:6px 12px 0 -1px #3d3a35, 12px 26px 0 -1px #3d3a35}
+
+/* ---- 노동: 꾹 눌러 채우기 ---- */
+.holdw{margin-top:14px; touch-action:none; user-select:none; -webkit-user-select:none}
+.holdg{display:grid; grid-template-columns:repeat(auto-fit,minmax(118px,1fr)); gap:12px}
+.hpt{position:relative; height:118px; border-radius:16px; border:3px solid var(--line); background:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; overflow:hidden; touch-action:none}
+.hpt .hfill{position:absolute; left:0; bottom:0; width:100%; height:0%; background:linear-gradient(#8fce7a,#5fae4c); transition:height .06s linear}
+.hpt .hin{position:relative; z-index:1; font-size:38px; line-height:1}
+.hpt .hlb{position:relative; z-index:1; font-size:15px; font-weight:700; color:var(--muted)}
+.hpt.on{border-color:var(--green); box-shadow:0 0 0 4px rgba(63,155,79,.18)}
+.hpt.on .hlb{color:var(--green-d)}
+.hpt.full{border-color:var(--green); background:var(--leaf)}
+.hpt.full .hfill{background:#bfe3a4}
+
+/* ---- 노동: 연타 ---- */
+.pumpw{margin-top:14px; text-align:center; user-select:none; -webkit-user-select:none}
+.pumpbar{height:34px; border-radius:999px; background:#e6eef3; border:3px solid var(--line); overflow:hidden; margin-bottom:14px}
+.pumpbar i{display:block; height:100%; width:0%; background:linear-gradient(90deg,#7fc2e0,#4a9fd0); transition:width .1s linear}
+.pumpbtn{width:100%; min-height:150px; border-radius:22px; border:4px solid var(--green); background:var(--leaf); font-family:inherit; font-size:34px; font-weight:700; color:var(--green-d); touch-action:manipulation}
+.pumpbtn:active{transform:translateY(4px); background:#cfe9bb}
+.worknote{margin-top:12px; font-size:18px; color:var(--muted); line-height:1.5; word-break:keep-all}
+
+#toast{position:absolute; left:50%; top:84px; transform:translate(-50%,-10px); z-index:200; background:var(--ink); color:#fff; font-size:20px; padding:12px 24px; border-radius:999px; opacity:0; transition:all .25s; pointer-events:none; white-space:nowrap}
+#toast.on{opacity:1; transform:translate(-50%,0)}
+
+/* 시작 화면 */
+#start{position:absolute; inset:0; z-index:300; background:linear-gradient(#e8f4f6,#dff0cf); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px}
+#start h1{font-family:'Jua','Noto Sans KR',sans-serif; font-weight:400; font-size:58px; color:var(--green-d); line-height:1.1}
+#start .sub{font-size:21px; color:var(--muted); text-align:center; line-height:1.55}
+#start input{font-family:inherit; font-size:26px; text-align:center; width:330px; padding:10px; border-radius:14px; border:3px solid var(--line)}
+#start .gbtn{min-height:70px; font-size:28px; padding:0 50px; border-radius:18px; margin-top:8px}
+#qrBox{position:absolute; right:24px; bottom:22px; width:230px; word-break:keep-all; text-align:center; font-size:15px; color:var(--muted); line-height:1.4}
+#qr{width:190px; margin:0 auto 6px; background:#fff; border-radius:14px; padding:8px; box-shadow:0 2px 8px rgba(0,0,0,.08)}
+#qr svg{display:block; width:100%; height:auto}
+#qr{cursor:zoom-in}
+/* QR 크게 보기 — 작은 QR 을 누르면 화면 가득. 교실 TV·멀리서 찍을 때. 아무 데나 누르면 닫힌다.
+   ⚠ #qrBig 을 #wrap 안으로 옮기지 말 것 — #stage 의 transform:scale 때문에 fixed 가 무대에 갇힌다.
+   ⚠ 큰 QR 둘레의 흰 여백(padding)을 없애지 말 것 — 여백이 없으면 인식이 떨어진다. */
+#qrBig{display:none; position:fixed; inset:0; z-index:9999; background:rgba(16,24,32,.95); flex-direction:column; align-items:center; justify-content:center; gap:16px; padding:22px; cursor:zoom-out}
+#qrBig.on{display:flex}
+#qrBig svg{width:min(80vw,80vh); height:auto; background:#fff; padding:18px; border-radius:18px; box-sizing:border-box}
+#qrBig .u{font-size:14px; color:#a9c7d8; word-break:break-all; text-align:center}
+#qrBig .x{font-size:15px; color:#7e94a5}
+#start .scene{font-size:64px; letter-spacing:8px}
+
+/* =====================================================================
+   2026-12 업데이트 — 세이브 슬롯 · 샌드박스
+   ===================================================================== */
+/* ---------- 시작 화면: 슬롯 · 모드 고르기 ---------- */
+#start{gap:10px}
+#start .scene{font-size:44px; letter-spacing:6px}
+.slotrow{display:flex; gap:12px; justify-content:center; align-items:stretch; width:100%; margin-top:4px}
+.slot{width:262px; min-height:146px; background:#fff; border:2.5px solid var(--line); border-radius:16px; padding:9px 12px 10px; text-align:left; display:flex; flex-direction:column; gap:2px; box-shadow:0 3px 10px rgba(40,60,30,.07)}
+.slot.empty{border-style:dashed; background:rgba(255,255,255,.55); box-shadow:none}
+.slot .sn{font-size:13px; font-weight:900; color:var(--green-d); letter-spacing:.5px}
+.slot .sname{font-size:20px; font-weight:900; font-family:'Jua','Noto Sans KR',sans-serif; line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.slot.empty .sname{color:var(--muted); font-weight:400}
+.slot .smeta{font-size:13px; color:var(--muted); line-height:1.45; word-break:keep-all}
+.slot .smeta .when{font-size:12px; color:#9aa391}
+.slot .sbtns{display:flex; gap:5px; margin-top:auto; padding-top:6px}
+.slot .sbtns button{flex:1; min-height:34px; border-radius:9px; font-size:14px; font-weight:700; background:var(--paper); border:1.5px solid var(--line); white-space:nowrap}
+.slot .sbtns button.pri{background:var(--green); color:#fff; border-color:var(--green)}
+.slot .sbtns button.del{flex:0 0 36px; color:var(--red); font-size:15px}
+.slot .sbtns button.arm{background:#fdeeee; color:#9b2c29; border-color:#f1b5b3}
+#newgame{display:flex; flex-direction:column; gap:7px; align-items:center; margin-top:2px}
+.ngline{display:flex; gap:7px; align-items:center; flex-wrap:wrap; justify-content:center}
+.ngbtn{min-height:44px; padding:0 15px; border-radius:12px; background:#fff; border:2.5px solid var(--line); font-size:17px; font-weight:700; color:var(--muted)}
+.ngbtn.on{background:var(--green); border-color:var(--green); color:#fff}
+.nglb{font-size:15px; font-weight:700; color:var(--muted)}
+#start .gbtn{min-height:52px; font-size:22px; padding:0 34px; border-radius:14px}
+#start #bStart{min-height:56px; font-size:24px; padding:0 32px}
+
+/* ---------- 시작 화면 안내 ---------- */
+.picknote{font-size:15px; color:var(--muted); text-align:center; line-height:1.4; word-break:keep-all; max-width:780px}
+.lockNote{font-size:15px; color:var(--muted); line-height:1.45; word-break:keep-all}
+
+/* ---------- 샌드박스 툴바 ---------- */
+#sbBar{display:flex; flex-direction:column; gap:5px; align-items:stretch; background:#fffaea; border:2px solid #e8d9a8; border-radius:14px; padding:7px 9px}
+.sbrow{display:flex; gap:5px; align-items:center; flex-wrap:nowrap}
+#sbBar .sbt{font-size:14px; font-weight:900; color:#8a6a12; white-space:nowrap; margin-right:2px}
+#sbBar button{min-height:32px; padding:0 9px; border-radius:9px; background:#fff; border:1.5px solid #e8d9a8; font-size:14px; font-weight:700; color:var(--ink); white-space:nowrap}
+#sbBar button.on{background:var(--green); color:#fff; border-color:var(--green)}
+#sbBar b{font-size:15px; color:#8a5a2a; min-width:30px; text-align:center}
+
+/* ---------- 설정 창: 나가기 버튼 ---------- */
+.exitbox{margin-top:14px; border-radius:16px; padding:11px 16px 12px; background:#f4f7f1; border:2px solid var(--line)}
+.exitbox .exlb{font-size:15px; font-weight:900; color:var(--muted); margin-bottom:8px}
+.exitbtns{display:flex; gap:10px}
+.exitbtns .gbtn{flex:1; min-width:0; min-height:56px; font-size:19px; white-space:nowrap}
+.exitbox .exnote{font-size:14px; color:var(--muted); line-height:1.45; margin-top:8px; word-break:keep-all}
+
+/* ---------- 2026-12-25c — ☁️ 게스트 · Firebase 로그인 · 클라우드 저장 ---------- */
+.acpill{position:absolute; right:24px; top:18px; display:inline-flex; align-items:center; gap:8px; min-height:46px; padding:0 20px; border-radius:999px; background:#fff; border:2px solid #bcd9b3; box-shadow:0 4px 12px rgba(40,60,30,.12); font-size:18px; font-weight:800; color:var(--green-d); white-space:nowrap; z-index:5}
+.acpill:hover{background:#f4fbf1}
+.acpill:active{transform:scale(.98)}
+.acpill .acsub{font-size:13px; color:var(--muted); font-weight:700}
+.acpill.on{border-color:#86c393; background:#eef9eb}
+.acpill.err{border-color:#f0b0a5; background:#fff4f1; color:#9b2c29}
+.cloudentry{display:flex; align-items:center; gap:12px; margin-top:12px; background:linear-gradient(90deg,#f1f9ee,#f8fcff); border:2px solid #bfdcc4; border-radius:16px; padding:10px 14px}
+.cloudentry.compact{padding:8px 12px; margin-top:8px}
+.cloudentry .ceico{font-size:30px; flex:0 0 auto; line-height:1}
+.cloudentry .cetxt{flex:1; min-width:0}
+.cloudentry .cetxt b{display:block; font-size:17px; font-weight:900; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.cloudentry .cetxt small{display:block; font-size:13px; color:var(--muted); margin-top:2px; line-height:1.35; word-break:keep-all}
+.cloudentry .gbtn{min-height:44px; height:44px; padding:0 16px; font-size:16px; white-space:nowrap; flex:0 0 auto}
+.acgrid{display:grid; grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr); gap:14px; margin-top:14px}
+.acbox{min-width:0; background:#fff; border:2px solid var(--line); border-radius:18px; padding:16px 18px}
+.acbox h3{font-size:21px; font-family:'Jua','Noto Sans KR',sans-serif; font-weight:400; margin-bottom:8px}
+.acbox p{font-size:15.5px; color:var(--muted); line-height:1.55; word-break:keep-all}
+.acnote{font-size:13px; color:var(--muted); line-height:1.45; margin-top:8px; word-break:keep-all}
+.ac-google{display:flex; align-items:center; justify-content:center; gap:10px; width:100%; min-height:52px; border-radius:14px; background:#fff; border:2px solid #cfd8c8; font-size:19px; font-weight:900; box-shadow:0 2px 0 #dce4d6; margin-top:10px}
+.ac-google:hover{background:#f7faf5}
+.ac-google:active{transform:translateY(1px)}
+.ac-google:disabled{opacity:.55}
+.ac-google .g{font-family:Arial,sans-serif; font-weight:900; color:#4285F4; font-size:22px}
+.actabs{display:flex; gap:6px; background:var(--paper); border:1.5px solid var(--line); border-radius:12px; padding:4px}
+.actabs button{flex:1; min-height:40px; border-radius:9px; font-size:15px; font-weight:800; color:var(--muted)}
+.actabs button.on{background:#fff; color:var(--green-d); box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.acfield{display:block; margin-top:10px}
+.acfield span{display:block; font-size:13px; font-weight:800; color:var(--muted); margin-bottom:4px}
+.acfield input{width:100%; min-height:46px; border:2px solid var(--line); border-radius:12px; padding:0 12px; font-family:inherit; font-size:17px; color:var(--ink); background:#fff; user-select:text; -webkit-user-select:text}
+.acfield input:focus{outline:none; border-color:#7fbf8a; box-shadow:0 0 0 3px rgba(127,191,138,.18)}
+.acbtn{width:100%; min-height:48px; border-radius:13px; font-size:18px; font-weight:900; margin-top:12px; background:var(--green); color:#fff; border:2px solid var(--green); padding:0 14px}
+.acbtn:hover{filter:brightness(1.03)}
+.acbtn:active{transform:translateY(1px)}
+.acbtn:disabled{opacity:.5; cursor:default}
+.acbtn.ghost{background:#fff; color:var(--green-d); border-color:#bcd9b3}
+.acbtn.blue{background:#2f6fa8; border-color:#2f6fa8}
+.acbtn.red{background:#fff4f1; color:#9b2c29; border-color:#efb5ab}
+.aclink{display:inline-block; margin-top:8px; font-size:14px; font-weight:800; color:#2f6fa8; text-decoration:underline; min-height:32px; padding:4px 2px}
+.aclink:disabled{opacity:.5}
+.acmsg{margin-top:10px; border-radius:12px; padding:9px 12px; font-size:14.5px; line-height:1.5; word-break:keep-all}
+.acmsg.err{background:#fdeeee; color:#9b2c29; border:1.5px solid #f1c0ba}
+.acmsg.ok{background:var(--leaf); color:var(--green-d); border:1.5px solid #bcd9b3}
+.acmsg.info{background:var(--sky); color:#2f5563; border:1.5px solid #b9d9e5}
+.achero{display:flex; align-items:center; gap:14px; background:linear-gradient(135deg,#eff9ec,#f2f9ff); border:2px solid #bcd9c1; border-radius:18px; padding:14px 16px; margin-top:14px}
+.achero .acav{width:56px; height:56px; border-radius:50%; background:var(--green); color:#fff; display:flex; align-items:center; justify-content:center; font-size:26px; font-weight:900; flex:0 0 auto}
+.achero .acwho{flex:1; min-width:0}
+.achero .acwho b{display:block; font-size:21px; font-weight:900; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.achero .acwho small{display:block; font-size:14px; color:var(--muted); margin-top:2px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.acstat{flex:0 0 auto; text-align:right}
+.acstat b{display:block; font-size:16px; color:var(--green-d); white-space:nowrap}
+.acstat small{display:block; font-size:12.5px; color:var(--muted); margin-top:2px; white-space:nowrap}
+.acstat.off b{color:#b0681a}.acstat.err b{color:#9b2c29}.acstat.sync b{color:#2f6fa8}
+.acslots{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-top:12px}
+.acslot{min-width:0; background:var(--paper); border:2px solid var(--line); border-radius:14px; padding:10px 12px}
+.acslot .sn{font-size:12.5px; font-weight:900; color:var(--green-d)}
+.acslot b{display:block; font-size:17px; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.acslot small{display:block; font-size:12px; color:var(--muted); line-height:1.4; margin-top:2px}
+.acslot.empty{opacity:.65; border-style:dashed}
+.acslot.cloudonly{border-color:#a9cbe5; background:#f2f9ff}
+.acbtns{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-top:14px}
+.acbtns .acbtn{margin-top:0}
+.acconflict{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:14px}
+.acconflict .acbox{padding:12px 14px; background:var(--paper)}
+.acconflict .acbox h3{font-size:18px; margin-bottom:4px}
+.acconflict .acbox.cloud{background:#f2f9ff; border-color:#a9cbe5}
+.acconflict .acbox.device{background:#f3faf0; border-color:#9dcc92}
+.acslotrow{font-size:14px; line-height:1.5; padding:7px 0; border-bottom:1px dashed var(--line)}
+.acslotrow:last-child{border-bottom:none}
+.acslotrow b{font-size:15px; display:block}
+.acslotrow small{display:block; color:var(--muted); font-size:12.5px; margin-top:1px}
+.acchoice{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:14px}
+.acchoice .acbtn{min-height:64px; line-height:1.3; padding:8px 12px; font-size:17px; margin-top:0}
+.acspinner{display:inline-block; width:16px; height:16px; border:3px solid #cfe0d2; border-top-color:var(--green); border-radius:50%; animation:acspin .8s linear infinite; vertical-align:-2px; margin-right:6px}
+@keyframes acspin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+  <div id="top">
+    <div id="vname" class="jua">우리 마을</div>
+    <div class="stat" id="sCoin">🪙 <b id="vCoin">0</b><small id="vRate"></small></div>
+    <div class="stat">👥 <b id="vRes">0</b><small id="vJobs"></small></div>
+    <div class="stat" id="sEnergy">⚡ <b id="vEnergy">0</b><small id="vEnergySub"></small></div>
+    <div class="spacer"></div>
+    <div id="nowDis" hidden></div>
+    <div id="seasonBadge" class="spring">🌸 봄 1:30</div>
+    <button class="ibtn" id="bSet">⚙️</button>
+  </div>
+  <div id="map"></div>
+  <div id="crisis" hidden><div data-act="needs"></div></div>
+  <div id="placing" hidden><div><span id="placeTxt"></span><button data-act="cancelPlace">그만</button></div></div>
+  <div id="panel">
+    <div id="sbBar" hidden></div>
+    <div id="zones"></div>
+    <div id="goal"></div>
+    <div class="tabs">
+      <button data-tab="build" class="on">🏗️ 짓기</button>
+      <button data-tab="todo">🌱 할 일<span class="cnt" id="todoCnt" hidden>0</span></button>
+      <button data-tab="rule">📋 기준</button>
+    </div>
+    <div id="pbody"></div>
+  </div>
+  <div id="modal" hidden><div id="mbox"></div></div>
+  <div id="toast"></div>
+  <div id="start">
+    <button id="startAccountBtn" class="acpill" data-act="openAccount" title="게스트 모드 — 이 기기에만 저장돼요. 로그인하면 여러 기기에서 이어할 수 있어요.">☁️ <span id="startAccountTxt">클라우드 저장 · 로그인</span><span class="acsub">게스트</span></button>
+    <div class="scene">🏠🌳☀️🏫🌉</div>
+    <h1>마을건설단</h1>
+    <div class="sub" id="startSub">건물을 짓고 주민과 함께 마을을 키워요. 계절이 바뀌고 재난이 찾아와요.</div>
+    <div id="slots" class="slotrow"></div>
+    <div id="newgame">
+      <div class="ngline">
+        <span class="nglb">놀이 방식</span>
+        <button class="ngbtn on" data-mode="normal">🙂 일반 모드</button>
+        <button class="ngbtn" data-mode="sandbox">🧪 샌드박스</button>
+      </div>
+      <div class="ngline">
+        <input id="nameIn" maxlength="10" placeholder="우리 마을 이름">
+        <button class="gbtn" id="bStart">새 마을 시작</button>
+      </div>
+      <div id="pickNote" class="picknote"></div>
+    </div>
+    <button class="gbtn ghost" id="bGuide">📖 게임 안내 — 마을은 이렇게 키워요</button>
+    <div id="qrBox"><div id="qr"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 41 41" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h41v41H0z"/><path stroke="#000000" d="M4 4.5h7M14 4.5h1M20 4.5h1M23 4.5h6M30 4.5h7M4 5.5h1M10 5.5h1M14 5.5h1M19 5.5h1M22 5.5h1M30 5.5h1M36 5.5h1M4 6.5h1M6 6.5h3M10 6.5h1M12 6.5h2M18 6.5h1M25 6.5h2M28 6.5h1M30 6.5h1M32 6.5h3M36 6.5h1M4 7.5h1M6 7.5h3M10 7.5h1M12 7.5h3M16 7.5h1M19 7.5h1M22 7.5h2M26 7.5h2M30 7.5h1M32 7.5h3M36 7.5h1M4 8.5h1M6 8.5h3M10 8.5h1M12 8.5h1M15 8.5h1M18 8.5h3M24 8.5h4M30 8.5h1M32 8.5h3M36 8.5h1M4 9.5h1M10 9.5h1M12 9.5h4M18 9.5h1M23 9.5h1M25 9.5h2M30 9.5h1M36 9.5h1M4 10.5h7M12 10.5h1M14 10.5h1M16 10.5h1M18 10.5h1M20 10.5h1M22 10.5h1M24 10.5h1M26 10.5h1M28 10.5h1M30 10.5h7M12 11.5h1M14 11.5h2M18 11.5h1M20 11.5h1M23 11.5h3M28 11.5h1M4 12.5h1M6 12.5h5M13 12.5h2M17 12.5h2M20 12.5h2M23 12.5h1M30 12.5h5M4 13.5h1M8 13.5h2M11 13.5h1M15 13.5h1M17 13.5h1M20 13.5h9M30 13.5h2M33 13.5h4M6 14.5h2M9 14.5h4M14 14.5h8M29 14.5h1M32 14.5h1M34 14.5h2M4 15.5h2M7 15.5h1M12 15.5h1M17 15.5h1M20 15.5h3M24 15.5h3M29 15.5h2M32 15.5h4M4 16.5h1M8 16.5h4M13 16.5h2M18 16.5h3M24 16.5h1M26 16.5h1M28 16.5h2M31 16.5h3M35 16.5h2M5 17.5h4M12 17.5h4M17 17.5h1M19 17.5h1M22 17.5h1M25 17.5h1M27 17.5h1M30 17.5h1M33 17.5h4M7 18.5h1M9 18.5h4M16 18.5h7M24 18.5h1M28 18.5h3M35 18.5h1M4 19.5h2M8 19.5h2M12 19.5h2M16 19.5h4M22 19.5h1M25 19.5h1M29 19.5h3M33 19.5h2M6 20.5h1M8 20.5h1M10 20.5h1M12 20.5h1M15 20.5h1M17 20.5h3M21 20.5h2M24 20.5h1M27 20.5h1M29 20.5h1M31 20.5h2M36 20.5h1M4 21.5h1M7 21.5h1M12 21.5h2M15 21.5h2M18 21.5h1M20 21.5h1M22 21.5h3M26 21.5h6M33 21.5h2M36 21.5h1M5 22.5h1M7 22.5h1M10 22.5h2M13 22.5h3M17 22.5h4M22 22.5h1M24 22.5h2M29 22.5h1M31 22.5h2M34 22.5h1M4 23.5h6M15 23.5h1M18 23.5h1M20 23.5h1M25 23.5h3M29 23.5h1M31 23.5h4M36 23.5h1M4 24.5h2M10 24.5h4M16 24.5h2M22 24.5h2M26 24.5h1M28 24.5h1M31 24.5h3M35 24.5h2M4 25.5h1M6 25.5h3M12 25.5h1M15 25.5h1M17 25.5h1M19 25.5h3M24 25.5h1M27 25.5h1M30 25.5h1M36 25.5h1M4 26.5h1M8 26.5h6M15 26.5h3M21 26.5h1M23 26.5h1M25 26.5h1M29 26.5h1M31 26.5h1M33 26.5h3M4 27.5h1M6 27.5h4M12 27.5h1M15 27.5h2M18 27.5h1M20 27.5h1M22 27.5h4M27 27.5h4M32 27.5h4M4 28.5h1M6 28.5h1M10 28.5h1M16 28.5h2M21 28.5h1M23 28.5h1M28 28.5h5M12 29.5h3M16 29.5h2M21 29.5h5M27 29.5h2M32 29.5h1M34 29.5h1M36 29.5h1M4 30.5h7M13 30.5h3M19 30.5h3M24 30.5h1M27 30.5h2M30 30.5h1M32 30.5h1M34 30.5h2M4 31.5h1M10 31.5h1M12 31.5h2M15 31.5h2M18 31.5h1M20 31.5h9M32 31.5h4M4 32.5h1M6 32.5h3M10 32.5h1M12 32.5h4M17 32.5h2M20 32.5h1M28 32.5h6M35 32.5h1M4 33.5h1M6 33.5h3M10 33.5h1M12 33.5h2M17 33.5h1M19 33.5h1M21 33.5h2M27 33.5h1M29 33.5h1M32 33.5h2M35 33.5h2M4 34.5h1M6 34.5h3M10 34.5h1M12 34.5h2M18 34.5h3M22 34.5h1M24 34.5h1M26 34.5h6M34 34.5h1M4 35.5h1M10 35.5h1M13 35.5h1M15 35.5h1M17 35.5h3M23 35.5h3M29 35.5h2M32 35.5h3M4 36.5h7M12 36.5h1M14 36.5h3M18 36.5h2M21 36.5h1M23 36.5h1M26 36.5h4M31 36.5h1M35 36.5h1"/></svg></div><div>📱 태블릿 카메라로 찍어서 열기<br>(누르면 크게)</div></div>
+  </div>
+</div></div>
+
+<script>
+'use strict';
+/* =====================================================================
+   데이터 — 교과서 74~77쪽
+   ===================================================================== */
+const COLS = 8, ROWS = 6, RIVER = 4, ZT = COLS * ROWS, TILES = ZT * 3;   // 구역 셋 — 칸 번호 i 는 구역 * 48 + 구역 안 번호
+// 바람이 센 언덕 — 풍력 발전기가 두 배. 2구역(산 너머)은 언덕이 많다
+const HILLS = new Set([6, 7, 15, 40, 48 + 2, 48 + 3, 48 + 11, 48 + 20, 48 + 29, 48 + 37, 48 + 46, 48 + 47]);
+const FLOWERS = { 1: 20, 10: 60, 19: 40, 26: 70, 33: 20, 44: 55, 13: 30, 30: 65, 37: 15 };
+
+// kind: bld = 건축(세 단계 설계) / civ = 토목·발전(지을 때만)
+const ST = {
+  house:   { e: '🏠', n: '주택', kind: 'bld', cost: 120, time: 45, res: 4, use: 3,
+             desc: '주민 4명이 살아요 · 에너지 3' },
+  shop:    { e: '🏪', n: '마을 가게', kind: 'bld', cost: 150, time: 60, jobs: 5, use: 3,
+             desc: '필수 · 장 볼 곳 · 일자리 5개 · 에너지 3' },
+  bridge:  { e: '🌉', n: '다리', kind: 'civ', cost: 250, time: 90, on: 'river',
+             desc: '강 위에만 · 강 건너 땅이 열려요' },
+  water:   { e: '🚰', n: '정수장', kind: 'civ', cost: 300, time: 90, jobs: 2, use: 2, need: { house: 1 },
+             desc: '필수 · 깨끗한 물 · 일자리 2 · 에너지 2' },
+  clinic:  { e: '🏥', n: '보건소', kind: 'bld', cost: 350, time: 120, jobs: 3, use: 3, need: { house: 2 },
+             desc: '필수 · 아픈 주민 진료 · 일자리 3 · 에너지 3' },
+  fire:    { e: '🚒', n: '소방서', kind: 'bld', cost: 300, time: 90, jobs: 2, use: 2, need: { house: 2 },
+             desc: '필수 · 화재 피해 줄임 · 일자리 2 · 에너지 2' },
+  school:  { e: '🏫', n: '학교', kind: 'bld', cost: 550, time: 180, jobs: 3, use: 4, bonus: .3, need: { house: 2 }, serve: 16,
+             emptySay: '💤 다닐 학생이 없는 빈 학교예요. 학교 하나가 <b>주민 16명</b>까지 맡아요 — 남는 학교는 수입도 일자리도 없이 <b>에너지만 써요.</b>',
+             desc: '마을 수입 +30% · 일자리 3 · 에너지 4 · 주민 16명마다 하나' },
+  bike:    { e: '🚲', n: '자전거 도로', kind: 'civ', cost: 150, time: 40, save: 2, need: { house: 1 },
+             desc: '차 대신 자전거 · 마을 에너지 -2' },
+  recycle: { e: '♻️', n: '재활용 센터', kind: 'bld', cost: 450, time: 120, jobs: 4, use: 3, need: { shop: 1 },
+             desc: '필수 · 쓰레기 처리 · 일자리 4 · 에너지 3' },
+  wind:    { e: '', n: '풍력 발전기', kind: 'civ', cost: 350, time: 60, prod: 5, need: { house: 1 },
+             desc: '에너지 +5 · 언덕에 세우면 +10' },
+  dam:     { e: '💧', n: '작은 수력 발전 둑', kind: 'civ', cost: 450, time: 120, prod: 6, on: 'river', need: { school: 1 },
+             desc: '강 위에만 · 흐르는 물로 에너지 +6' },
+  library: { e: '🏛️', n: '도서관', kind: 'bld', cost: 600, time: 180, jobs: 2, use: 3, bonus: .2, need: { school: 1 }, serve: 24,
+             emptySay: '💤 찾아오는 사람이 없는 빈 도서관이에요. 도서관 하나가 <b>주민 24명</b>까지 맡아요 — 남는 도서관은 <b>에너지만 써요.</b>',
+             desc: '마을 수입 +20% · 일자리 2 · 에너지 3 · 주민 24명마다 하나' },
+  apt:     { e: '🏢', n: '아파트', kind: 'bld', cost: 750, time: 240, res: 12, use: 8, need: { school: 1 },
+             desc: '주민 12명이 살아요 · 에너지 8' },
+};
+ST.tunnel = { e: '🚇', n: '터널', kind: 'civ', cost: 600, time: 150, on: 'mount', zone: 1,
+  desc: '2구역 산에만 · 산 너머 땅이 열려요' };
+ST.seawall = { e: '🪨', n: '방파제', kind: 'civ', cost: 500, time: 120, on: 'sea', zone: 2,
+  desc: '3구역 바다에만 · 바닷가 땅이 열려요' };
+ST.tidal = { e: '🌊', n: '조력 발전소', cat: null, kind: 'civ', cost: 700, time: 150, prod: 8, on: 'sea', zone: 2, need: { seawall: 1 },
+  desc: '3구역 바다에만 · 밀물과 썰물로 에너지 +8' };
+const ORDER = ['house', 'shop', 'water', 'bridge', 'bike', 'wind', 'clinic', 'fire', 'school', 'recycle', 'dam', 'library', 'apt', 'tunnel', 'seawall', 'tidal'];
+
+/* 구역 — 땅은 차례대로 사고, 주민이 늘면 다음 구역을 살 수 있다 */
+const ZONES = [
+  { e: '🏞️', n: '1구역 · 강 마을' },
+  { e: '⛰️', n: '2구역 · 산 너머', price: 1500, needRes: 24, gate: 'tunnel', fog: '🚇 왼쪽 산에 터널을 뚫으면<br>산 너머 땅을 쓸 수 있어요', fogX: 250 },
+  { e: '🏖️', n: '3구역 · 바닷가', price: 2500, needRes: 48, gate: 'seawall', fog: '🪨 아래 바다에 방파제를 쌓으면<br>바닷가 땅을 쓸 수 있어요', fogX: 250 },
+];
+
+/* 마을에 꼭 있어야 하는 것 — 주민이 늘면 필요한 수도 는다.
+   free = 이만큼은 없어도 버틴다(이웃 마을·우물) / per = 시설 하나가 맡는 주민
+   모자라면 경고 → 주민이 떠난다 → 절반 넘게 떠나면 건물이 무너진다 (needsTick) */
+const NEEDS = [
+  { k: 'shop',    e: '🛒', n: '장 볼 곳',     free: 8,  per: 24, why: '먹을 것과 생활용품을 살 데가 없어요' },
+  { k: 'water',   e: '💧', n: '깨끗한 물',    free: 8,  per: 32, why: '마시고 씻을 물이 모자라요' },
+  { k: 'clinic',  e: '🩺', n: '병원',         free: 16, per: 32, why: '아파도 진료받을 곳이 없어요' },
+  { k: 'fire',    e: '🧯', n: '불 끌 사람',   free: 16, per: 40, why: '불이 나도 끌 사람이 없어요' },
+  { k: 'recycle', e: '🗑️', n: '쓰레기 처리', free: 20, per: 40, why: '쓰레기가 쌓여 냄새가 나요' },
+];
+const NEEDM = Object.fromEntries(NEEDS.map(n => [n.k, n]));
+const GRACE = 120, LEAVE_EVERY = 30, LEAVE_N = 2, RUIN_EVERY = 60, BACK_EVERY = 10;   // 초 — 켜 두고 노는 동안만 센다
+
+const GOALS = [
+  { t: '첫 건물 짓기', hint: '짓기에서 🏠 주택을 골라 지어 봐요', done: () => S.permits >= 1, pay: 60 },
+  { t: '주택을 완공해 주민 맞이하기', hint: '공사가 끝나면 주민이 이사 와요', done: t => t.res >= 4, pay: 60 },
+  { t: '마을 가게로 일자리 만들기', hint: '주민이 일해야 돈이 들어와요', done: t => t.jobs >= 1, pay: 80 },
+  { t: '다리를 놓아 강 건너 땅 열기', hint: '🌉 다리는 강 위에만 지을 수 있어요', done: () => bridgeDone(), pay: 120 },
+  { t: '학교 짓기', hint: '주택이 2채 있어야 지을 수 있어요', done: () => countDone('school') >= 1, pay: 150 },
+  { t: '에너지 자립: 만드는 에너지 ≥ 쓰는 에너지', hint: '🌬️ 풍력 · 💧 수력 · 🌊 조력 발전으로 에너지를 늘려요 (건물 4개 이상)', done: t => t.built >= 4 && t.prod >= t.use, pay: 150 },
+  { t: '주민 24명', hint: '🏢 아파트는 12명이 살아요', done: t => t.res >= 24, pay: 200 },
+  { t: '주민 48명 · 구조물 15개 · 필수 시설 다 갖추기', hint: '마을을 크게 키워 봐요', done: t => t.res >= 48 && t.built >= 15 && !t.lack.length, pay: 300 },
+];
+/* 할 일은 재난 뒤 수리만 쌓인다 — 저절로 생기는 잡일은 없다 */
+const EV = {};
+const EV_EVERY = 30000, EV_MAX = 0;
+const SEASONS = [
+  { id: 'spring', e: '🌸', n: '봄', msg: '🌸 봄이 왔어요!' },
+  { id: 'summer', e: '☀️', n: '여름', msg: '☀️ 여름이 왔어요 — 폭염을 조심해요!' },
+  { id: 'autumn', e: '🍂', n: '가을', msg: '🍂 가을이 왔어요!' },
+  { id: 'winter', e: '❄️', n: '겨울', msg: '❄️ 겨울이 왔어요 — 한파를 조심해요!' }
+];
+const SEASON_MS = 90000;
+function curSeason(now = Date.now()) {
+  if (typeof S.seasonIdx !== 'number') S.seasonIdx = 0;
+  if (!S.seasonAt) S.seasonAt = now;
+  return SEASONS[S.seasonIdx % SEASONS.length];
+}
+
+/* ---------------------------------------------------------------------
+   재난 — 갑자기 오지만, 아이가 고르기 전에는 아무 일도 안 일어난다
+   (태블릿을 덮어 두면 재난은 시작되지 않는다)
+   kind  break=구조물이 다침 · check=점검만 · power=잠깐 정전 · heat=냉방 급증
+   can   이 구조물이 다칠 수 있나
+   fix   다친 뒤 직접 고치는 방법(FIX 의 열쇠) — 재난마다 손에 쥐는 연장이 다르다
+   --------------------------------------------------------------------- */
+const DIS = {
+
+  typhoon: { e: '🌀', n: '태풍', warn: '아주 센 바람과 비가 몰려오고 있어요.',
+    ask: '태풍이 닥치기 전에 무엇을 먼저 할까요?', kind: 'break', hits: 2, need: 3, fix: 'break',
+    opts: [
+      { n: '창문을 꼭 닫아 잠그고, 밖에 둔 화분과 간판을 안으로 들인다', ok: true, why: '태풍 때 다치는 일은 날아다니는 물건에 맞아서 생겨요. 창문은 꼭 닫아 잠가요.' },
+      { n: '창문을 조금 열어 바람이 지나가게 한다', ok: false, why: '바람이 안으로 들어오면 지붕을 아래에서 위로 들어 올려요. 지붕이 통째로 날아가는 까닭이에요.' },
+      { n: '밖에 나가서 바람이 얼마나 센지 본다', ok: false, why: '태풍 때는 밖에 나가지 않아요. 간판이나 유리 조각이 날아와요.' } ],
+    can: b => ST[b.k].kind === 'bld' || b.k === 'bridge' },
+  flood: { e: '🌊', n: '집중 호우', warn: '한 시간에 70mm 가 넘는 비가 쏟아지고 있어요.',
+    ask: '물이 차오르기 전에 무엇을 할까요?', kind: 'break', hits: 2, need: 4, fix: 'flood',
+    opts: [
+      { n: '하수구 덮개에 쌓인 낙엽을 걷어 물길을 열어 둔다', ok: true, why: '물난리의 절반은 하수구가 막혀서 나요. 물이 빠질 길부터 열어야 해요.' },
+      { n: '강에 가서 물이 얼마나 찼는지 보고 온다', ok: false, why: '불어난 강물은 어른도 순식간에 휩쓸려요. 절대 가까이 가지 않아요.' },
+      { n: '비가 그칠 때까지 기다린다', ok: false, why: '기다리는 동안 하수구가 막히면 길이 잠겨요. 미리 하는 것이 대비예요.' } ],
+    can: (b, i) => b.k === 'bridge' || b.k === 'dam' || nearRiver(i) || isCoast(i) },
+  quake: { e: '🌏', n: '지진', warn: '규모 4.5 의 지진이 마을을 흔들었어요.',
+    ask: '땅이 흔들리는 순간, 교실에서는 어떻게 할까요?', kind: 'check', need: 4,
+    opts: [
+      { n: '책상 밑으로 들어가 다리를 꼭 잡고 기다린다', ok: true, why: '떨어지는 물건에 맞는 것이 가장 위험해요. 흔들림이 멈춘 뒤에 나가요.' },
+      { n: '흔들리는 동안 바로 밖으로 뛰어나간다', ok: false, why: '흔들리는 중에 나가면 떨어지는 유리와 간판에 다쳐요. 멈춘 다음에 나가요.' },
+      { n: '엘리베이터를 타고 빨리 내려간다', ok: false, why: '지진 때 엘리베이터는 멈춰서 갇혀요. 계단으로 내려가요.' } ],
+    checkSay: '무너진 곳은 없어요. 하지만 흔들린 뒤에는 <b>구조물마다 금이 갔는지 꼭 살펴봐야</b> 해요.' },
+  blackout: { e: '⚡', n: '정전', warn: '마을 전체에 전기가 끊겼어요.',
+    ask: '가장 먼저 무엇을 할까요?', kind: 'power', need: 3, mins: 2,
+    opts: [
+      { n: '냉장고 문을 열지 않고, 촛불 대신 손전등을 켠다', ok: true, why: '문을 안 열면 냉장고는 몇 시간 차가워요. 촛불은 넘어지면 불이 나니까 손전등을 써요.' },
+      { n: '어두우니까 촛불을 여기저기 켜 둔다', ok: false, why: '정전 때 불이 나는 건 거의 촛불 때문이에요. 손전등이나 휴대전화 불빛을 써요.' },
+      { n: '전기가 언제 들어오나 보려고 스위치를 다 켜 둔다', ok: false, why: '한꺼번에 전기가 들어오면 몰려서 또 끊겨요. 껐다가 하나씩 켜요.' } ] },
+  heat: { e: '🥵', n: '폭염', warn: '며칠째 낮 기온이 36℃ 를 넘어요.',
+    ask: '마을은 무엇을 할까요?', kind: 'heat', need: 4, mins: 3,
+    opts: [
+      { n: '그늘막을 치고 무더위 쉼터를 열어 어르신들이 쉬게 한다', ok: true, why: '폭염으로 가장 위험한 건 혼자 계신 어르신이에요. 시원한 곳을 함께 쓰는 게 먼저예요.' },
+      { n: '에어컨을 18℃ 로 세게 튼다', ok: false, why: '마을이 다 같이 세게 틀면 전기가 몰려 정전이 나요. 26~28℃ 가 알맞아요.' },
+      { n: '창문을 활짝 열어 바람을 들인다', ok: false, why: '낮에는 밖이 더 뜨거워요. 낮엔 닫고 해가 진 뒤에 열어요.' } ] },
+  cold: { e: '🥶', n: '한파', warn: '아침 기온이 영하 15℃ 까지 떨어졌어요.',
+    ask: '수도관이 얼지 않게 하려면 어떻게 할까요?', kind: 'break', hits: 1, need: 5, fix: 'ice',
+    opts: [
+      { n: '수도를 아주 조금 틀어 물이 계속 흐르게 하고 관을 헌 옷으로 감싼다', ok: true, why: '흐르는 물은 잘 안 얼어요. 감싸 두면 찬 공기가 관에 바로 닿지 않아요.' },
+      { n: '수도를 꽉 잠가 둔다', ok: false, why: '멈춘 물이 얼면서 부피가 늘어 관이 터져요. 얼음은 물보다 부피가 커요.' },
+      { n: '펄펄 끓는 물을 부어 녹인다', ok: false, why: '갑자기 뜨거우면 관이 깨져요. 미지근한 물로 천천히 녹여요.' } ],
+    can: b => b.k === 'house' || b.k === 'apt' },
+  fire: { e: '🔥', n: '화재', warn: '마을 건물 한 곳에서 불이 났어요.',
+    ask: '연기가 가득한 복도에서 어떻게 나갈까요?', kind: 'break', hits: 1, need: 6, fix: 'burn',
+    opts: [
+      { n: '젖은 수건으로 입을 막고 몸을 낮춰 벽을 짚으며 나간다', ok: true, why: '불보다 연기가 더 무서워요. 연기는 위로 뜨니까 낮은 곳에 숨 쉴 공기가 있어요.' },
+      { n: '가방과 물건을 챙겨서 나간다', ok: false, why: '물건은 다시 살 수 있어요. 사람이 먼저 나가야 해요.' },
+      { n: '엘리베이터로 빨리 내려간다', ok: false, why: '불이 나면 엘리베이터가 멈춰서 갇혀요. 반드시 계단으로 내려가요.' } ],
+    can: b => ST[b.k].kind === 'bld' },
+  sink: { e: '🕳️', n: '땅꺼짐', warn: '큰길 한복판이 갑자기 푹 꺼졌어요.',
+    ask: '왜 멀쩡하던 땅이 꺼졌을까요?', kind: 'break', hits: 1, need: 6, fix: 'crack',
+    opts: [
+      { n: '땅속 낡은 물관이 새면서 흙이 조금씩 쓸려 나갔다', ok: true, why: '땅꺼짐은 거의 다 이렇게 생겨요. 새는 물이 흙을 씻어 가 빈 굴이 되고, 그 위 땅이 어느 날 내려앉아요.' },
+      { n: '차가 너무 많이 지나다녀서 눌렸다', ok: false, why: '무게도 보태지만, 아래에 빈 굴이 먼저 있어야 꺼져요. 그 굴을 만드는 건 새는 물이에요.' },
+      { n: '땅속에 있던 큰 돌이 저절로 빠져나가서', ok: false, why: '돌은 스스로 빠져나가지 않아요. 흙을 쓸어 가는 것은 물이에요.' } ],
+    can: b => ST[b.k].kind !== 'bld',
+    checkSay: '🔎 땅속은 눈에 안 보여요. <b>보이지 않는 곳을 미리 살피는 것</b>이 건설 기술에서 가장 어려운 일이에요.' },
+};
+const DIS_FIRST = 150000, DIS_EVERY = 200000;
+
+/* =====================================================================
+   노동 — 손으로 하는 일
+   scrub  문질러 지우기(끌면서 문지른다 · 여러 겹)   hold  꾹 눌러 채우기
+   pump   연타로 퍼내기(가만 있으면 도로 찬다)
+   고르기와 달리 「아는 것」으로는 못 넘어간다 — 실제로 손을 움직여야 끝난다
+   ===================================================================== */
+const WORK = {
+
+  soot: { view: 'scrub', skin: 'soot', e: '🧽', t: '그을음 걷어내기', cells: 12, dirt: 3, p: 1,
+    sub: '새까맣게 탄 자리를 <b>문질러</b> 걷어내요. 깊이 밴 곳은 여러 번 해야 해요.',
+    unit: '남은 자리', end: '✅ 벽이 드러났어요. 이제 어디를 새로 쌓아야 할지 보여요.',
+    note: '불이 난 뒤에는 먼저 걷어내야 <b>어디가 상했는지</b>가 보여요. 덮어 버리면 상한 곳을 놓쳐요.' },
+  wall: { view: 'scrub', skin: 'wall', e: '🔎', t: '벽 먼지 닦고 금 찾기', cells: 12, dirt: 2, p: .9, crack: 2,
+    sub: '벽을 <b>문질러</b> 먼지를 걷어내며 금이 갔는지 봐요.',
+    unit: '안 본 자리', end: '✅ 벽을 다 살펴봤어요. 찾은 금은 자리를 적어 두었어요.',
+    note: '흔들린 뒤에는 겉에서 안 보여도 금이 가 있을 수 있어요. <b>먼지를 걷어내야</b> 비로소 보여요.' },
+  board: { view: 'hold', e: '🔨', t: '뜯긴 곳에 판 대기', pts: 4, ms: 2200, icon: '🔨', lb: '못 박을 곳',
+    sub: '판을 대고 <b>꾹 눌러</b> 못을 박아요. 네 귀퉁이를 다 박아야 붙어요.',
+    end: '✅ 판을 다 붙였어요! 이제 비바람이 안 들어와요.',
+    note: '부서진 곳은 덮기만 하면 다시 뜯겨요. <b>네 귀퉁이를 다 고정</b>해야 버텨요.' },
+  crack: { view: 'hold', e: '🩹', t: '금 메우기', pts: 5, ms: 2600, icon: '🩹', lb: '금 간 자리',
+    sub: '갈라진 자리마다 <b>꾹 눌러</b> 보수재를 밀어 넣어요. 천천히 스며야 빈틈이 안 남아요.',
+    end: '✅ 다 메웠어요! 이제 굳기를 기다려야 해요.',
+    note: '메운 보수재는 <b>굳는 데 시간이 걸려요.</b> 굳기 전에 쓰면 그대로 다시 갈라져요 — 그래서 다리는 며칠씩 막아 둬요.' },
+  thaw: { view: 'hold', e: '🧣', t: '언 수도관 녹이기', pts: 3, ms: 2400, icon: '🧣', lb: '언 곳',
+    sub: '미지근한 물수건을 대고 <b>꾹 누른 채</b> 기다려요. 천천히 해야 관이 안 깨져요.',
+    end: '✅ 물이 다시 흘러요! 관도 안 깨졌어요.',
+    note: '뜨거운 물을 부으면 관이 깨져요. <b>천천히 녹이는 것</b>말고 빠른 방법은 없어요.' },
+  pump: { view: 'pump', e: '🪣', t: '물 퍼내기', need: 42, drain: 1.6,
+    sub: '단추를 <b>빠르게 계속</b> 눌러 물을 퍼내요. 손을 쉬면 물이 도로 차올라요.',
+    end: '✅ 물을 다 퍼냈어요! 이제 말리면 돼요.',
+    note: '물에 잠긴 건물은 물만 빼면 끝이 아니에요. <b>속까지 말려야</b> 곰팡이가 안 슬어요.' },
+};
+
+/* 수리 — 다친 구조물을 직접 고치는 법
+   work  손으로 하는 일(위 WORK)   cure  고친 뒤 굳거나 마르는 데 걸리는 시간(초)
+   맡기면 굳는 시간이 3분의 1이다 — 돈이냐 시간이냐를 아이가 고른다 */
+const FIX = {
+  crack: { n: '금 메우기', work: 'crack', cure: 120, qs: [
+    { q: '메운 자리는 바로 써도 될까요?', opts: [
+      { e: '⏳', n: '굳을 때까지 막아 두고 기다린다', ok: true, why: '보수재가 굳기 전에 차가 지나가면 그대로 다시 갈라져요. 기다리는 것도 공사의 한 부분이에요.' },
+      { e: '🚗', n: '메웠으니 바로 지나다닌다', ok: false, why: '굳지 않은 자리에 무게가 실리면 처음보다 더 크게 갈라져요.' },
+      { e: '🔥', n: '불로 지져서 빨리 굳힌다', ok: false, why: '겉만 굳고 속은 무른 채로 남아요. 오히려 더 약해져요.' } ] },
+    { q: '같은 자리가 또 갈라지지 않게 하려면?', opts: [
+      { e: '💧', n: '물이 스미지 않게 위를 덮고 물길을 내 준다', ok: true, why: '갈라짐의 시작은 거의 물이에요. 물이 못 스미게 하는 것이 가장 오래가는 수리예요.' },
+      { e: '🎨', n: '보기 좋게 색을 칠한다', ok: false, why: '색은 금을 못 막아요. 오히려 금이 자라는 걸 가려요.' } ] } ] },
+  flood: { n: '물 빼고 말리기', work: 'pump', cure: 60, qs: [
+    { q: '물을 퍼낸 뒤 가장 먼저 할 일은?', opts: [
+      { e: '🔌', n: '전기부터 내리고 젖은 콘센트는 만지지 않는다', ok: true, why: '물과 전기가 만나면 감전돼요. 물난리 뒤 사고는 대부분 이때 나요.' },
+      { e: '💡', n: '어두우니까 불부터 켠다', ok: false, why: '젖은 전선에 전기를 넣는 건 아주 위험해요. 전기를 내린 뒤 손전등을 써요.' },
+      { e: '🧹', n: '바로 걸레질부터 한다', ok: false, why: '치우는 건 그다음이에요. 전기를 먼저 내려야 해요.' } ] },
+    { q: '잠겼던 벽은 어떻게 할까요?', opts: [
+      { e: '🌬️', n: '속까지 마를 때까지 열어 두고 말린다', ok: true, why: '겉만 마른 채 덮으면 안에서 곰팡이가 자라요. 잠긴 건물은 며칠씩 말려요.' },
+      { e: '🎨', n: '젖은 채로 새 벽지를 바른다', ok: false, why: '안에 물이 갇혀 곰팡이가 슬고 결국 다시 뜯어내야 해요.' } ] } ] },
+  ice: { n: '언 수도관 녹이기', work: 'thaw', cure: 30, qs: [
+    { q: '녹인 뒤에 또 얼지 않게 하려면?', opts: [
+      { e: '🧣', n: '관을 감싸 두고, 아주 추운 날엔 물을 조금 틀어 둔다', ok: true, why: '흐르는 물은 잘 안 얼어요. 감싸 두면 찬 공기가 관에 바로 닿지 않고요.' },
+      { e: '🚰', n: '꽉 잠가 둔다', ok: false, why: '멈춘 물이 얼면서 부피가 늘어 관을 터뜨려요.' } ] },
+    { q: '관이 이미 터졌다면?', opts: [
+      { e: '🔧', n: '집 안 수도 밸브를 먼저 잠근다', ok: true, why: '잠그지 않으면 물이 계속 쏟아져 집이 잠겨요. 밸브가 어디 있는지 미리 알아 두어야 해요.' },
+      { e: '🪣', n: '양동이를 받쳐 두고 기다린다', ok: false, why: '받치는 속도보다 나오는 물이 훨씬 많아요.' } ] } ] },
+  burn: { n: '그을음 걷고 다시 쌓기', work: 'soot', cure: 90, qs: [
+    { q: '불이 지나간 벽은 어떻게 할까요?', opts: [
+      { e: '🔎', n: '걷어내고 속까지 상했는지 살펴본 뒤 상한 곳만 새로 쌓는다', ok: true, why: '불은 겉보다 속을 더 상하게 해요. 살펴보지 않고 덮으면 언제 무너질지 몰라요.' },
+      { e: '🎨', n: '그을음 위에 페인트를 칠해 가린다', ok: false, why: '냄새도 안 빠지고, 상한 곳이 그대로 남아요.' } ] },
+    { q: '다시 쌓을 때 어떤 재료가 좋을까요?', opts: [
+      { e: '🧱', n: '불에 잘 안 타는 벽돌·콘크리트', ok: true, why: '같은 일이 또 나도 불길이 옆으로 번지지 않아요. 이걸 「방화 구획」이라고 해요.' },
+      { e: '🪵', n: '값싼 얇은 합판', ok: false, why: '빨리 지을 수는 있지만 다음 불에 그대로 또 타요.' } ] } ] },
+  break: { n: '부서진 곳 고치기', work: 'board', cure: 60, qs: [
+    { q: '지붕과 벽이 뜯겼어요. 고칠 때 어떤 재료를 쓸까요?', opts: [
+      { e: '♻️', n: '뜯어낸 것 중 쓸 만한 것을 골라 다시 쓴다', ok: true, why: '망가졌다고 다 못 쓰는 건 아니에요. 고를 수 있는 건 골라 쓰는 게 수리의 첫걸음이에요.' },
+      { e: '🗑️', n: '다 버리고 전부 새것으로 바꾼다', ok: false, why: '빠르지만 쓰레기가 한꺼번에 나오고 돈도 더 들어요.' } ] },
+    { q: '고치면서 같이 해 두면 좋은 것은?', opts: [
+      { e: '🔩', n: '다음에 또 떨어지지 않게 더 튼튼히 고정한다', ok: true, why: '같은 곳이 또 부서지지 않게 하는 것을 「보강」이라고 해요.' },
+      { e: '🎨', n: '보기 좋게 색만 새로 칠한다', ok: false, why: '색은 나중에 칠해도 돼요. 안 보이는 곳부터 튼튼히 해야 해요.' } ] } ] },
+  check: { n: '안전 점검하기', work: 'wall', cure: 0, qs: [
+    { q: '흔들린 뒤에 가장 먼저 살펴볼 곳은?', opts: [
+      { e: '🏛️', n: '건물을 떠받치는 기둥과 벽', ok: true, why: '무게를 받치는 곳이 상하면 건물이 무너져요. 여기부터 봐요.' },
+      { e: '🪟', n: '창문 유리', ok: false, why: '깨진 유리는 눈에 잘 띄지만, 건물이 서 있는 것과는 상관이 적어요.' } ] },
+    { q: '벽에 금이 보여요. 어떤 금이 더 위험할까요?', opts: [
+      { e: '📐', n: '비스듬히 어긋나게 간 금', ok: true, why: '기둥이나 벽이 옆으로 밀린 자국이에요. 곧게 간 금보다 훨씬 위험해요.' },
+      { e: '➖', n: '곧고 얇게 간 금', ok: false, why: '이것도 봐야 하지만, 비스듬히 어긋난 금이 더 급해요.' } ] } ] },
+};
+
+
+/* =====================================================================
+   저장 — 세이브 슬롯 3칸
+   gvc.slot1~3 에 판 전체(JSON)를 넣는다.
+   ===================================================================== */
+const SLOT_KEYS = ['gvc.slot1', 'gvc.slot2', 'gvc.slot3'];
+
+function freshWorld() {
+  return { name: '', map: Array(TILES).fill(null), permits: 0, goal: 0, events: [], nextDis: 0, dis: null,
+           powerOff: 0, heatOff: 0, dryOff: 0, fixes: 0, survived: 0, seenDis: {}, zones: [true, false, false],
+           left: 0, lackT: 0, leaveT: 0, ruinT: 0, backT: 0, lackWarn: false, ruinSeen: false, ruins: 0,
+           seasonIdx: 0, seasonAt: 0, sbDis: true, sbFast: false, curZone: 0 };
+}
+function fresh(opts) {
+  const o = { v: 2, coins: 400, snd: true, mode: 'normal', slot: 0, startedAt: Date.now(), last: Date.now() };
+  Object.assign(o, freshWorld());
+  if (opts) Object.assign(o, opts);
+  if (o.mode === 'sandbox') { o.coins = 999999; o.zones = [true, true, true]; }
+  return o;
+}
+/* 모자란 칸은 새 판 기본값으로 채운다 */
+function normalize(s) {
+  if (!s || typeof s !== 'object' || !Array.isArray(s.map)) return null;
+  while (s.map.length < TILES) s.map.push(null);
+  const o = Object.assign(fresh({ mode: s.mode === 'sandbox' ? 'sandbox' : 'normal' }), s);
+  for (const k of ['mapId', 'park', 'pollution', 'awarded', 'cert', 'certDue', 'grade', 'gradeSeen', 'level', 'seenLv', 'cleanDue', 'cleanSeen', 'cityTrophy', 'cityTrophyDue', 'smogOff', 'acts', 'catKnown', 'nextEv']) delete o[k];
+  if (!Array.isArray(o.zones) || o.zones.length !== 3) o.zones = [true, false, false];
+  if (!Array.isArray(o.events)) o.events = [];
+  o.events = o.events.filter(e => e && e.type === 'repair');
+  o.map.forEach(b => { if (b && typeof b === 'object') delete b.d; });
+  if (o.dis && !DIS[o.dis.k]) o.dis = null;
+  return o;
+}
+function readSlot(n) {
+  try { const raw = localStorage.getItem(SLOT_KEYS[n - 1]); return raw ? normalize(JSON.parse(raw)) : null; } catch (e) { return null; }
+}
+function saveSlot(n) {
+  S.slot = n;
+  try { localStorage.setItem(SLOT_KEYS[n - 1], JSON.stringify(S)); } catch (e) { }
+  cloudNotifyLocalChange(n);
+}
+function dropSlot(n) { try { localStorage.removeItem(SLOT_KEYS[n - 1]); } catch (e) { } }
+/* 슬롯 카드에 보일 요약 */
+function slotInfo(n) {
+  const s = readSlot(n); if (!s) return null;
+  return { n, name: s.name || '우리 마을', mode: s.mode, coins: s.coins, built: s.map.filter(b => b && b.done).length,
+           at: s.last || 0, slot: s.slot };
+}
+let S = fresh(), wiping = false;
+function save() { if (wiping || !S.slot) return; try { localStorage.setItem(SLOT_KEYS[S.slot - 1], JSON.stringify(S)); } catch (e) { } cloudNotifyLocalChange(S.slot); }
+
+/* =====================================================================
+   소리 (NOTES-escape-room.md 의 SND)
+   ===================================================================== */
+const SND = {
+  ctx: null, vol: .55,
+  init() { if (this.ctx) return; try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { } },
+  tone(f, dur, type, vol, delay, slide) {
+    if (!this.ctx || !S.snd) return;
+    try {
+      const t0 = this.ctx.currentTime + (delay || 0), o = this.ctx.createOscillator(), g = this.ctx.createGain();
+      o.type = type || 'square'; o.frequency.setValueAtTime(f, t0);
+      if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, slide), t0 + dur);
+      g.gain.setValueAtTime(.0001, t0);
+      g.gain.exponentialRampToValueAtTime((vol ?? .16) * this.vol, t0 + .012);
+      g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
+      o.connect(g); g.connect(this.ctx.destination); o.start(t0); o.stop(t0 + dur + .05);
+    } catch (e) { }
+  },
+  click() { this.tone(680, .06, 'square', .08); },
+  ok() { [523, 659, 784, 1047].forEach((f, i) => this.tone(f, .16, 'triangle', .15, i * .075)); },
+  bad() { this.tone(220, .22, 'sawtooth', .12, 0, 110); this.tone(160, .26, 'square', .07, .06, 90); },
+  get() { [784, 1047, 1319].forEach((f, i) => this.tone(f, .14, 'sine', .18, i * .06)); },
+  stamp() { this.tone(110, .18, 'square', .18, 0, 60); },
+  ding() { this.tone(1318, .5, 'sine', .16); this.tone(1976, .4, 'sine', .07, .02); },
+  alarm() { for (let i = 0; i < 3; i++) { this.tone(880, .22, 'square', .17, i * .42); this.tone(660, .22, 'square', .17, i * .42 + .21); } },
+  rub() { this.tone(2400, .05, 'sine', .07); this.tone(1800, .06, 'sine', .05, .03); },
+};
+
+/* =====================================================================
+   도구
+   ===================================================================== */
+const $ = id => document.getElementById(id);
+const fmt = n => Math.floor(n).toLocaleString('ko-KR');
+const zoneOf = i => Math.floor(i / ZT);
+const rowOf = i => Math.floor((i % ZT) / COLS);
+const isRiver = i => zoneOf(i) === 0 && i % COLS === RIVER;
+const isEast = i => zoneOf(i) === 0 && i % COLS > RIVER;
+const nearRiver = i => { const c = i % COLS; return zoneOf(i) === 0 && (c === RIVER - 1 || c === RIVER + 1); };
+const isMount = i => zoneOf(i) === 1 && i % COLS === 0;     // 2구역 왼쪽 줄 — 터널만 뚫을 수 있다
+const isSea = i => zoneOf(i) === 2 && rowOf(i) === ROWS - 1;  // 3구역 아랫줄 — 방파제·조력 발전만
+const isCoast = i => zoneOf(i) === 2 && rowOf(i) === ROWS - 2;
+const terr = i => isRiver(i) ? 'river' : isMount(i) ? 'mount' : isSea(i) ? 'sea' : 'land';
+const gateDone = z => z === 1 ? countDone('tunnel') > 0 : z === 2 ? countDone('seawall') > 0 : true;
+const fogged = i => S.mode === 'sandbox' ? false : ((isEast(i) && !bridgeDone()) || (terr(i) === 'land' && !gateDone(zoneOf(i))));
+function josa(w, a, b) { const c = w.charCodeAt(w.length - 1) - 0xAC00; return c >= 0 && c <= 11171 && c % 28 ? a : b; }
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+/* 보기 섞기 — 정답이 늘 첫 줄에 오지 않게. 데이터는 안 건드리고 사본을 섞는다 */
+const shufQ = qs => qs.map(q => Object.assign({}, q, { opts: shuffle(q.opts.slice()) }));
+const countDone = k => S.map.filter(b => b && b.k === k && b.done).length;
+const countAll = k => S.map.filter(b => b && b.k === k).length;
+const bridgeDone = () => countDone('bridge') > 0;
+const mmss = s => { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+
+function effOf(b, i) {
+  const s = ST[b.k];
+  // 부서진 구조물은 고칠 때까지 멈춰 있다 — 점검 대기(soft)는 그대로 돌아간다
+  if (b.hurt && !b.hurt.soft) return { use: 0, prod: 0, res: 0, jobs: 0, bonus: 0, save: 0 };
+  const now = Date.now();
+  let use = s.use || 0, prod = s.prod || 0;
+  if (b.k === 'wind' && HILLS.has(i)) prod *= 2;
+  // 폭염 — 냉방을 더 쓴다
+  if (S.heatOff > now) use = Math.round(use * 1.6);
+  // 가뭄 — 저수지가 낮아져 수력이 줄어든다
+  if (S.dryOff > now && b.k === 'dam') prod = Math.max(0, Math.round(prod * .4));
+  return { use: Math.max(0, use), prod, res: s.res || 0, jobs: s.jobs || 0, bonus: s.bonus || 0, save: s.save || 0 };
+}
+function town() {
+  const t = { use: 0, prod: 0, res: 0, jobs: 0, bonus: 0, save: 0, built: 0 };
+  const serve = {};
+  S.map.forEach((b, i) => {
+    if (!b || !b.done) return; const e = effOf(b, i); for (const k in e) t[k] += e[k]; t.built++;
+    if (ST[b.k].serve && !(b.hurt && !b.hurt.soft)) (serve[b.k] = serve[b.k] || []).push(i);
+  });
+  // 떠난 주민 — 집은 그대로인데 사람이 없다
+  t.raw = t.res; t.left = Math.min(S.left || 0, t.raw); t.res = t.raw - t.left;
+  // 쓸 사람보다 많이 지은 학교·도서관은 비어 있다 — 수입도 일자리도 없이 에너지만 쓴다
+  t.empty = [];
+  for (const k in serve) {
+    const s = ST[k], n = Math.max(1, Math.ceil(t.res / s.serve));
+    for (const i of serve[k].slice(n)) { t.empty.push(i); t.bonus -= s.bonus || 0; t.jobs -= s.jobs || 0; }
+  }
+  // 필수 시설 — 필요한 수는 집에 들어올 수 있는 주민(raw)으로 센다. 떠난 만큼 줄면 위기가 저절로 풀려 버린다
+  t.needs = NEEDS.map(n => {
+    const want = t.raw > n.free ? Math.ceil((t.raw - n.free) / n.per) : 0;
+    let have = 0, coming = 0;
+    S.map.forEach(b => { if (!b || b.k !== n.k) return; if (!b.done) coming++; else if (!(b.hurt && !b.hurt.soft)) have++; });
+    return Object.assign({}, n, { want, have, coming });
+  }).filter(n => n.want > 0);
+  t.lack = t.needs.filter(n => n.have < n.want);                 // 모자란 것
+  t.stuck = t.lack.filter(n => n.have + n.coming < n.want);      // 짓고 있지도 않은 것 — 이것만 주민을 떠나게 한다
+  t.use = Math.max(0, t.use - t.save);
+  t.workers = Math.min(t.res, t.jobs);
+  t.deficit = Math.max(0, t.use - t.prod);
+  t.income = 10 + t.workers * 5 * (1 + t.bonus);
+  if (S.powerOff > Date.now()) { t.dark = true; t.income = Math.round(t.income * (t.use ? Math.min(1, t.prod / t.use) : 1)); }
+  t.buy = t.deficit * 2;                       // 모자란 에너지는 화력 발전소에서 사 온다
+  t.net = Math.max(0, t.income - t.buy);       // 돈이 줄지는 않는다 — 벌이 아니다
+  return t;
+}
+function priceOf(k) { return ST[k].cost; }
+function lockReason(k) {
+  if (S.mode === 'sandbox') return '';          // 샌드박스 — 다 열려 있다
+  const z = ST[k].zone; if (z && !S.zones[z]) return `${ZONES[z].e} ${ZONES[z].n.split(' · ')[0]} 땅을 사야 해요`;
+  const need = ST[k].need;
+  if (need) for (const n in need) if (countDone(n) < need[n]) return `${ST[n].n} ${need[n]}개가 완공돼야 해요`;
+  return '';
+}
+function canBuildAt(k, i) {
+  if (S.map[i]) return false;
+  if (S.mode === 'sandbox') {                   // 샌드박스 — 땅·안개 상관없이 놓을 수 있다
+    if (ST[k].on) return terr(i) === ST[k].on;
+    return terr(i) === 'land';
+  }
+  if (!S.zones[zoneOf(i)]) return false;
+  if (ST[k].on) return terr(i) === ST[k].on;
+  if (terr(i) !== 'land') return false;
+  return !fogged(i);
+}
+function icon(k, big) {
+  if (k !== 'wind') return ST[k].e;
+  const w = big ? 62 : 40, h = big ? 78 : 50;
+  return `<svg class="turb" viewBox="0 0 62 78" style="width:${w}px;height:${h}px"><rect x="29" y="26" width="4" height="50" rx="2" fill="#8a949c"/><g class="blades"><path d="M31 26 L28 2 Q31 0 34 2 Z" fill="#fff" stroke="#9aa5ad"/><path d="M31 26 L52 38 Q52 42 49 43 Z" fill="#fff" stroke="#9aa5ad"/><path d="M31 26 L12 40 Q9 38 10 35 Z" fill="#fff" stroke="#9aa5ad"/><circle cx="31" cy="26" r="3.5" fill="#6b757c"/></g></svg>`;
+}
+
+let toT = null;
+function toast(m, ms) { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toT); toT = setTimeout(() => t.classList.remove('on'), ms || 3000); }
+
+/* =====================================================================
+   그리기
+   ===================================================================== */
+let placing = null, tab = 'build', zone = 0;   // zone = 지금 보고 있는 구역
+
+function renderMap() {
+  const t = town();
+  let h = '';
+  const z = zone, own = S.zones[z];
+  for (let j = 0; j < ZT; j++) {
+    const i = z * ZT + j, r = Math.floor(j / COLS), c = j % COLS, b = S.map[i], tr = terr(i);
+    let cls = 'tile';
+    if (tr === 'river') cls += ' river'; else if (tr === 'mount') cls += ' mount'; else if (tr === 'sea') cls += ' sea';
+    else if (HILLS.has(i)) cls += ' hill'; else if (z === 2 && r === ROWS - 2) cls += ' sand'; else if ((r + c) % 2) cls += ' g2';
+    if (fogged(i) || !own) cls += ' fog';
+    if (placing && canBuildAt(placing, i)) cls += ' can';
+    let inner = '';
+    if (HILLS.has(i) && !b) inner += '<span class="hillmk">⛰️</span>';
+    if (tr === 'mount' && !b) inner += '<span class="mountmk">🏔️</span>';
+    const fl = FLOWERS[(j + z * 5) % ZT];
+    if (!b && fl && tr === 'land') inner += `<span class="flower" style="left:${fl}px;top:${(fl * 7) % 60 + 10}px">${z === 2 && r === ROWS - 2 ? '🐚' : z === 1 ? '🌲' : '🌼'}</span>`;
+    if (b) {
+      if (!b.done) {
+        inner += `<div class="bld cons">${b.re ? '🧱' : '🏗️'}<div class="left" data-left="${i}"></div><div class="bar"><i data-bar="${i}"></i></div></div>`;
+      } else {
+        inner += `<div class="bld">${icon(b.k)}</div>`;
+      }
+    }
+    if (b && b.hurt) { cls += b.hurt.soft ? ' checkq' : ' hurt'; inner += `<div class="hurtmk">${b.hurt.soft ? '🔎' : b.hurt.k === 'ruin' ? '🏚️' : '🚧'}</div>`; }
+    else if (b && b.done && t.empty.includes(i)) { cls += ' idle'; inner += '<div class="hurtmk">💤</div>'; }
+    const ev = S.events.find(e => e.at === i);
+    if (ev) inner += `<div class="evb fix">🛠️</div>`;
+    h += `<div class="${cls}" data-i="${i}" style="left:${c * 100}px;top:${r * 100}px">${inner}</div>`;
+  }
+  if (!own) h += buyCard(z, t);
+  else if (z === 0 && !bridgeDone() && S.mode !== 'sandbox') h += `<div id="fogMsg">🌉 강에 다리를 놓으면<br>건너편 땅을 쓸 수 있어요</div>`;
+  else if (z > 0 && !gateDone(z) && S.mode !== 'sandbox') h += `<div id="fogMsg" style="left:${ZONES[z].fogX}px">${ZONES[z].fog}</div>`;
+  $('map').innerHTML = h;
+  renderZones(t);
+  $('map').classList.toggle('dark', S.powerOff > Date.now());
+  updateBars();
+}
+/* 구역 단추 — 오른쪽 칸 맨 위. 구역마다 고칠 곳·할 일 수를 단다 */
+function renderZones(t) {
+  $('zones').innerHTML = ZONES.map((Z, z) => {
+    const n = S.events.filter(e => zoneOf(e.at) === z).length;
+    return `<button data-act="zone" data-z="${z}" class="${z === zone ? 'on' : ''}${S.zones[z] ? '' : ' locked'}">${S.zones[z] ? Z.e : '🔒'} ${zoneName(z)}${n ? `<span class="cnt">${n}</span>` : ''}</button>`;
+  }).join('');
+}
+const zoneName = z => ZONES[z].n.split(' · ')[1];
+const zoneFull = z => ZONES[z].n;
+/* 아직 안 산 구역 — 지도 위에 땅 사기 카드 */
+function canBuy(z, t) {
+  const Z = ZONES[z];
+  const checks = [...(z > 1 ? [[`${ZONES[z - 1].e} ${ZONES[z - 1].n.split(' · ')[0]} 먼저 사기`, S.zones[z - 1]]] : []),
+    [`👥 주민 ${Z.needRes}명 이상`, t.res >= Z.needRes]];
+  return { checks, ok: checks.every(c => c[1]) };
+}
+function buyCard(z, t) {
+  const Z = ZONES[z], c = canBuy(z, t), money = S.coins >= Z.price;
+  return `<div id="buyCard"><div class="bh">${zoneFull(z)}</div>
+    <div class="bs">아직 우리 마을 땅이 아니에요. 조건을 채우면 살 수 있어요.</div>
+    <div class="bc">${c.checks.map(([a, ok]) => `<div class="${ok ? 'ok' : 'no'}">${ok ? '✅' : '❌'} ${a}</div>`).join('')}</div>
+    <button class="gbtn" data-act="buyZone" data-z="${z}"${c.ok && money ? '' : ' disabled'}>${!c.ok ? '조건을 다 채우면 살 수 있어요' : money ? `🪙${fmt(Z.price)} 내고 땅 사기` : `🪙${fmt(Z.price - S.coins)} 모자라요 (땅값 🪙${fmt(Z.price)})`}</button></div>`;
+}
+function updateBars() {
+  const now = Date.now();
+  S.map.forEach((b, i) => {
+    if (!b || b.done) return;
+    const bar = document.querySelector(`[data-bar="${i}"]`), left = document.querySelector(`[data-left="${i}"]`);
+    const total = b.total || ST[b.k].time * 1000, p = 1 - (b.endAt - now) / total;
+    if (bar) bar.style.width = Math.min(100, Math.max(0, p * 100)) + '%';
+    if (left) left.textContent = mmss((b.endAt - now) / 1000);
+  });
+}
+function renderTop() {
+  const t = town();
+  $('vname').textContent = S.name || '우리 마을';
+  $('vCoin').textContent = fmt(S.coins);
+  $('vRate').textContent = `분당 +${fmt(t.net)}`;
+  $('vRes').textContent = t.res;
+  $('vJobs').innerHTML = `일자리 ${t.jobs}${t.left ? ` <b style="color:var(--red)">🧳−${t.left}</b>` : ''}`;
+  renderCrisis(t);
+  $('vEnergy').textContent = t.prod - t.use >= 0 ? '+' + (t.prod - t.use) : (t.prod - t.use);
+  $('vEnergySub').textContent = `만듦 ${t.prod} · 씀 ${t.use}`;
+  $('sEnergy').classList.toggle('bad', t.deficit > 0);
+  renderSB();
+  const cs = curSeason();
+  const sLeft = Math.max(0, (S.seasonAt + SEASON_MS - Date.now()) / 1000);
+  const sb = $('seasonBadge');
+  sb.className = cs.id;
+  sb.textContent = `${cs.e} ${cs.n} · ${mmss(sLeft)}`;
+  const nw = Date.now(), on = [];
+  if (S.powerOff > nw) on.push(['⚡ 정전', S.powerOff]);
+  if (S.heatOff > nw) on.push(['🥵 폭염', S.heatOff]);
+  if (S.dryOff > nw) on.push(['🏜️ 가뭄', S.dryOff]);
+  const nowEl = $('nowDis');
+  nowEl.hidden = !on.length;
+  if (on.length) nowEl.innerHTML = on.map(([t, e]) => `${t} <b>${mmss((e - nw) / 1000)}</b>`).join(' · ');
+  const n = S.events.length, c = $('todoCnt');
+  c.hidden = !n; c.textContent = n;
+  document.querySelectorAll('[data-cost]').forEach(el => { el.classList.toggle('off', S.coins < +el.dataset.cost); });
+}
+/* 샌드박스 툴바 */
+let sbSig = '';
+function renderSB() {
+  const bar = $('sbBar'), on = S.mode === 'sandbox';
+  bar.hidden = !on;
+  if (!on) return;
+  // 내용이 그대로면 다시 그리지 않는다 — 누르는 순간 단추가 갈려나가지 않게
+  const sig = [(S.seasonIdx || 0), S.sbDis, S.sbFast].join('|');
+  if (sig === sbSig) return;
+  sbSig = sig;
+  bar.innerHTML = `<div class="sbrow"><span class="sbt">🧪 샌드박스</span>`
+    + SEASONS.map((s, i) => `<button data-act="sbSeason" data-s="${i}" class="${(S.seasonIdx || 0) % 4 === i ? 'on' : ''}" title="${s.n}로">${s.e}</button>`).join('')
+    + `<button data-act="sbDis" class="${S.sbDis ? 'on' : ''}" style="margin-left:auto">재난 ${S.sbDis ? '켜짐' : '꺼짐'}</button></div>`
+    + `<div class="sbrow"><button data-act="sbDisNow">🌀 재난 체험</button><button data-act="sbFast" class="${S.sbFast ? 'on' : ''}">⚡ 즉시 완공</button></div>`;
+}
+/* 지도 아래 띠 — 필수 시설이 모자랄 때 지금 어느 단계인지 */
+function renderCrisis(t) {
+  const el = $('crisis'), names = l => l.map(n => `${n.e} ${n.n}`).join(' · ');
+  let cls = '', msg = '';
+  if (t.stuck.length) {
+    const fix = t.stuck.map(n => ST[n.k].e + ' ' + ST[n.k].n).join(' · ');
+    if (S.lackT < GRACE) { cls = 'warn'; msg = `⚠️ ${names(t.stuck)} 모자라요 — <b>${mmss(GRACE - S.lackT)}</b> 뒤 주민이 떠나기 시작해요 · ${fix} 짓기`; }
+    else if (t.raw && S.left >= t.raw / 2) { cls = 'bad'; msg = `🏚️ 주민 절반이 떠나 <b>마을이 무너지고 있어요!</b> · ${fix} 짓기`; }
+    else { cls = 'bad'; msg = `🧳 ${names(t.stuck)} 없어서 주민이 떠나고 있어요 (${t.left}명 떠남) · ${fix} 짓기`; }
+  } else if (t.lack.length) { cls = 'wait'; msg = `🏗️ ${names(t.lack)} — 공사가 끝나길 주민들이 기다리고 있어요`; }
+  else if (t.left) { cls = 'back'; msg = `🏡 필수 시설을 다 갖췄어요 — 떠났던 주민이 돌아오는 중 (${t.left}명 남음)`; }
+  el.hidden = !msg;
+  if (msg) { el.className = cls; el.firstChild.innerHTML = msg; }
+}
+function renderGoal() {
+  const g = GOALS[S.goal];
+  if (!g) { $('goal').innerHTML = `<div class="gh">목표</div><div class="gt">모든 목표를 달성했어요!</div><div class="gp">마을을 마음껏 가꿔 보세요.</div>`; return; }
+  $('goal').innerHTML = `<div class="gh">목표 ${S.goal + 1} / ${GOALS.length}${g.pay ? ` · 보상 🪙${g.pay}` : ''}</div><div class="gt">${g.t}</div><div class="gp">${g.hint}</div>`;
+}
+function renderPanel() {
+  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  let h = '';
+  if (tab === 'build') {
+    const lackK = town().lack.map(n => n.k);
+    for (const k of ORDER) {
+      const s = ST[k], lock = lockReason(k), hot = lackK.includes(k) ? ' must' : '';
+      if (lock) h += `<div class="card lock"><div class="ce">${icon(k)}</div><div class="ct"><b>${s.n}</b><small>${s.desc}</small></div><div class="cc">🔒 ${lock}</div></div>`;
+      else h += `<button class="card${hot}" data-act="pick" data-k="${k}" data-cost="${s.cost}"><div class="ce">${icon(k)}</div><div class="ct"><b>${s.n}</b><small>${s.desc}</small></div><div class="cc">🪙${s.cost}<small>⏱ ${mmss(s.time)}</small></div></button>`;
+    }
+  } else if (tab === 'todo') {
+    if (!S.events.length) h = `<div class="empty">지금은 할 일이 없어요.<br>재난으로 건물이 다치면 여기에 수리할 일이 생겨요.</div>`;
+    for (const ev of S.events) {
+      if (ev.type !== 'repair') continue;
+      const b = S.map[ev.at];
+      if (!b || !b.hurt) continue;
+      const soft = b.hurt.soft;
+      h += `<div class="todo fix"><div class="te">${soft ? '🔎' : '🚧'}</div><div class="tt">${ST[b.k].n} — ${soft ? '안전 점검' : '수리'}<small>${soft ? '흔들린 뒤엔 꼭 살펴봐요' : '고칠 때까지 멈춰 있어요'} · 🪙${fmt(b.hurt.cost)} 또는 직접</small></div><button class="gbtn red" data-act="event" data-id="${ev.id}">고치러 가기</button></div>`;
+    }
+  } else {
+    const t = town();
+    h += `<div class="rule"><b>🏘️ 마을에 꼭 있어야 하는 것</b><br>${NEEDS.map(n => {
+      const x = t.needs.find(y => y.k === n.k);
+      const st = !x ? `<span style="color:var(--muted)">아직 괜찮아요 (주민 ${n.free}명까지)</span>`
+        : x.have >= x.want ? `<b class="ok">${x.have} / ${x.want} ✅</b>` : `<b style="color:var(--red)">${x.have} / ${x.want} ❌</b>`;
+      return `${n.e} ${n.n} — ${ST[n.k].e} ${ST[n.k].n} ${st}`;
+    }).join('<br>')}<br><small style="color:var(--muted)">주민이 늘면 필요한 수도 늘어요. 모자라면 주민이 떠나요.</small></div>`;
+    h += `<div class="rule"><b>⚡ 에너지</b><br>만드는 에너지가 쓰는 에너지보다 많아야 해요. 모자라면 화력 발전소에서 사 오느라 수입이 줄어요. 🌬️ 풍력 발전기 · 💧 작은 수력 발전 둑 · 🌊 조력 발전소로 에너지를 늘려요.</div>`;
+    h += `<div class="rule"><b>🌉 땅 넓히기</b><br>다리를 놓으면 강 건너 땅, 터널을 뚫으면 산 너머 땅, 방파제를 쌓으면 바닷가 땅이 열려요. 땅은 주민이 늘어나면 살 수 있어요.</div>`;
+    h += `<div class="rule" style="border:none"><b>🌦️ 계절과 재난</b><br>봄 · 여름 · 가을 · 겨울이 돌아가며 바뀌어요. 재난 알림이 오면 알맞은 대응을 골라 피해를 줄이고, 다친 건물은 할 일 칸에서 고쳐요.</div>`;
+  }
+  $('pbody').innerHTML = h;
+  renderTop();
+}
+function renderAll() { renderMap(); renderPanel(); renderGoal(); renderTop(); }
+
+/* =====================================================================
+   창
+   ===================================================================== */
+let M = null;   // 지금 열린 창의 상태
+function openModal(state) { M = state; $('modal').hidden = false; drawModal(); }
+function closeModal() { M = null; $('modal').hidden = true; $('mbox').innerHTML = ''; }
+function drawModal() { if (M) $('mbox').innerHTML = VIEWS[M.view](M); }
+
+const esc = t => String(t || '').replace(/[<>&"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
+/* 슬롯 카드 — 시작 화면(start) · 게임 안 저장(game) · 덮어쓰기 고르기(overwrite) */
+function slotCard(n, where) {
+  const inf = slotInfo(n), cur = S.slot === n;
+  const head = `<div class="sn">슬롯 ${n}${cur && where === 'game' ? ' · 지금' : ''}</div>`;
+  if (!inf) {
+    const b = where === 'start' ? `<button class="pri" data-act="newHere" data-n="${n}">여기서 시작</button>`
+      : where === 'game' ? `<button data-act="doSave" data-n="${n}">💾 여기에 저장</button>` : '';
+    return `<div class="slot empty">${head}<div class="sname">빈 슬롯</div><div class="smeta">새 마을을 시작하면<br>여기에 저장돼요.</div><div class="sbtns">${b}</div></div>`;
+  }
+  const tag = `🏘️ 마을 · ${inf.mode === 'sandbox' ? '🧪 샌드박스' : '일반'}`;
+  const stat = `건물 ${inf.built}개`;
+  const d = inf.at ? new Date(inf.at) : null;
+  const when = d ? `${d.getMonth() + 1}. ${d.getDate()}. ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}` : '';
+  let btns;
+  if (where === 'start') btns = delArm === n
+    ? `<button class="arm" data-act="delSlot" data-n="${n}">정말 지우기</button><button data-act="cancelDel" data-n="${n}">그만</button>`
+    : `<button class="pri" data-act="loadSlot" data-n="${n}">▶ 이어하기</button><button class="del" data-act="delArm" data-n="${n}">🗑</button>`;
+  else if (where === 'overwrite') btns = `<button class="pri" data-act="pickOver" data-n="${n}">이 슬롯에 덮어쓰기</button>`;
+  else btns = `<button class="pri" data-act="doSave" data-n="${n}">💾 저장</button><button data-act="loadSlot" data-n="${n}">불러오기</button><button class="del" data-act="armDel" data-n="${n}">🗑</button>`;
+  return `<div class="slot">${head}<div class="sname">${esc(inf.name)}</div>
+    <div class="smeta">${tag}<br>🪙${fmt(inf.coins)} · ${stat}${when ? `<br><span class="when">${when} 저장</span>` : ''}</div>
+    <div class="sbtns">${btns}</div></div>`;
+}
+
+const VIEWS = {
+  guide() {
+    return `<h2>📖 마을은 이렇게 키워요</h2>
+      <div class="sub">마을을 짓고 주민과 함께 키우는 방법이에요.</div>
+      <div class="rule"><b>🏗️ 짓기</b> — 오른쪽 <b>🏗️ 짓기</b> 칸에서 건물을 고르고, 지을 자리를 누르면 바로 공사가 시작돼요. 공사가 끝나면 주민·일자리·에너지가 생겨요.</div>
+      <div class="rule"><b>👥 주민과 필수 시설</b> — 주민이 늘면 필요한 🛒 가게 · 💧 정수장 · 🩺 보건소 · 🚒 소방서 · ♻️ 재활용 센터도 늘어나요. 모자라면 주민이 떠나고, 절반이 떠나면 건물이 무너져요.</div>
+      <div class="rule"><b>⚡ 에너지</b> — 만드는 에너지가 쓰는 에너지보다 많아야 해요. 풍력 발전기 · 작은 수력 발전 둑 · 조력 발전소로 에너지를 늘려요. 모자라면 전기를 사 오느라 수입이 줄어요.</div>
+      <div class="rule"><b>🌉 땅 넓히기</b> — 다리를 놓으면 강 건너 땅, 터널을 뚫으면 산 너머 땅, 방파제를 쌓으면 바닷가 땅이 열려요. 주민이 늘면 다음 구역 땅을 살 수 있어요.</div>
+      <div class="rule" style="border:none"><b>🌦️ 계절과 재난</b> — 봄 · 여름 · 가을 · 겨울이 바뀌고, 재난이 찾아와요. 재난 알림이 오면 알맞은 대응을 골라 피해를 줄이고, 다친 건물은 <b>🌱 할 일</b> 칸에서 🪙을 내고 맡기거나 직접 고쳐요.</div>
+      <div class="foot"><button class="gbtn" data-act="close">알겠어요</button></div>`;
+  },
+  /* ---- 구조물 정보 ---- */
+  info(m) {
+    const b = S.map[m.i], s = ST[b.k], e = effOf(b, m.i);
+    const status = b.done ? [e.res && `👥 주민 ${e.res}명`, e.jobs && `💼 일자리 ${e.jobs}`, e.bonus && `📈 수입 +${e.bonus * 100}%`, `⚡ 만듦 ${e.prod} · 씀 ${e.use}`, s.save && `🚲 마을 에너지 -${s.save}`].filter(Boolean).join(' · ')
+                        : b.re ? `🧱 고친 자리가 굳는 중 — ${mmss((b.endAt - Date.now()) / 1000)} 남았어요`
+                        : `🏗️ 공사 중 — ${mmss((b.endAt - Date.now()) / 1000)} 남았어요`;
+    const refund = b.done ? 0 : b.paid;
+    return `<h2>${icon(b.k, true)} ${s.n}</h2><div class="sub">${status}</div>
+      <div class="msg info">${s.desc}</div>
+      ${m.msg ? `<div class="msg ${m.msgc || 'info'}">${m.msg}</div>` : ''}
+      ${b.done && !b.hurt && s.emptySay && town().empty.includes(m.i) ? `<div class="msg bad">${s.emptySay}</div>` : ''}
+      ${NEEDM[b.k] ? `<div class="msg good">${NEEDM[b.k].e} 마을에 꼭 있어야 하는 시설이에요 — 하나가 주민 ${NEEDM[b.k].per}명까지 맡아요.</div>` : ''}
+      ${b.re ? '<div class="msg info">굳는 동안은 손댈 수 없어요. 그동안 다른 일을 하고 있으면 저절로 끝나요.</div>' : ''}
+      <div class="foot"><div class="grow"></div>
+        ${b.re ? ''
+          : m.armed ? `<button class="gbtn red" data-act="demolish">${b.done ? '정말 허물기' : `공사 취소 (🪙${refund} 돌려받기)`}</button>`
+                    : `<button class="gbtn ghost" data-act="arm">${b.done ? '🧹 허물기' : '공사 취소'}</button>`}
+        <button class="gbtn" data-act="close">닫기</button></div>`;
+  },
+  needs(m) {
+    const t = town();
+    const rows = t.needs.map(n => {
+      const ok = n.have >= n.want, wait = !ok && n.have + n.coming >= n.want;
+      return `<div><b style="flex-basis:190px;color:${ok ? 'var(--green-d)' : wait ? 'var(--gold)' : 'var(--red)'}">${ok ? '✅' : wait ? '🏗️' : '❌'} ${n.e} ${n.n}</b>
+        <span>${ST[n.k].e} ${ST[n.k].n} <b>${n.have} / ${n.want}</b>${ok ? '' : wait ? ' · 공사 중이에요' : ' — ' + n.why}</span></div>`;
+    }).join('');
+    const head = m.ruin
+      ? `<div class="dishd"><div class="dise">🏚️</div><div><h2>마을이 무너지기 시작했어요</h2><div class="sub">주민 절반이 떠나서 건물을 돌볼 사람이 없어요.</div></div></div>`
+      : `<div class="dishd"><div class="dise">📢</div><div><h2>마을 의회 알림 — 꼭 있어야 할 것이 모자라요</h2><div class="sub">주민 ${t.raw}명이 살려면 이것들이 있어야 해요.</div></div></div>`;
+    return `${head}
+      <div class="rej">${rows || '<div><span>지금은 다 갖췄어요.</span></div>'}</div>
+      ${m.ruin
+        ? '<div class="msg bad">빈 건물부터 1분마다 하나씩 무너져요. 모자란 시설을 지으면 멈추고, 무너진 곳은 할 일 칸에서 <b>무료로도</b> 고칠 수 있어요.</div>'
+        : S.lackT >= GRACE ? '<div class="msg bad">🧳 주민이 이미 떠나고 있어요. 절반이 떠나면 돌볼 사람이 없어 <b>건물이 무너져요.</b> 빨리 짓기 시작해요!</div>'
+        : `<div class="msg bad">⏳ <b>${mmss(GRACE - S.lackT)}</b> 안에 짓기 시작하지 않으면 주민이 하나둘 <b>마을을 떠나요.</b> 절반이 떠나면 돌볼 사람이 없어 <b>건물이 무너져요.</b></div>`}
+      <div class="msg info">집이나 학교만 많다고 좋은 마을이 아니에요. 사람이 살아가는 데 필요한 것이 <b>고루</b> 있어야 해요. 주민이 늘면 필요한 시설도 늘어요.</div>
+      <div class="msg good">공사를 시작하면 주민들이 기다려 줘요. 다 갖추면 떠났던 주민도 돌아와요.</div>
+      <div class="foot"><div class="grow"></div><button class="gbtn" data-act="close">알겠어요</button></div>`;
+  },
+
+  dis(m) {
+    const k = S.dis.k, d = DIS[k];
+    if (S.dis.phase === 'warn') {
+      return `<div class="dishd"><div class="dise">${d.e}</div><div><h2>${d.n} 경보</h2><div class="sub">${d.warn}</div></div></div>
+        <div class="disask">${d.ask}</div>
+        <div class="disopts">${(S.dis.ord || d.opts.map((_, i) => i)).map(i => { const o = d.opts[i];
+          return `<button class="disopt${m.outI === i ? ' no' : ''}" data-act="disPick" data-i="${i}"${m.outI === i ? ' disabled' : ''}>${o.n}</button>`; }).join('')}</div>
+        ${m.msg ? `<div class="msg bad">🤔 ${m.msg}</div>` : '<div class="sub" style="margin-top:14px">셋 중 하나를 골라야 이야기가 이어져요.</div>'}`;
+    }
+    const rp = S.dis.rp, lines = [];
+    if (rp.hurt.length) {
+      const soft = rp.soft;
+      lines.push(`<div class="msg bad"><b>${soft ? '🔎 살펴봐야 할 곳' : '🚧 다친 곳'} ${rp.hurt.length}곳</b><br>${(rp.names || []).join(' · ')}${soft ? '' : ' — 고칠 때까지 멈춰 있어요.'}</div>`);
+    }
+    if (rp.gone) lines.push(`<div class="msg bad">👥 주민 ${rp.gone}명이 <b>잠시 친척 집으로 갔어요.</b> 집을 고치면 돌아와요.</div>`);
+    for (const t of rp.notes) lines.push(`<div class="msg info">${t}</div>`);
+    if (d.checkSay) lines.push(`<div class="msg info">${d.checkSay}</div>`);
+    if (!lines.length) lines.push('<div class="msg good">🛡️ 마을이 잘 버텼어요! 다친 곳이 하나도 없어요.</div>');
+    return `<div class="dishd"><div class="dise">${d.e}</div><div><h2>${d.n}이 지나갔어요</h2>
+        <div class="sub">${S.dis.good ? '✅ 대응을 잘해서 피해를 줄였어요.' : '처음 고른 대응이 알맞지 않아 피해가 더 컸어요.'}</div></div></div>
+      ${lines.join('')}
+      ${rp.hurt.length ? '<div class="sub" style="margin-top:14px">🌱 <b>할 일</b> 칸에 고칠 일이 생겼어요. 🪙을 내고 맡기거나, 직접 고칠 수 있어요.</div>' : ''}
+      <div class="foot"><button class="gbtn" data-act="disDone">알겠어요</button></div>`;
+  },
+  /* ---- 수리 — 맡기거나 직접 고치거나 ---- */
+
+  repair(m) {
+    const b = S.map[m.i]; if (!b || !b.hurt) return '<h2>이미 고쳤어요</h2><div class="foot"><button class="gbtn" data-act="close">닫기</button></div>';
+    const s = ST[b.k], h = b.hurt, d = DIS[h.k], soft = h.soft;
+    return `<div class="dishd"><div class="dise">${soft ? '🔎' : '🚧'}</div><div><h2>${s.e || '🌀'} ${s.n} ${soft ? '안전 점검' : '수리'}</h2>
+        <div class="sub">${h.k === 'ruin' ? '🏚️ 주민이 떠나 돌볼 사람이 없는 사이 무너졌어요.' : `${d ? d.e + ' ' + d.n : '사고'} 뒤에 ${soft ? '금이 갔는지 살펴봐야 해요.' : '망가진 곳이 생겼어요.'}`}</div></div></div>
+      <div class="msg ${soft ? 'info' : 'bad'}">${soft ? '점검은 미뤄도 마을은 돌아가요. 하지만 흔들린 뒤에는 꼭 봐야 해요.'
+        : '고칠 때까지 이 구조물은 <b>멈춰 있어요</b>' + (ST[b.k].res ? ' — 살던 주민 ' + ST[b.k].res + '명도 잠시 떠나 있어요.' : '.')}</div>
+      <div class="big2">
+        <button class="pick fix" data-act="payFix"${S.coins < h.cost ? ' disabled' : ''}><b>🪙 ${fmt(h.cost)} 내고 맡기기</b>
+          <span>${S.coins < h.cost ? '돈이 🪙' + fmt(h.cost - S.coins) + ' 모자라요' : '전문 업체가 바로 고쳐 줘요.'}</span></button>
+        <button class="pick fix on" data-act="selfFix"><b>🛠️ 내가 고치기 · 무료</b>
+          <span>어떻게 고칠지 두 가지를 정하면 돼요. 돈이 없어도 할 수 있어요.</span></button>
+      </div>
+      <div class="foot"><button class="gbtn ghost" data-act="close">나중에</button></div>`;
+  },
+  /* ---- 고르기 — 할 일과 수리가 함께 쓴다 ---- */
+
+  quiz(m) {
+    const q = m.qs[m.n];
+    return `<h2>${m.e} ${m.title}</h2>${m.sub ? `<div class="sub">${m.sub}</div>` : ''}
+      <div class="disask">${m.qs.length > 1 ? (m.n + 1) + '. ' : ''}${q.q}</div>
+      <div class="qopts">${q.opts.map((o, i) => `<button class="qopt${m.outs && m.outs.includes(i) ? ' no' : ''}" data-act="qpick" data-i="${i}"${m.lock || (m.outs && m.outs.includes(i)) ? ' disabled' : ''}><span class="qe">${o.e}</span><b>${o.n}</b></button>`).join('')}</div>
+      ${m.msg ? `<div class="msg ${m.msgc}">${m.msg}</div>` : ''}
+      <div class="foot"><button class="gbtn ghost" data-act="close">나중에</button><div class="grow"></div>
+        <div style="font-size:17px;color:var(--muted)">${m.n + 1} / ${m.qs.length}</div></div>`;
+  },
+  /* ---- 노동 ① 문질러 지우기 — 끌면서 문지른다 ---- */
+
+  scrub(m) {
+    const w = m.w, left = m.cells.filter(Boolean).length;
+    return `<h2>${w.e} ${w.t}</h2><div class="sub">${w.sub}</div>
+      <div class="scrubg ${w.skin}" id="scrubg">${m.cells.map((c, i) =>
+        `<div class="scell${c ? ' d' + c : ''}${m.crack && m.crack.includes(i) && !c ? ' crack' : ''}" data-act="rub" data-i="${i}"></div>`).join('')}</div>
+      <div class="msg ${left ? 'info' : 'good'}" id="workmsg">${left ? w.unit + ' ' + left + '개 남았어요 — 문지르세요' : w.end}</div>
+      <div class="worknote">💡 ${w.note}</div>
+      <div class="foot"><button class="gbtn ghost" data-act="close">나중에</button></div>`;
+  },
+  /* ---- 노동 ② 꾹 눌러 채우기 — 손을 떼면 멈춘다 ---- */
+
+  hold(m) {
+    const w = m.w, done = m.pts.filter(p => p >= 1).length;
+    return `<h2>${w.e} ${w.t}</h2><div class="sub">${w.sub}</div>
+      <div class="holdw"><div class="holdg" id="holdg">${m.pts.map((p, i) =>
+        `<div class="hpt${p >= 1 ? ' full' : ''}" data-i="${i}"><div class="hfill" style="height:${Math.round(p * 100)}%"></div>
+          <div class="hin">${p >= 1 ? '✅' : w.icon}</div><div class="hlb">${p >= 1 ? '끝' : w.lb + ' ' + (i + 1)}</div></div>`).join('')}</div></div>
+      <div class="msg ${done >= m.pts.length ? 'good' : 'info'}" id="workmsg">${done >= m.pts.length ? w.end : `${done} / ${m.pts.length} 끝냈어요 — 남은 곳을 꾹 누르고 계세요`}</div>
+      <div class="worknote">💡 ${w.note}</div>
+      <div class="foot"><button class="gbtn ghost" data-act="close">나중에</button></div>`;
+  },
+  /* ---- 노동 ③ 연타 — 쉬면 도로 찬다 ---- */
+
+  pump(m) {
+    const w = m.w, pct = Math.min(100, Math.round(m.have / w.need * 100));
+    return `<h2>${w.e} ${w.t}</h2><div class="sub">${w.sub}</div>
+      <div class="pumpw"><div class="pumpbar"><i id="pumpfill" style="width:${pct}%"></i></div>
+        <button class="pumpbtn" data-act="pumpTap">🪣 퍼내기</button></div>
+      <div class="msg info" id="workmsg">퍼낸 만큼 ${pct}%</div>
+      <div class="worknote">💡 ${w.note}</div>
+      <div class="foot"><button class="gbtn ghost" data-act="close">나중에</button></div>`;
+  },
+  pickSlot(m) {
+    return `<h2>🎒 어느 슬롯에 저장할까요?</h2>
+      <div class="sub">세 칸이 모두 차 있어요. 하나를 골라야 새 마을을 시작할 수 있어요.<br><b>골라진 마을은 되돌릴 수 없어요.</b></div>
+      <div class="slotrow">${[1, 2, 3].map(n => slotCard(n, 'overwrite')).join('')}</div>
+      <div class="foot"><button class="gbtn ghost" data-act="close">취소</button></div>`;
+  },
+
+  settings() {
+    const rows = [1, 2, 3].map(n => (M.armDel === n
+      ? `<div class="slot"><div class="sn">슬롯 ${n}</div><div class="sname">정말 지울까요?</div><div class="smeta">${isCloudSignedIn() ? '이 슬롯의 마을이 기기와 클라우드에서 사라져요.' : '이 슬롯의 마을이 사라져요.'}<br>되돌릴 수 없어요.</div><div class="sbtns"><button class="arm" data-act="delSlot" data-n="${n}">정말 지우기</button><button data-act="cancelDel">그만</button></div></div>`
+      : slotCard(n, 'game'))).join('');
+    return `<h2>⚙️ 설정 · 세이브 슬롯</h2>
+      <div class="sub">슬롯은 세 칸이에요. 지금 마을은 <b>슬롯 ${S.slot || '-'}</b>에 자동으로 저장되고 있어요.</div>
+      ${cloudEntryHtml()}
+      <div class="slotrow">${rows}</div>
+      <div class="exitbox">
+        <div class="exlb">🚪 나가기</div>
+        <div class="exitbtns">
+          <button class="gbtn ghost" data-act="exitMain">🏠 메인 화면으로 나가기</button>
+        </div>
+        <div class="exnote">${S.slot ? `나가기 전에 지금 마을은 <b>슬롯 ${S.slot}</b>에 자동 저장돼요.` : '지금 마을은 어느 슬롯에도 저장되어 있지 않아요.'}</div>
+      </div>
+      <div class="foot" style="justify-content:flex-start;margin-top:10px">
+        <button class="gbtn ghost" data-act="snd">${S.snd ? '🔊 소리 켜짐' : '🔇 소리 꺼짐'}</button>
+        <div class="grow"></div>
+        <button class="gbtn" data-act="close">닫기</button></div>`;
+  },
+  account() { return cloudAccountViewHtml(); },
+
+};
+
+/* =====================================================================
+   건설 — 건물을 고르고 땅을 누르면 바로 공사가 시작된다
+   ===================================================================== */
+function startBuildAt(k, i) {
+  const s = ST[k], p = s.cost;
+  if (S.coins < p || S.map[i] || !canBuildAt(k, i)) return false;
+  if (S.mode !== 'sandbox') S.coins -= p;
+  S.permits++;
+  const ms = (S.mode === 'sandbox' && S.sbFast) ? 800 : s.time * 1000;
+  S.map[i] = { k, paid: p, total: ms, endAt: Date.now() + ms, done: false };
+  SND.get(); save(); renderAll();
+  toast(`🏗️ ${s.e || ''} ${s.n} 공사를 시작했어요`, 3000);
+  return true;
+}
+function complete(b, i) {
+  const s = ST[b.k];
+  SND.ding();
+  if (b.re) {   // 수리한 뒤 굳기를 기다리던 것
+    b.re = false; b.total = 0;
+    toast(`${s.e || '🌀'} ${s.n} 수리 완료! 굳었어요 — 다시 돌아가요${s.res ? ` · 주민 ${s.res}명이 돌아왔어요` : ''}`, 4200);
+    return;
+  }
+  let m = `${s.e || '🌀'} ${s.n} 완공!`;
+  if (s.res) m += ` 주민 ${s.res}명이 이사 왔어요`;
+  else if (s.jobs) m += ` 일자리 ${s.jobs}개가 생겼어요`;
+  else if (b.k === 'bridge') m += ' 강 건너 땅이 열렸어요';
+  else if (b.k === 'tunnel') m += ' 산 너머 땅이 열렸어요';
+  else if (b.k === 'seawall') m += ' 바닷가 땅이 열렸어요';
+  toast(m, 3500);
+}
+
+/* 할 일 — 재난 뒤 수리만 쌓인다 */
+function openEvent(id) {
+  const ev = S.events.find(e => e.id === id); if (!ev || ev.type !== 'repair') return;
+  openModal({ view: 'repair', i: ev.at, ev: id });
+}
+/* =====================================================================
+   노동 엔진 — 화면을 다시 그리지 않고 손이 닿은 칸만 고친다
+   (drawModal 은 innerHTML 을 통째로 갈아서, 끌고 있는 중에 부르면 손이 떨어진다)
+   ===================================================================== */
+function openWork(key, extra, after) {
+  const w = WORK[key]; if (!w) { after && after(); return; }
+  const st = Object.assign({ view: w.view, w, wk: key, after, wrong: 0, msg: '' }, extra || {});
+  if (w.view === 'scrub') {
+    st.cells = Array(w.cells).fill(0).map(() => Math.random() < w.p ? 1 + Math.floor(Math.random() * w.dirt) : 0);
+    if (!st.cells.some(Boolean)) st.cells[Math.floor(Math.random() * w.cells)] = w.dirt;
+    if (w.crack) st.crack = shuffle(st.cells.map((_, i) => i)).slice(0, w.crack);
+  } else if (w.view === 'hold') st.pts = Array(w.pts).fill(0);
+  else if (w.view === 'pump') { st.have = 0; st.at = Date.now(); }
+  openModal(st);
+}
+function workDone(m) {
+  if (m.finished) return;                  // 두 번 넘어가지 않게
+  m.finished = true; SND.ok();
+  const el = $('workmsg'); if (el) { el.className = 'msg good'; el.innerHTML = m.w.end; }
+  setTimeout(() => { if (M === m && m.after) m.after(m); }, 1200);
+}
+/* --- ① 문지르기: 끌고 다니면 지나간 칸이 한 겹씩 벗겨진다 --- */
+let rubbing = false, lastRub = 0, lastCell = -1;
+function rubAt(e) {
+  const m = M; if (!m || m.view !== 'scrub' || m.finished) return;
+  const t = document.elementFromPoint(e.clientX, e.clientY) || e.target;
+  const cell = t && t.closest ? t.closest('.scell') : null; if (!cell) return;
+  const i = +cell.dataset.i, now = Date.now();
+  if (i === lastCell && now - lastRub < 130) return;
+  lastCell = i; lastRub = now;
+  if (!m.cells[i]) return;
+  m.cells[i]--; SND.rub();
+  cell.className = 'scell' + (m.cells[i] ? ' d' + m.cells[i] : '') + (m.crack && m.crack.includes(i) && !m.cells[i] ? ' crack' : '');
+  const left = m.cells.filter(Boolean).length, msg = $('workmsg');
+  if (left) { if (msg) msg.textContent = m.w.unit + ' ' + left + '개 남았어요 — 문지르세요'; }
+  else workDone(m);
+}
+/* --- ② 꾹 누르기: 누르고 있는 동안만 찬다 --- */
+let holdI = -1, holdT = null;
+function holdStart(e) {
+  const m = M; if (!m || m.view !== 'hold' || m.finished) return;
+  const t = document.elementFromPoint(e.clientX, e.clientY) || e.target;
+  const pt = t && t.closest ? t.closest('.hpt') : null; if (!pt) return;
+  const i = +pt.dataset.i; if (m.pts[i] >= 1) return;
+  holdI = i; pt.classList.add('on');
+  clearInterval(holdT);
+  holdT = setInterval(() => {
+    if (!M || M !== m || holdI < 0) return holdStop();
+    m.pts[holdI] = Math.min(1, m.pts[holdI] + 80 / m.w.ms);
+    const el = document.querySelector(`.hpt[data-i="${holdI}"]`); if (!el) return holdStop();
+    const f = el.querySelector('.hfill'); if (f) f.style.height = Math.round(m.pts[holdI] * 100) + '%';
+    if (m.pts[holdI] % .34 < .05) SND.tone(300 + m.pts[holdI] * 260, .05, 'square', .05);
+    if (m.pts[holdI] >= 1) {
+      SND.ding(); el.classList.add('full'); el.classList.remove('on');
+      el.querySelector('.hin').textContent = '✅'; el.querySelector('.hlb').textContent = '끝';
+      holdStop();
+      const done = m.pts.filter(p => p >= 1).length, msg = $('workmsg');
+      if (done >= m.pts.length) workDone(m);
+      else if (msg) msg.textContent = `${done} / ${m.pts.length} 끝냈어요 — 남은 곳을 꾹 누르고 계세요`;
+    }
+  }, 80);
+}
+function holdStop() {
+  clearInterval(holdT); holdT = null;
+  if (holdI >= 0) { const el = document.querySelector(`.hpt[data-i="${holdI}"]`); if (el) el.classList.remove('on'); }
+  holdI = -1;
+}
+/* --- ③ 연타: 쉬면 도로 찬다 (0 아래로는 안 내려간다) --- */
+function pumpDrain() {
+  const m = M; if (!m || m.view !== 'pump' || m.finished) return;
+  const now = Date.now();
+  m.have = Math.max(0, m.have - (now - m.at) / 1000 * m.w.drain); m.at = now;
+  pumpDraw(m);
+}
+function pumpDraw(m) {
+  const pct = Math.min(100, Math.round(m.have / m.w.need * 100));
+  const f = $('pumpfill'); if (f) f.style.width = pct + '%';
+  const msg = $('workmsg'); if (msg && !m.finished) msg.textContent = `퍼낸 만큼 ${pct}%`;
+}
+
+function doneFix(i, evId, how, cure) {
+  const b = S.map[i]; if (!b || !b.hurt) { closeModal(); renderAll(); return; }
+  const back = ST[b.k].res || 0, soft = b.hurt.soft;
+  b.hurt = null; S.fixes++;
+  S.events = S.events.filter(e => e.id !== evId && e.at !== i);
+  // 굳거나 마르는 시간 — 그동안은 아직 안 돌아간다. 공사 진행 막대를 그대로 쓴다
+  if (cure > 0) { b.done = false; b.re = true; b.total = cure * 1000; b.endAt = Date.now() + cure * 1000; }
+  SND.get(); save();
+  setTimeout(() => {
+    closeModal(); renderAll();
+    toast(cure > 0 ? `${how} · 🧱 굳는 데 ${mmss(cure)} 걸려요`
+                   : how + (back ? ` · 주민 ${back}명이 돌아왔어요` : (soft ? ' · 이상 없어요' : '')), 4200);
+  }, soft ? 200 : 600);
+}
+/* =====================================================================
+   재난 — 갑자기 오지만, 고르기 전에는 아무 일도 일어나지 않는다
+   ===================================================================== */
+function disPool() {
+  const t = town();
+  return Object.keys(DIS).filter(k => {
+    const d = DIS[k];
+    if (t.built < d.need) return false;
+    if (d.kind === 'break' && !S.map.some((b, i) => b && b.done && !b.hurt && (!d.can || d.can(b, i)))) return false;
+    if (d.kind === 'check' && !S.map.some(b => b && b.done && !b.hurt)) return false;
+    if (k === 'heat' && !S.map.some(b => b && b.done && ST[b.k].use)) return false;
+    return true;
+  });
+}
+function startDis(now) {
+  const pool = disPool();
+  if (!pool.length) { S.nextDis = now + 60000; return; }
+  const unseen = pool.filter(k => !S.seenDis[k]);      // 안 겪어 본 재난부터
+  const p = unseen.length ? unseen : pool;
+  const k = p[Math.floor(Math.random() * p.length)];
+  S.seenDis[k] = true;
+  // 보기 차례를 재난마다 새로 섞는다 — 골라 둔 차례는 저장해 두어야 다시 열어도 안 흔들린다
+  S.dis = { k, phase: 'warn', first: -1, ord: shuffle(DIS[k].opts.map((_, n) => n)) };
+  S.nextDis = now + DIS_EVERY;
+  save(); SND.alarm();
+  openModal({ view: 'dis' });
+}
+/* 고른 대응에 따라 실제로 일어난다. good = 첫 판단이 옳았다 */
+function applyDis(good) {
+  const k = S.dis.k, d = DIS[k], now = Date.now();
+  const rp = { hurt: [], safed: [], notes: [] };
+  const pickable = [];
+  S.map.forEach((b, i) => { if (b && b.done && !b.hurt && (!d.can || d.can(b, i))) pickable.push(i); });
+  shuffle(pickable);
+
+  if (d.kind === 'break') {
+    let left = good ? Math.max(1, d.hits - 1) : d.hits;
+    // 소방서가 있으면 불이 번지기 전에 끈다
+    if (k === 'fire' && S.map.some(b => b && b.k === 'fire' && b.done && !b.hurt)) { left--; rp.notes.push('🚒 <b>소방서</b>가 가까이 있어서 불이 번지기 전에 껐어요!'); }
+    for (const i of pickable) {
+      if (left <= 0) break;
+      const b = S.map[i];
+      b.hurt = { k, fix: d.fix || 'break', cost: Math.round(ST[b.k].cost * .25) };
+      rp.hurt.push(i); left--;
+    }
+  } else if (d.kind === 'check') {
+    for (const i of pickable.slice(0, good ? 1 : 2)) { S.map[i].hurt = { k, fix: 'check', cost: 40, soft: true }; rp.hurt.push(i); }
+  } else if (d.kind === 'power') {
+    const t = town();
+    if (t.prod >= t.use) rp.notes.push('⚡ 우리가 만든 에너지가 쓰는 만큼 되어서 <b>마을이 그대로 돌아갔어요!</b> 스스로 전기를 만드는 마을은 정전에도 버텨요.');
+    else {
+      S.powerOff = now + (good ? d.mins - 1 : d.mins) * 60000;
+      const pct = t.use ? Math.round(t.prod / t.use * 100) : 100;
+      rp.notes.push('전기를 사 오던 만큼이 끊겼어요. 우리가 만드는 에너지가 쓰는 양의 <b>' + pct + '%</b> 라, 그만큼만 돌아가요.');
+      rp.notes.push('🌬️ 풍력 · 💧 수력 · 🌊 조력 발전을 늘리면 다음 정전 때는 더 잘 버텨요.');
+    }
+  } else if (d.kind === 'heat') {
+    S.heatOff = now + (good ? d.mins - 1 : d.mins) * 60000;
+    rp.notes.push('🥵 더위를 식히느라 마을이 쓰는 에너지가 <b>확 늘었어요.</b>');
+    rp.notes.push('⚡ 발전기를 늘려 두면 폭염 때도 버티기 쉬워요.');
+  }
+
+  // 부서진 곳마다 수리 할 일을 붙인다
+  for (const i of rp.hurt) {
+    S.events = S.events.filter(e => e.at !== i);
+    S.events.push({ id: Date.now() + Math.random(), type: 'repair', at: i });
+  }
+  rp.gone = rp.hurt.reduce((a, i) => a + (ST[S.map[i].k].res || 0), 0);
+  rp.names = rp.hurt.map(i => (ST[S.map[i].k].e || '🌀') + ' ' + ST[S.map[i].k].n);
+  rp.soft = rp.hurt.length ? !!S.map[rp.hurt[0]].hurt.soft : false;
+  S.survived++;
+  S.dis.phase = 'result'; S.dis.rp = rp; S.dis.good = good;
+  save();
+}
+
+/* =====================================================================
+   흐름
+   ===================================================================== */
+/* 필수 시설 — 없으면 경고 → 주민이 떠남 → 절반 넘게 떠나면 건물이 무너짐.
+   시계(adt)는 켜 두고 노는 동안만 간다 — 태블릿을 덮어 두면 멈춘다(방치 벌칙이 아니다).
+   짓기 시작하면 멈추고, 다 갖추면 주민이 돌아온다. 무너진 곳은 무료로도 고칠 수 있다. */
+function needsTick(t, adt) {
+  let ch = false;
+  if (t.stuck.length) {
+    if (!S.lackT) { S.lackWarn = true; S.lackT = .01; ch = true; }
+    S.lackT += adt; S.backT = 0;
+    if (S.lackT >= GRACE) {
+      S.leaveT += adt;
+      if (S.leaveT >= LEAVE_EVERY && t.res > 0) {
+        S.leaveT = 0; S.left = Math.min(t.raw, (S.left || 0) + LEAVE_N); ch = true; SND.bad();
+        toast(`🧳 주민 ${LEAVE_N}명이 마을을 떠났어요 — ${t.stuck[0].why}`, 3500);
+      }
+      if (t.raw && S.left >= t.raw / 2) {
+        S.ruinT += adt;
+        if (S.ruinT >= RUIN_EVERY) { S.ruinT = 0; if (ruinOne(t)) ch = true; }
+      }
+    }
+  } else if (!t.lack.length) {
+    if (S.lackT) { S.lackT = 0; S.leaveT = 0; S.ruinT = 0; ch = true; }
+    if (S.left > 0) {
+      S.backT += adt;
+      if (S.backT >= BACK_EVERY) {
+        S.backT = 0; S.left = Math.max(0, S.left - LEAVE_N); ch = true;
+        if (!S.left) { SND.get(); toast('🏡 떠났던 주민이 모두 돌아왔어요!', 3500); }
+      }
+    }
+  }
+  // 모자란데 공사 중이면(t.lack 만 있고 t.stuck 은 없음) 시계를 멈추고 기다린다
+  return ch;
+}
+/* 돌볼 사람이 없어 하나가 무너진다 — 빈 학교·도서관부터, 집은 맨 나중에. 필수 시설은 안 무너뜨린다 */
+function ruinOne(t) {
+  const groups = [[], [], []];
+  S.map.forEach((b, i) => {
+    if (!b || !b.done || b.hurt || NEEDM[b.k]) return;
+    if (t.empty.includes(i)) groups[0].push(i);
+    else if (!ST[b.k].res) groups[1].push(i);
+    else groups[2].push(i);
+  });
+  const g = groups.find(x => x.length); if (!g) return false;
+  const i = g[Math.floor(Math.random() * g.length)], b = S.map[i], s = ST[b.k];
+  b.hurt = { k: 'ruin', fix: 'break', cost: Math.round(s.cost * .25) };
+  S.events = S.events.filter(e => e.at !== i);
+  S.events.push({ id: Date.now() + Math.random(), type: 'repair', at: i });
+  S.ruins++; SND.bad();
+  if (!S.ruinSeen) { S.ruinSeen = true; S.ruinNow = true; }
+  toast(`🏚️ ${s.e || ''} ${s.n}${josa(s.n, '이', '가')} 무너졌어요 — 돌볼 사람이 없어요`, 4000);
+  return true;
+}
+function tick() {
+  const now = Date.now();
+  let changed = false;
+  S.map.forEach((b, i) => { if (b && !b.done && now >= b.endAt) { b.done = true; changed = true; complete(b, i); } });
+  const t = town();
+  const dt = Math.max(0, Math.min((now - S.last) / 1000, 600));   // 꺼 둔 동안은 10분 치까지만
+  // 필수 시설 시계는 화면을 보고 있는 동안만 간다 — 쉬는 시간에 덮어 둔 동안·다른 앱에 가 있는 동안은 멈춘다.
+  // 덮었다 다시 열어도 그 사이는 1틱(3초)만 친다. ⚠ 이 3초 상한과 document.hidden 검사를 지우지 말 것(엘리 조건)
+  const adt = document.hidden ? 0 : Math.min(dt, 3);
+  if (S.mode !== 'sandbox') S.coins += t.net * dt / 60;
+  else if (S.coins < 999999) S.coins = 999999;   // 샌드박스 — 코인이 마르지 않는다
+  S.last = now;
+  if (needsTick(t, adt)) changed = true;
+  if (!S.seasonAt) S.seasonAt = now;
+  if (typeof S.seasonIdx !== 'number') S.seasonIdx = 0;
+  if (now >= S.seasonAt + SEASON_MS) {
+    S.seasonIdx = (S.seasonIdx + 1) % SEASONS.length;
+    S.seasonAt = now;
+    changed = true;
+    toast(curSeason(now).msg, 3500);
+  }
+  // 목표
+  const g = GOALS[S.goal];
+  if (g && g.done(t)) {
+    S.goal++; S.coins += g.pay; changed = true;
+    SND.get();
+    if (GOALS[S.goal]) toast(`🎯 목표 달성: ${g.t}${g.pay ? ` · 🪙${g.pay}` : ''}`, 3500);
+  }
+  if (M && M.view === 'pump') pumpDrain();      // 손을 쉬면 물이 도로 차오른다
+  for (const [key, msg] of [['powerOff', '💡 전기가 다시 들어왔어요!'], ['heatOff', '🌤️ 더위가 한풀 꺾였어요.'], ['dryOff', '🌧️ 비가 내려 저수지가 다시 찼어요.']]) {
+    if (S[key] && S[key] <= now) { S[key] = 0; changed = true; toast(msg, 3500); SND.ding(); }
+  }
+  if (changed) { renderMap(); renderPanel(); renderGoal(); save(); }
+  else updateBars();
+  renderTop();
+  if (!M) {
+    if (S.lackWarn) { S.lackWarn = false; save(); SND.alarm(); openModal({ view: 'needs' }); }
+    else if (S.ruinNow) { S.ruinNow = false; save(); SND.bad(); openModal({ view: 'needs', ruin: true }); }
+    else if (S.dis) { openModal({ view: 'dis' }); }
+    else if (t.built >= 3 && (S.mode !== 'sandbox' || S.sbDis)) {
+      if (!S.nextDis) { S.nextDis = now + DIS_FIRST; save(); }
+      else if (now >= S.nextDis) startDis(now);
+    }
+  } else if (M.view === 'info') {
+    const b = S.map[M.i]; if (b && !b.done && !M.armed) drawModal();
+  }
+}
+
+/* =====================================================================
+   입력 — 한 군데에서 받는다
+   ===================================================================== */
+$('stage').addEventListener('click', e => {
+  SND.init();
+  const tabBtn = e.target.closest('[data-tab]');
+  if (tabBtn) { SND.click(); tab = tabBtn.dataset.tab; renderPanel(); return; }
+  const tile = e.target.closest('.tile');
+  if (tile && !M) { onTile(+tile.dataset.i); return; }
+  const a = e.target.closest('[data-act]');
+  if (!a || a.disabled) return;
+  act(a.dataset.act, a, e);
+});
+function onTile(i) {
+  const b = S.map[i];
+  if (placing) {
+    if (!canBuildAt(placing, i)) {
+      SND.bad();
+      const on = ST[placing].on, tr = terr(i);
+      if (!S.zones[zoneOf(i)]) toast('🔒 아직 우리 땅이 아니에요');
+      else if (on) toast(on === 'river' ? '💧 강 위에만 지을 수 있어요' : on === 'mount' ? '🏔️ 산에만 뚫을 수 있어요' : '🌊 바다에만 지을 수 있어요');
+      else if (tr === 'river') toast('강 위에는 지을 수 없어요');
+      else if (tr === 'mount') toast('🏔️ 산에는 터널만 뚫을 수 있어요');
+      else if (tr === 'sea') toast('🌊 바다에는 방파제·조력 발전소만 지을 수 있어요');
+      else if (isEast(i) && !bridgeDone()) toast('🌉 다리를 먼저 놓아야 건너갈 수 있어요');
+      else if (zoneOf(i) === 1) toast('🚇 터널을 먼저 뚫어야 산 너머로 갈 수 있어요');
+      else if (zoneOf(i) === 2) toast('🪨 방파제를 먼저 쌓아야 바닷가에 지을 수 있어요');
+      return;
+    }
+    const k = placing; placing = null; $('placing').hidden = true; renderMap();
+    SND.click(); startBuildAt(k, i); return;
+  }
+  const ev = S.events.find(x => x.at === i);
+  if (ev) { SND.click(); openEvent(ev.id); return; }
+  if (b) { SND.click(); openModal({ view: 'info', i }); return; }
+}
+function act(name, el) {
+  const m = M;
+  switch (name) {
+    case 'guide': SND.click(); openModal({ view: 'guide' }); break;
+    case 'close': SND.click(); closeModal(); renderAll(); break;
+    case 'zone': SND.click(); zone = +el.dataset.z; S.curZone = zone; renderMap(); break;
+    /* ---- 세이브 슬롯 ---- */
+    case 'loadSlot': {
+      const n = +el.dataset.n, st = readSlot(n);
+      if (!st) { SND.bad(); toast('빈 슬롯이에요'); renderSlots(); return; }
+      S = st; S.slot = n; S.last = Date.now(); wiping = false;
+      zone = S.curZone || 0; placing = null; $('placing').hidden = true;
+      closeModal(); $('start').hidden = true;
+      SND.ok(); renderAll(); save(); cloudAfterSlotChange();
+      toast(`🎒 슬롯 ${n} — ${S.name || '마을'} 불러왔어요`, 3200);
+      break;
+    }
+    case 'doSave': {
+      const n = +el.dataset.n;
+      saveSlot(n); SND.ok(); renderSlots(); cloudFlushDirty(false);
+      if (M && M.view === 'settings') drawModal();
+      toast(`💾 슬롯 ${n}에 저장했어요`, 2600);
+      break;
+    }
+    case 'armDel': if (M && M.view === 'settings') { SND.click(); M.armDel = +el.dataset.n; drawModal(); } break;
+    case 'delArm': {
+      const n = +el.dataset.n; SND.click();
+      if (M && M.view === 'settings') { M.armDel = n; drawModal(); } else { delArm = n; renderSlots(); }
+      break;
+    }
+    case 'cancelDel': {
+      SND.click(); delArm = 0;
+      if (M && M.view === 'settings') { M.armDel = 0; drawModal(); } else renderSlots();
+      break;
+    }
+    case 'delSlot': {
+      const n = +el.dataset.n, was = S.slot === n;
+      dropSlot(n); if (was) S.slot = 0;
+      if (isCloudSignedIn()) cloudDeleteSlot(n);
+      delArm = 0;
+      if (M) { M.armDel = 0; if (M.view === 'settings') drawModal(); else closeModal(); }
+      renderSlots(); SND.bad();
+      toast(was ? `🗑 슬롯 ${n}을 지웠어요 — 지금 마을은 저장되지 않아요. 다른 슬롯에 저장해 주세요` : `🗑 슬롯 ${n}을 지웠어요`, 3600);
+      break;
+    }
+    case 'newHere': startNew(+el.dataset.n, startName()); break;
+    case 'pickOver': { const n = +el.dataset.n, nm = M && M.nm; closeModal(); startNew(n, nm); break; }
+    /* ---- 샌드박스 툴바 ---- */
+    case 'sbSeason': {
+      S.seasonIdx = +el.dataset.s; S.seasonAt = Date.now(); SND.click();
+      toast(`${SEASONS[S.seasonIdx].e} ${SEASONS[S.seasonIdx].n}로 바꿨어요`, 1800);
+      renderAll(); break;
+    }
+    case 'sbDis': S.sbDis = !S.sbDis; save(); SND.click(); renderTop(); break;
+    case 'sbFast': S.sbFast = !S.sbFast; save(); SND.click(); renderTop(); break;
+    case 'sbDisNow': {
+      if (S.dis) { openModal({ view: 'dis' }); break; }
+      if (M) { toast('열린 창을 닫고 다시 눌러 주세요'); break; }
+      if (!disPool().length) { SND.bad(); toast('지금은 일어날 수 있는 재난이 없어요 — 건물을 조금 더 지어 보세요'); break; }
+      startDis(Date.now()); break;
+    }
+    case 'buyZone': {
+      const z = +el.dataset.z, Z = ZONES[z], t = town();
+      if (S.zones[z] || !canBuy(z, t).ok || S.coins < Z.price) { SND.bad(); renderMap(); return; }
+      if (S.mode !== 'sandbox') S.coins -= Z.price; S.zones[z] = true; zone = z; S.curZone = z;
+      SND.ok(); save(); renderAll();
+      toast(`${Z.e} ${Z.n} 땅을 샀어요! 먼저 ${ST[Z.gate].e} ${ST[Z.gate].n}${josa(ST[Z.gate].n, '을', '를')} 지어야 들어갈 수 있어요`, 5000);
+      break;
+    }
+    case 'needs': SND.click(); openModal({ view: 'needs' }); break;
+    case 'pick': {
+      const k = el.dataset.k;
+      if (S.coins < ST[k].cost) { SND.bad(); toast(`🪙${fmt(ST[k].cost - S.coins)} 더 모이면 지을 수 있어요`); return; }
+      if (!S.map.some((_, i) => canBuildAt(k, i))) { SND.bad(); toast(ST[k].on === 'river' ? '빈 강 칸이 없어요' : (bridgeDone() ? '빈 땅이 없어요' : '빈 땅이 없어요 — 다리를 놓으면 땅이 늘어나요')); return; }
+      // 보고 있는 구역에 자리가 없으면 자리가 있는 구역으로 넘어간다
+      if (!S.map.some((_, i) => zoneOf(i) === zone && canBuildAt(k, i))) zone = zoneOf(S.map.findIndex((_, i) => canBuildAt(k, i)));
+      SND.click(); placing = k; $('placeTxt').textContent = `${ST[k].e || '🌀'} ${ST[k].n} — 지을 자리를 눌러요`; $('placing').hidden = false; renderMap();
+      break;
+    }
+    case 'cancelPlace': placing = null; $('placing').hidden = true; renderMap(); break;
+    case 'arm': SND.click(); m.armed = true; drawModal(); break;
+    case 'demolish': {
+      const b = S.map[m.i]; if (!b || b.re) { closeModal(); return; }
+      if (b.k === 'bridge' && b.done && countDone('bridge') === 1 && S.map.some((x, j) => x && isEast(j))) {
+        SND.bad(); m.armed = false; m.msg = '강 건너 마을이 이 다리를 쓰고 있어요. 건너편 구조물을 먼저 허물어야 해요.'; m.msgc = 'bad'; drawModal(); return;
+      }
+      const gz = ZONES.findIndex(Z => Z.gate === b.k);
+      if (gz > 0 && b.done && countDone(b.k) === 1 && S.map.some((x, j) => x && zoneOf(j) === gz && terr(j) === 'land')) {
+        SND.bad(); m.armed = false; m.msg = `${ZONES[gz].n.split(' · ')[1]} 마을이 이 ${ST[b.k].n}${josa(ST[b.k].n, '을', '를')} 쓰고 있어요. 그쪽 구조물을 먼저 허물어야 해요.`; m.msgc = 'bad'; drawModal(); return;
+      }
+      let refund = 0, msg;
+      if (!b.done) { refund = b.paid; msg = `공사를 취소했어요. 🪙${refund}을 돌려받았어요.`; }
+      else { msg = `${ST[b.k].n}${josa(ST[b.k].n, '을', '를')} 허물었어요.`; }
+      if (refund) S.coins += refund;
+      S.map[m.i] = null; S.events = S.events.filter(x => x.at !== m.i);
+      save(); closeModal(); renderAll(); toast(msg, 4000);
+      break;
+    }
+    /* 재난 */
+    case 'disPick': {
+      const i = +el.dataset.i, o = DIS[S.dis.k].opts[i];
+      if (S.dis.first < 0) S.dis.first = i;
+      if (o.ok) { SND.ok(); applyDis(S.dis.first === i); m.outI = -1; m.msg = ''; drawModal(); renderAll(); }
+      else { SND.bad(); m.outI = i; m.msg = o.why; drawModal(); }
+      break;
+    }
+    case 'disDone': {
+      SND.click(); S.dis = null; save(); closeModal(); renderAll();
+      break;
+    }
+    /* 수리 */
+    case 'payFix': {
+      const b = S.map[m.i]; if (!b || !b.hurt || S.coins < b.hurt.cost) return;
+      const f = FIX[b.hurt.fix] || FIX.break;
+      if (S.mode !== 'sandbox') S.coins -= b.hurt.cost;
+      doneFix(m.i, m.ev, '🚚 업체가 와서 고쳤어요', Math.round((f.cure || 0) / 3));
+      break;
+    }
+    case 'selfFix': {
+      const b = S.map[m.i]; if (!b || !b.hurt) return;
+      const f = FIX[b.hurt.fix] || FIX.break, fk = b.hurt.fix, i = m.i, ev = m.ev, soft = b.hurt.soft;
+      SND.click();
+      const quiz = () => openModal({ view: 'quiz', mode: 'fix', fk, i, ev, e: soft ? '🔎' : '🛠️', title: f.n,
+        sub: ST[b.k].n, qs: shufQ(f.qs), n: 0, wrong: 0, outs: [], msg: '' });
+      if (f.work) openWork(f.work, { mode: 'fix', fk, i, ev }, quiz); else quiz();
+      break;
+    }
+    /* 고르기 */
+    case 'qpick': {
+      if (m.lock) return;
+      const q = m.qs[m.n], o = q.opts[+el.dataset.i];
+      if (!o.ok) { SND.bad(); m.wrong++; (m.outs = m.outs || []).push(+el.dataset.i); m.msg = '🤔 ' + o.why; m.msgc = 'bad'; drawModal(); return; }
+      SND.ok(); m.msg = '✅ ' + o.why; m.msgc = 'good'; m.lock = true; drawModal();
+      if (m.n + 1 >= m.qs.length) setTimeout(() => { if (M === m) doneFix(m.i, m.ev, '🛠️ 직접 고쳤어요', (FIX[m.fk] || {}).cure || 0); }, 1500);
+      else setTimeout(() => { if (M === m) { m.n++; m.msg = ''; m.lock = false; m.outs = []; drawModal(); } }, 1600);
+      break;
+    }
+    /* 닦기 — 끌지 않고 톡 누르기만 해도 한 겹은 벗겨진다 (pointer 가 안 먹는 기기 대비) */
+    case 'rub': {
+      const i = +el.dataset.i; if (m.finished || !m.cells || !m.cells[i]) return;
+      if (i === lastCell && Date.now() - lastRub < 260) return;   // 끌기가 이미 벗긴 칸을 두 번 세지 않게
+      lastCell = i; lastRub = Date.now();
+      m.cells[i]--; SND.rub(); drawModal();
+      if (!m.cells.some(Boolean)) workDone(m);
+      break;
+    }
+    /* 연타 */
+    case 'pumpTap': {
+      if (m.finished) return;
+      pumpDrain(); m.have += 1; SND.rub(); SND.tone(180 + Math.min(1, m.have / m.w.need) * 220, .07, 'square', .06);
+      pumpDraw(m);
+      if (m.have >= m.w.need) workDone(m);
+      break;
+    }
+    case 'event': SND.click(); openEvent(+el.dataset.id); break;
+    case 'snd': S.snd = !S.snd; save(); SND.init(); SND.click(); drawModal(); break;
+    /* ---- ☁️ 게스트 · Firebase 로그인 · 클라우드 저장 ---- */
+    case 'openAccount': SND.click(); CLOUD.signMsg = ''; CLOUD.signMsgType = 'info'; if (M && M.view === 'settings' && M.armDel) M.armDel = 0; openModal({ view: 'account' }); break;
+    case 'acTabLogin': if (CLOUD.busy) break; SND.click(); { const em = $('acEmail'); if (em) CLOUD.draftEmail = em.value.trim(); } CLOUD.tab = 'login'; CLOUD.signMsg = ''; CLOUD.signMsgType = 'info'; drawModal(); break;
+    case 'acTabSignup': if (CLOUD.busy) break; SND.click(); { const em = $('acEmail'); if (em) CLOUD.draftEmail = em.value.trim(); } CLOUD.tab = 'signup'; CLOUD.signMsg = ''; CLOUD.signMsgType = 'info'; drawModal(); break;
+    case 'acGoogle': SND.click(); cloudGoogleSignIn(); break;
+    case 'acEmailSubmit': SND.click(); cloudEmailSubmit(); break;
+    case 'acReset': SND.click(); cloudSendReset(); break;
+    case 'acRetry': SND.click(); CLOUD.signMsg = ''; initFirebase().then(() => cloudRefreshUIs()); break;
+    case 'acSaveNow': SND.click(); cloudSaveNow(); break;
+    case 'acLoadNow': SND.click(); cloudLoadNow(); break;
+    case 'acLogout': SND.click(); cloudLogout(); break;
+    case 'acConflictLoad': SND.click(); cloudConflictLoad(); break;
+    case 'acConflictOverwrite': SND.click(); cloudConflictOverwrite(); break;
+    case 'exitMain': exitToMain(); break;
+    case 'wipe': wiping = true; try { localStorage.removeItem(KEY); } catch (e) { } location.reload(); break;
+  }
+}
+$('bSet').addEventListener('click', e => { e.stopPropagation(); SND.init(); SND.click(); openModal({ view: 'settings' }); });
+$('modal').addEventListener('click', e => { if (e.target.id === 'modal' && M && !['result', 'level', 'cert', 'dis'].includes(M.view)) { closeModal(); renderAll(); } });
+
+/* 노동 입력 — 손가락을 끌고 다니는 동안은 화면을 다시 안 그린다.
+   터치는 처음 누른 칸으로 이벤트가 몰리므로 elementFromPoint 로 지금 닿은 칸을 찾는다 */
+$('modal').addEventListener('pointerdown', e => {
+  if (!M) return;
+  if (M.view === 'scrub') { rubbing = true; lastCell = -1; rubAt(e); }
+  else if (M.view === 'hold') holdStart(e);
+});
+$('modal').addEventListener('pointermove', e => { if (rubbing) rubAt(e); });
+for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) addEventListener(ev, () => { rubbing = false; holdStop(); });
+
+/* =====================================================================
+   화면 맞추기 · 시작
+   ===================================================================== */
+function fit() { const s = Math.min(innerWidth / 1280, innerHeight / 720); $('stage').style.transform = `scale(${s})`; }
+addEventListener('resize', fit); fit();
+
+/* =====================================================================
+   시작 화면 — 슬롯 3칸 · 모드(일반/샌드박스)
+   ===================================================================== */
+let pickMode = 'normal', delArm = 0;
+function renderSlots() {
+  const box = $('slots'); if (box) box.innerHTML = [1, 2, 3].map(n => slotCard(n, 'start')).join('');
+}
+function updatePickUI() {
+  document.querySelectorAll('#start [data-mode]').forEach(b => b.classList.toggle('on', b.dataset.mode === pickMode));
+  const sb = pickMode === 'sandbox';
+  $('bStart').textContent = sb ? '🧪 샌드박스 시작' : '새 마을 시작';
+  const note = $('pickNote');
+  if (note) note.textContent = sb
+    ? '🧪 샌드박스 — 코인이 마르지 않고 모든 땅과 건물을 바로 지을 수 있어요.'
+    : '건물을 지어 마을을 키워요. 계절이 바뀌고 재난이 찾아와요.';
+}
+function startName() { return (($('nameIn').value || '').trim()).replace(/[<>&]/g, ''); }
+function startNew(slot, nm) {
+  S = fresh({ mode: pickMode, slot });
+  S.name = nm || '우리 마을';
+  S.last = Date.now(); S.seasonAt = Date.now(); S.curZone = 0;
+  if (pickMode === 'sandbox') { S.coins = 999999; S.zones = [true, true, true]; }
+  zone = 0; placing = null; wiping = false;
+  $('placing').hidden = true;
+  SND.ok(); save(); $('start').hidden = true;
+  renderAll(); tick(); cloudAfterSlotChange();
+  toast(S.mode === 'sandbox' ? '🧪 샌드박스 시작!' : '새 마을을 시작했어요!', 4200);
+}
+/* =====================================================================
+   나가기 — 설정 창의 🏠 메인 화면으로 나가기
+   ===================================================================== */
+function stopPlay() {
+  rubbing = false; holdStop();
+  placing = null; $('placing').hidden = true;
+  closeModal();
+  $('toast').classList.remove('on');
+}
+function showStart() {
+  stopPlay();
+  $('start').hidden = false;
+  renderSlots(); updatePickUI(); renderAll();
+}
+function exitToMain() {
+  if ($('start').hidden) {           // 게임하는 중이면 지금 슬롯에 자동 저장
+    save();
+    S = fresh(); zone = 0;
+  }
+  SND.click();
+  showStart();
+}
+
+$('start').addEventListener('click', e => {
+  const mb = e.target.closest('#start [data-mode]');
+  if (mb) { pickMode = mb.dataset.mode; SND.init(); SND.click(); updatePickUI(); return; }
+});
+$('bGuide').addEventListener('click', e => { e.stopPropagation(); SND.init(); SND.click(); openModal({ view: 'guide' }); });
+$('bStart').addEventListener('click', e => {
+  e.stopPropagation();
+  SND.init(); SND.ok();
+  const nm = startName();
+  const empty = [1, 2, 3].find(n => !readSlot(n));
+  if (empty) startNew(empty, nm);
+  else openModal({ view: 'pickSlot', nm });
+});
+/* =====================================================================
+   ☁️ 게스트 · Firebase 로그인 · 클라우드 저장 (마을건설단 클래식)
+   - 게스트(로그아웃)는 기존처럼 localStorage(gvc.slot1~3)에만 저장한다.
+   - 로그인하면 /users/{uid}/classic_saves/slot1~3 에 자동 동기화한다.
+   - CDN/SDK 로드 실패·오프라인에서도 게임은 게스트로 100% 동작한다.
+   ===================================================================== */
+const FB_VER = '10.14.1';
+const FB_CONFIG = Object.freeze({
+  apiKey: 'AIzaSyD7t3pcEgzABCezcXSy67Qnvr6G4PtqMbU',
+  authDomain: 'green-village-season.firebaseapp.com',
+  projectId: 'green-village-season',
+  storageBucket: 'green-village-season.firebasestorage.app',
+  messagingSenderId: '458080870601',
+  appId: '1:458080870601:web:8eea96d3473f195bb1ad18',
+});
+const CLOUD_AUTOSAVE_MS = 18000;
+const CLOUD_MAX_BYTES = 900000;
+const CLOUD_BASE_KEY = 'gvc.cloud.base';
+const CLOUD = {
+  loading: false, ready: false, failed: false, error: '',
+  app: null, auth: null, db: null, A: null, F: null,
+  user: null, uid: '', email: '', name: '',
+  status: 'guest', lastSync: 0,
+  busy: false, checking: false,
+  signMsg: '', signMsgType: 'info',
+  tab: 'login', draftEmail: '',
+  conflict: null, cloudSlots: {}, dirtySlots: new Set(),
+  uploadTimer: null,
+};
+let cloudInitPromise = null;
+let cloudAuthSeq = 0;
+
+const isCloudSignedIn = () => !!(CLOUD.ready && CLOUD.user && CLOUD.uid);
+const cloudDocRef = n => CLOUD.F.doc(CLOUD.db, 'users', CLOUD.uid, 'classic_saves', 'slot' + n);
+
+function sanitizeCloud(v) {
+  if (v === null) return null;
+  const t = typeof v;
+  if (t === 'string' || t === 'boolean') return v;
+  if (t === 'number') return Number.isFinite(v) ? v : 0;
+  if (t !== 'object') return null;
+  if (Array.isArray(v)) return v.map(x => sanitizeCloud(x));
+  const o = {};
+  for (const k of Object.keys(v)) {
+    const x = v[k];
+    if (x === undefined || typeof x === 'function' || typeof x === 'symbol') continue;
+    o[k] = sanitizeCloud(x);
+  }
+  return o;
+}
+function cloudBytes(str) {
+  try { return new TextEncoder().encode(str).length; } catch (e) { return str.length * 3; }
+}
+function cloudHash(str) {
+  let h1 = 0x811c9dc5, h2 = 0x9e3779b9;
+  for (let i = 0; i < str.length; i++) {
+    const c = str.charCodeAt(i);
+    h1 = Math.imul(h1 ^ c, 16777619);
+    h2 = Math.imul(h2 ^ c, 2246822519);
+  }
+  return (h1 >>> 0).toString(36) + '-' + (h2 >>> 0).toString(36) + '-' + str.length.toString(36);
+}
+function cloudSaveMeta(s) {
+  if (!s || typeof s !== 'object') return { name: '우리 마을', mode: 'normal', day: 1, coins: 0, last: 0 };
+  const st = (typeof s.startedAt === 'number' && isFinite(s.startedAt) && s.startedAt > 0) ? s.startedAt : (Number(s.last) || Date.now());
+  return {
+    name: String(s.name || '우리 마을').slice(0, 30),
+    mode: s.mode || 'normal',
+    day: Math.max(1, Math.floor((Date.now() - st) / 86400000) + 1),
+    coins: Math.floor(Number(s.coins) || 0),
+    last: Number(s.last) || 0,
+  };
+}
+function cloudSig(s) {
+  const o = sanitizeCloud(JSON.parse(JSON.stringify(s || {})));
+  delete o.slot;
+  (function strip(v) {
+    if (Array.isArray(v)) { v.forEach(strip); return; }
+    if (!v || typeof v !== 'object') return;
+    delete v.last;
+    for (const k of Object.keys(v)) strip(v[k]);
+  })(o);
+  /* Firestore 에서 읽은 맵은 키 순서가 달라질 수 있어 키를 정렬한 뒤 해시한다 */
+  const stable = v => {
+    if (Array.isArray(v)) return v.map(stable);
+    if (v && typeof v === 'object') {
+      const out = {};
+      for (const k of Object.keys(v).sort()) out[k] = stable(v[k]);
+      return out;
+    }
+    return v;
+  };
+  return cloudHash(JSON.stringify(stable(o)));
+}
+function cloudBuildPayload(n, src) {
+  const raw = JSON.parse(JSON.stringify(src));
+  raw.slot = n;
+  let save = sanitizeCloud(raw);
+  let trimmed = 0;
+  const sizeOf = sv => cloudBytes(JSON.stringify({ slot: n, save: sv, meta: cloudSaveMeta(sv), updatedAt: 1, clientUpdatedAt: 1, trimmedGallery: 0 }));
+  while (sizeOf(save) > CLOUD_MAX_BYTES && Array.isArray(save.gallery) && save.gallery.length) {
+    save.gallery = save.gallery.slice(0, save.gallery.length - 1);
+    trimmed++;
+  }
+  if (sizeOf(save) > CLOUD_MAX_BYTES && Array.isArray(save.gallery)) { save.gallery = []; trimmed++; }
+  if (sizeOf(save) > CLOUD_MAX_BYTES) save.park = {};   // 최후 수단 — 본 마을 데이터는 보존
+  if (sizeOf(save) > CLOUD_MAX_BYTES) throw new Error('cloud-save-too-large');
+  const now = Date.now();
+  return { slot: n, save, meta: cloudSaveMeta(save), updatedAt: now, clientUpdatedAt: now, trimmedGallery: trimmed };
+}
+function cloudTimeText(ts) {
+  const n = Number(ts);
+  if (!n || !isFinite(n)) return '아직 없음';
+  const d = new Date(n);
+  const hh = String(d.getHours()).padStart(2, '0'), mm = String(d.getMinutes()).padStart(2, '0'), ss = String(d.getSeconds()).padStart(2, '0');
+  return `${d.getFullYear()}. ${d.getMonth() + 1}. ${d.getDate()}. ${hh}:${mm}:${ss}`;
+}
+function cloudBaseAll() {
+  try { const raw = localStorage.getItem(CLOUD_BASE_KEY); const o = raw ? JSON.parse(raw) : {}; return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {}; }
+  catch (e) { return {}; }
+}
+function cloudBaseFor(uid) {
+  if (!uid) return {};
+  const all = cloudBaseAll();
+  return (all[uid] && typeof all[uid] === 'object') ? all[uid] : {};
+}
+function cloudSetBase(uid, n, sig) {
+  if (!uid) return;
+  const all = cloudBaseAll();
+  if (!all[uid] || typeof all[uid] !== 'object') all[uid] = {};
+  if (sig) all[uid]['slot' + n] = sig; else delete all[uid]['slot' + n];
+  try { localStorage.setItem(CLOUD_BASE_KEY, JSON.stringify(all)); } catch (e) { }
+}
+function cloudIsOfflineErr(e) {
+  const c = e && e.code;
+  if (c === 'unavailable' || c === 'deadline-exceeded' || c === 'network-request-failed') return true;
+  return /offline|network|failed to fetch|load failed|internet/i.test(String((e && e.message) || e || ''));
+}
+function cloudFriendlyError(e) {
+  const c = (e && e.code) || '';
+  if (c === 'auth/invalid-credential' || c === 'auth/wrong-password' || c === 'auth/user-not-found' || c === 'auth/invalid-login-credentials') return '이메일 또는 비밀번호가 맞지 않아요.';
+  if (c === 'auth/invalid-email') return '이메일 주소 형식을 확인해 주세요.';
+  if (c === 'auth/missing-password') return '비밀번호를 입력해 주세요.';
+  if (c === 'auth/weak-password') return '비밀번호는 6자 이상이어야 해요.';
+  if (c === 'auth/email-already-in-use') return '이미 가입된 이메일이에요. 로그인하거나 비밀번호를 재설정해 보세요.';
+  if (c === 'auth/too-many-requests') return '시도가 너무 많아요. 잠시 뒤에 다시 시도해 주세요.';
+  if (c === 'auth/network-request-failed') return '인터넷 연결을 확인해 주세요. 게스트 저장은 그대로 동작해요.';
+  if (c === 'auth/popup-blocked' || c === 'auth/operation-not-supported-in-this-environment') return '로그인 팝업을 열 수 없어요. 같은 창에서 Google 로그인으로 넘어갈게요.';
+  if (c === 'auth/popup-closed-by-user' || c === 'auth/cancelled-popup-request' || c === 'auth/user-cancelled') return 'Google 로그인을 취소했어요.';
+  if (c === 'auth/unauthorized-domain') return '이 주소에서는 Google 로그인을 쓸 수 없어요 (승인된 도메인이 아니에요).';
+  if (c === 'auth/account-exists-with-different-credential') return '같은 이메일로 다른 로그인 방식이 이미 있어요. 이메일 로그인을 이용해 주세요.';
+  if (c === 'auth/missing-email') return '이메일 주소를 입력해 주세요.';
+  if (c === 'auth/credential-already-in-use') return '이미 다른 계정에 연결된 로그인 정보예요.';
+  if (c === 'permission-denied') return '클라우드 저장 권한이 없어요. 다시 로그인해 주세요.';
+  if (cloudIsOfflineErr(e)) return '지금은 클라우드에 연결할 수 없어요. 오프라인 저장은 기기에 남아 있어요.';
+  const msg = String((e && e.message) || e || '');
+  if (msg === 'cloud-save-too-large') return '저장 데이터가 너무 커서 클라우드에 올리지 못했어요. 기기 저장은 그대로예요.';
+  if (/dynamically imported module|importing a module script failed|failed to fetch/i.test(msg)) return '클라우드 연결 파일을 불러오지 못했어요. 게스트 저장은 그대로 동작해요.';
+  return '처리 중 문제가 생겼어요. 잠시 뒤 다시 시도해 주세요.';
+}
+function cloudStatusShort() {
+  if (!isCloudSignedIn()) return CLOUD.failed ? '오프라인 · 게스트' : '게스트';
+  if (CLOUD.busy || CLOUD.loading || CLOUD.status === 'syncing') return '동기화 중…';
+  if (CLOUD.status === 'conflict') return '동기화 선택 필요';
+  if (CLOUD.status === 'offline') return '오프라인 · 기기 저장';
+  if (CLOUD.status === 'error') return '동기화 오류';
+  if (CLOUD.status === 'saved') return '방금 저장됨';
+  return CLOUD.lastSync ? '연결됨' : '로그인됨';
+}
+function cloudStatusText() {
+  if (!isCloudSignedIn()) return '게스트 · 이 기기에만 저장';
+  if (CLOUD.busy || CLOUD.loading || CLOUD.status === 'syncing') return '동기화 중…';
+  if (CLOUD.status === 'conflict') return '동기화 선택이 필요해요';
+  if (CLOUD.status === 'offline') return '오프라인 · 기기에 임시 저장됨';
+  if (CLOUD.status === 'error') return '동기화 오류 · 기기에 저장됨';
+  if (CLOUD.status === 'saved') return '방금 저장됨';
+  return '클라우드 연결됨';
+}
+function updateStartAccountPill() {
+  const b = $('startAccountBtn'); if (!b) return;
+  b.classList.remove('on', 'err');
+  if (isCloudSignedIn()) {
+    b.classList.add('on');
+    b.innerHTML = `☁️ <span id="startAccountTxt">${esc(CLOUD.name || CLOUD.email || '내 계정')}</span><span class="acsub">${esc(cloudStatusShort())}</span>`;
+  } else {
+    if (CLOUD.failed) b.classList.add('err');
+    b.innerHTML = `☁️ <span id="startAccountTxt">클라우드 저장 · 로그인</span><span class="acsub">${CLOUD.failed ? '오프라인 · 게스트' : '게스트'}</span>`;
+  }
+}
+function cloudEntryHtml(compact) {
+  let title, sub, btn;
+  if (isCloudSignedIn()) {
+    title = `☁️ ${esc(CLOUD.name || CLOUD.email || '내 계정')}`;
+    sub = `${esc(cloudStatusText())}${CLOUD.lastSync ? ` · ${cloudTimeText(CLOUD.lastSync)}` : ''}`;
+    btn = `<button class="gbtn ghost" data-act="openAccount">☁️ 클라우드 관리</button>`;
+  } else {
+    title = '☁️ 게스트 모드';
+    sub = CLOUD.failed ? '지금은 클라우드에 연결할 수 없지만 게스트 저장은 그대로 동작해요.' : '게스트는 이 기기에만 저장돼요. 로그인하면 여러 기기에서 이어할 수 있어요!';
+    btn = `<button class="gbtn ghost" data-act="openAccount">☁️ 클라우드 저장 · 로그인</button>`;
+  }
+  return `<div class="cloudentry${compact ? ' compact' : ''}" data-cloudentry="${compact ? 'mini' : 'full'}">
+    <div class="ceico">☁️</div>
+    <div class="cetxt"><b>${title}</b><small>${sub}</small></div>
+    ${btn}
+  </div>`;
+}
+function cloudRefreshUIs() {
+  updateStartAccountPill();
+  document.querySelectorAll('[data-cloudentry]').forEach(el => {
+    const compact = el.getAttribute('data-cloudentry') === 'mini';
+    const wrap = document.createElement('div');
+    wrap.innerHTML = cloudEntryHtml(compact);
+    const fresh = wrap.firstElementChild;
+    if (fresh) el.replaceWith(fresh);
+  });
+  if (M && M.view === 'account') {
+    const ae = document.activeElement;
+    const typing = ae && (ae.id === 'acEmail' || ae.id === 'acPw');
+    if (!typing) {
+      const mb = $('mbox'), sc = mb ? mb.scrollTop : 0;
+      drawModal();
+      if (mb) mb.scrollTop = sc;
+    }
+  }
+}
+function cloudSetSignMsg(msg, type) {
+  CLOUD.signMsg = msg || '';
+  CLOUD.signMsgType = type || 'info';
+  if (M && M.view === 'account') drawModal();
+  updateStartAccountPill();
+  if (!(M && M.view === 'account')) {
+    document.querySelectorAll('[data-cloudentry]').forEach(el => {
+      const compact = el.getAttribute('data-cloudentry') === 'mini';
+      const wrap = document.createElement('div');
+      wrap.innerHTML = cloudEntryHtml(compact);
+      const fresh = wrap.firstElementChild;
+      if (fresh) el.replaceWith(fresh);
+    });
+  }
+}
+function cloudNotifyLocalChange(slotArg) {
+  if (wiping || !isCloudSignedIn()) return;
+  if (CLOUD.conflict) return;
+  const slot = Number(slotArg) || (S && S.slot) || 0;
+  if (!slot) return;
+  CLOUD.dirtySlots.add(slot);
+  if (!navigator.onLine) { CLOUD.status = 'offline'; cloudRefreshUIs(); return; }
+  if (CLOUD.status !== 'syncing') CLOUD.status = 'syncing';
+  if (CLOUD.uploadTimer) return;   // 18초마다 최대 한 번 — save()가 10초마다 불러도 타이머를 계속 미루지 않는다
+  CLOUD.uploadTimer = setTimeout(() => {
+    CLOUD.uploadTimer = null;
+    cloudFlushDirty(false);
+  }, CLOUD_AUTOSAVE_MS);
+  cloudRefreshUIs();
+}
+async function cloudUploadSlot(n, saveObj) {
+  if (!isCloudSignedIn()) throw Object.assign(new Error('not-signed-in'), { code: 'not-signed-in' });
+  const payload = cloudBuildPayload(n, saveObj);
+  await CLOUD.F.setDoc(cloudDocRef(n), payload);
+  let norm = null;
+  try { norm = normalize(payload.save); } catch (e) { norm = null; }
+  if (!norm) norm = payload.save;
+  norm.slot = n;
+  const sig = cloudSig(norm);
+  CLOUD.cloudSlots[n] = { save: norm, meta: payload.meta, updatedAt: payload.updatedAt, sig };
+  cloudSetBase(CLOUD.uid, n, sig);
+  return { sig, trimmed: payload.trimmedGallery };
+}
+async function cloudFlushDirty(verbose) {
+  if (!isCloudSignedIn() || CLOUD.conflict || CLOUD.busy) {
+    if (verbose && CLOUD.conflict) toast('☁️ 먼저 클라우드 저장 선택을 완료해 주세요', 3200);
+    return false;
+  }
+  const slots = [...CLOUD.dirtySlots];
+  if (!slots.length) {
+    if (verbose) toast('☁️ 저장할 변경사항이 없어요 — 지금 클라우드와 같아요', 2600);
+    return true;
+  }
+  if (!navigator.onLine) {
+    CLOUD.status = 'offline'; cloudRefreshUIs();
+    if (verbose) toast('📶 오프라인 — 기기에 저장돼 있어요. 연결되면 클라우드에 저장할게요', 3400);
+    return false;
+  }
+  CLOUD.busy = true; CLOUD.status = 'syncing'; cloudRefreshUIs();
+  let ok = 0, failErr = null;
+  for (const n of slots) {
+    const st = readSlot(n);
+    if (!st) { CLOUD.dirtySlots.delete(n); continue; }
+    try { await cloudUploadSlot(n, st); CLOUD.dirtySlots.delete(n); ok++; }
+    catch (e) { failErr = e; break; }
+  }
+  CLOUD.busy = false;
+  if (failErr) {
+    CLOUD.status = cloudIsOfflineErr(failErr) ? 'offline' : 'error';
+    CLOUD.error = cloudFriendlyError(failErr);
+    if (verbose) toast(`☁️ ${CLOUD.error}`, 3800);
+    cloudRefreshUIs();
+    return false;
+  }
+  CLOUD.status = 'saved'; CLOUD.lastSync = Date.now(); CLOUD.error = '';
+  if (verbose) toast(`☁️ 클라우드에 ${ok}개 슬롯을 저장했어요`, 2800);
+  cloudRefreshUIs();
+  return true;
+}
+async function cloudFetchSlots() {
+  if (!isCloudSignedIn()) return {};
+  const entries = await Promise.all([1, 2, 3].map(async n => {
+    const snap = await CLOUD.F.getDoc(cloudDocRef(n));
+    if (!snap.exists()) return [n, null];
+    const data = snap.data() || {};
+    const raw = data.save && typeof data.save === 'object' ? data.save : null;
+    if (!raw) return [n, null];
+    let norm = null;
+    try { norm = normalize(raw); } catch (e) { norm = null; }
+    if (!norm) return [n, null];
+    norm.slot = n;
+    const meta = (data.meta && typeof data.meta === 'object') ? data.meta : cloudSaveMeta(norm);
+    const updatedAt = Number(data.updatedAt || data.clientUpdatedAt || meta.last || 0);
+    return [n, { save: norm, meta, updatedAt, sig: cloudSig(norm) }];
+  }));
+  const out = {};
+  for (const [n, e] of entries) if (e) out[n] = e;
+  return out;
+}
+function cloudAuthChange(user) {
+  if (!user) {
+    if (!CLOUD.user) { CLOUD.status = 'guest'; updateStartAccountPill(); return; }
+    clearTimeout(CLOUD.uploadTimer); CLOUD.uploadTimer = null;
+    CLOUD.user = null; CLOUD.uid = ''; CLOUD.email = ''; CLOUD.name = '';
+    CLOUD.status = 'guest'; CLOUD.busy = false; CLOUD.checking = false;
+    CLOUD.conflict = null; CLOUD.cloudSlots = {}; CLOUD.dirtySlots.clear();
+    CLOUD.error = '';
+    cloudRefreshUIs();
+    return;
+  }
+  CLOUD.user = user; CLOUD.uid = user.uid;
+  CLOUD.email = user.email || '';
+  CLOUD.name = user.displayName || '';
+  CLOUD.conflict = null; CLOUD.signMsg = ''; CLOUD.signMsgType = 'info';
+  CLOUD.status = 'syncing'; CLOUD.busy = true;
+  cloudRefreshUIs();
+  cloudCheckAfterLogin();
+}
+async function cloudCheckAfterLogin() {
+  if (!isCloudSignedIn()) return;
+  const seq = ++cloudAuthSeq;
+  CLOUD.busy = true; CLOUD.status = 'syncing'; CLOUD.conflict = null;
+  cloudRefreshUIs();
+  try {
+    if (!navigator.onLine) throw Object.assign(new Error('offline'), { code: 'unavailable' });
+    const cloud = await cloudFetchSlots();
+    if (seq !== cloudAuthSeq || !isCloudSignedIn()) return;
+    CLOUD.cloudSlots = cloud;
+    const local = {}; for (let n = 1; n <= 3; n++) local[n] = readSlot(n);
+    const base = cloudBaseFor(CLOUD.uid);
+    const conflictSlots = [], uploadSlots = [], sameSlots = [];
+    for (let n = 1; n <= 3; n++) {
+      const c = cloud[n], l = local[n], bk = base['slot' + n];
+      if (c && l) {
+        const ls = cloudSig(l);
+        if (c.sig === ls) { sameSlots.push(n); cloudSetBase(CLOUD.uid, n, c.sig); }
+        else if (bk && bk === c.sig) uploadSlots.push(n);   // 클라우드는 그대로, 이 기기만 진행됨 → 안전하게 올림
+        else conflictSlots.push(n);
+      } else if (c && !l) conflictSlots.push(n);
+      else if (!c && l) uploadSlots.push(n);
+    }
+    if (conflictSlots.length) {
+      clearTimeout(CLOUD.uploadTimer); CLOUD.uploadTimer = null;
+      CLOUD.dirtySlots.clear();
+      CLOUD.conflict = { slots: conflictSlots, local, cloud };
+      CLOUD.busy = false; CLOUD.status = 'conflict';
+      cloudRefreshUIs();
+      if (!M || M.view === 'account') openModal({ view: 'account' });
+      else toast('☁️ 클라우드 저장 선택이 필요해요 — 설정의 ☁️ 클라우드 저장에서 골라 주세요', 5200);
+      return;
+    }
+    let uploaded = 0, failErr = null;
+    for (const n of uploadSlots) {
+      try { await cloudUploadSlot(n, local[n]); uploaded++; }
+      catch (e) { failErr = e; break; }
+    }
+    if (seq !== cloudAuthSeq) return;
+    if (failErr) {
+      CLOUD.status = cloudIsOfflineErr(failErr) ? 'offline' : 'error';
+      CLOUD.error = cloudFriendlyError(failErr);
+    } else {
+      CLOUD.status = 'saved'; CLOUD.lastSync = Date.now(); CLOUD.error = ''; CLOUD.dirtySlots.clear();
+      if (uploaded) toast(`☁️ 이 기기의 저장 ${uploaded}개를 클라우드에 올렸어요`, 3200);
+    }
+  } catch (e) {
+    if (seq !== cloudAuthSeq) return;
+    CLOUD.status = cloudIsOfflineErr(e) ? 'offline' : 'error';
+    CLOUD.error = cloudFriendlyError(e);
+  } finally {
+    if (seq === cloudAuthSeq) {
+      CLOUD.busy = false;
+      cloudRefreshUIs();
+    }
+  }
+}
+function initFirebase() {
+  if (CLOUD.ready) return Promise.resolve(true);
+  if (cloudInitPromise) return cloudInitPromise;
+  CLOUD.loading = true; CLOUD.failed = false; CLOUD.error = '';
+  updateStartAccountPill();
+  cloudInitPromise = (async () => {
+    try {
+      const base = `https://www.gstatic.com/firebasejs/${FB_VER}/`;
+      const [appMod, authMod, fsMod] = await Promise.all([
+        import(base + 'firebase-app.js'),
+        import(base + 'firebase-auth.js'),
+        import(base + 'firebase-firestore.js'),
+      ]);
+      if (!appMod.initializeApp || !authMod.getAuth || !fsMod.getFirestore) throw new Error('Firebase SDK unavailable');
+      const app = (appMod.getApps && appMod.getApps().length) ? appMod.getApps()[0] : appMod.initializeApp(FB_CONFIG);
+      const auth = authMod.getAuth(app);
+      const db = fsMod.getFirestore(app);
+      CLOUD.app = app; CLOUD.auth = auth; CLOUD.db = db; CLOUD.A = authMod; CLOUD.F = fsMod;
+      try { await authMod.setPersistence(auth, authMod.browserLocalPersistence); } catch (e) { }
+      CLOUD.ready = true; CLOUD.failed = false; CLOUD.loading = false;
+      authMod.onAuthStateChanged(auth, user => { cloudAuthChange(user); });
+      try {
+        authMod.getRedirectResult(auth).then(res => {
+          if (res && res.user && !CLOUD.user) cloudAuthChange(res.user);
+        }).catch(e => {
+          if (e && e.code && !/no-auth-event/i.test(e.code)) cloudSetSignMsg(cloudFriendlyError(e), 'err');
+        });
+      } catch (e) { }
+      cloudRefreshUIs();
+      return true;
+    } catch (e) {
+      CLOUD.failed = true; CLOUD.ready = false; CLOUD.loading = false;
+      CLOUD.error = cloudFriendlyError(e);
+      console.warn('[gv cloud] Firebase init failed (guest mode still works)', e);
+      cloudRefreshUIs();
+      return false;
+    } finally {
+      CLOUD.loading = false;
+      updateStartAccountPill();
+      if (M && M.view === 'account' && !CLOUD.ready) drawModal();
+    }
+  })();
+  cloudInitPromise.then(ok => { if (!ok) cloudInitPromise = null; });
+  return cloudInitPromise;
+}
+async function cloudEnsureReady() {
+  if (CLOUD.ready) return true;
+  if (!cloudInitPromise) initFirebase();
+  try { await cloudInitPromise; } catch (e) { }
+  return CLOUD.ready;
+}
+async function cloudGoogleSignIn() {
+  if (CLOUD.busy) return;
+  CLOUD.signMsg = ''; CLOUD.signMsgType = 'info';
+  if (!CLOUD.ready) {
+    CLOUD.busy = true; drawModal();
+    const ok = await cloudEnsureReady();
+    CLOUD.busy = false;
+    if (!ok) { cloudSetSignMsg('클라우드에 연결할 수 없어요. 게스트 저장은 그대로 쓸 수 있어요.', 'info'); return; }
+  }
+  CLOUD.busy = true; drawModal();
+  try {
+    const provider = new CLOUD.A.GoogleAuthProvider();
+    await CLOUD.A.signInWithPopup(CLOUD.auth, provider);
+    CLOUD.busy = false;
+  } catch (e) {
+    const c = (e && e.code) || '';
+    if (c === 'auth/popup-blocked' || c === 'auth/operation-not-supported-in-this-environment' || c === 'auth/cancelled-popup-request') {
+      try {
+        CLOUD.signMsg = '로그인 팝업이 막혀 같은 창에서 Google 로그인으로 이동할게요…';
+        CLOUD.signMsgType = 'info';
+        drawModal();
+        await CLOUD.A.signInWithRedirect(CLOUD.auth, provider);
+        return;
+      } catch (e2) {
+        CLOUD.busy = false;
+        cloudSetSignMsg(cloudFriendlyError(e2), 'err');
+        return;
+      }
+    }
+    CLOUD.busy = false;
+    cloudSetSignMsg(cloudFriendlyError(e), c === 'auth/popup-closed-by-user' ? 'info' : 'err');
+  }
+}
+async function cloudEmailSubmit() {
+  if (CLOUD.busy) return;
+  const emEl = $('acEmail'), pwEl = $('acPw');
+  const email = String((emEl && emEl.value) || CLOUD.draftEmail || '').trim();
+  const pw = String((pwEl && pwEl.value) || '');
+  CLOUD.draftEmail = email;
+  if (!email) { cloudSetSignMsg('이메일 주소를 입력해 주세요.', 'err'); return; }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { cloudSetSignMsg('이메일 주소 형식을 확인해 주세요.', 'err'); return; }
+  if (!pw) { cloudSetSignMsg('비밀번호를 입력해 주세요.', 'err'); return; }
+  if (CLOUD.tab === 'signup' && pw.length < 6) { cloudSetSignMsg('비밀번호는 6자 이상으로 정해 주세요.', 'err'); return; }
+  CLOUD.busy = true; CLOUD.signMsg = ''; CLOUD.signMsgType = 'info';
+  if (M && M.view === 'account') drawModal();
+  if (!CLOUD.ready) {
+    const ok = await cloudEnsureReady();
+    if (!ok) { CLOUD.busy = false; cloudSetSignMsg('클라우드에 연결할 수 없어요. 게스트 저장은 그대로 쓸 수 있어요.', 'info'); return; }
+  }
+  try {
+    if (CLOUD.tab === 'signup') await CLOUD.A.createUserWithEmailAndPassword(CLOUD.auth, email, pw);
+    else await CLOUD.A.signInWithEmailAndPassword(CLOUD.auth, email, pw);
+    CLOUD.draftEmail = ''; CLOUD.busy = false;
+    cloudRefreshUIs();
+  } catch (e) {
+    CLOUD.busy = false;
+    cloudSetSignMsg(cloudFriendlyError(e), 'err');
+  }
+}
+async function cloudSendReset() {
+  if (CLOUD.busy) return;
+  const emEl = $('acEmail');
+  const email = String((emEl && emEl.value) || CLOUD.draftEmail || '').trim();
+  CLOUD.draftEmail = email;
+  if (!email) { cloudSetSignMsg('이메일 주소를 입력한 뒤 비밀번호 재설정을 눌러 주세요.', 'err'); return; }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { cloudSetSignMsg('이메일 주소 형식을 확인해 주세요.', 'err'); return; }
+  CLOUD.busy = true; CLOUD.signMsg = ''; drawModal();
+  if (!CLOUD.ready) {
+    const ok = await cloudEnsureReady();
+    if (!ok) { CLOUD.busy = false; cloudSetSignMsg('클라우드에 연결할 수 없어요. 게스트 저장은 그대로 쓸 수 있어요.', 'info'); return; }
+  }
+  try {
+    await CLOUD.A.sendPasswordResetEmail(CLOUD.auth, email);
+    CLOUD.busy = false;
+    cloudSetSignMsg('비밀번호 재설정 메일을 보냈어요. 받은편지함을 확인해 주세요.', 'ok');
+  } catch (e) {
+    CLOUD.busy = false;
+    cloudSetSignMsg(cloudFriendlyError(e), 'err');
+  }
+}
+function cloudConflictRow(save, side, entry) {
+  if (!save) return `<div class="acslotrow"><b>빈 슬롯</b><small>저장된 마을이 없어요</small></div>`;
+  const n = save.slot || (entry && entry.slot) || '?';
+  const meta = entry ? entry.meta : cloudSaveMeta(save);
+  const ts = entry ? (entry.updatedAt || meta.last) : (save.last || 0);
+  const when = entry ? cloudTimeText(ts) : cloudTimeText(ts);
+  return `<div class="acslotrow"><b>슬롯 ${n} · ${esc(meta.name)}</b><small>${meta.mode === 'sandbox' ? '🧪 샌드박스' : '🙂 일반'} · ${meta.day || 1}일차 · 🪙${fmt(meta.coins || 0)}<br>${when} ${side === 'cloud' ? '클라우드 저장' : '기기 저장'}</small></div>`;
+}
+function cloudConflictHtml() {
+  const c = CLOUD.conflict; if (!c) return '';
+  const local = c.local || {}, cloud = c.cloud || {};
+  const anyLocal = [1, 2, 3].some(n => !!local[n]);
+  const localRows = [1, 2, 3].map(n => cloudConflictRow(local[n], 'local')).join('');
+  const cloudRows = [1, 2, 3].filter(n => !!cloud[n]).map(n => cloudConflictRow(cloud[n].save, 'cloud', cloud[n])).join('');
+  return `<h2>☁️ 클라우드 저장을 어떻게 할까요?</h2>
+    <div class="sub">로그인한 계정의 클라우드 저장과 이 기기의 저장이 서로 달라요. <b>자동으로 덮어쓰지 않았어요</b> — 어느 쪽을 쓸지 골라 주세요.</div>
+    <div class="acconflict">
+      <div class="acbox device"><h3>📱 현재 기기 데이터</h3><p>${anyLocal ? '이 기기에 저장된 마을이에요.' : '이 기기에는 저장된 마을이 없어요.'}</p>${localRows}</div>
+      <div class="acbox cloud"><h3>☁️ 클라우드 데이터</h3><p>${esc(CLOUD.email || '내 계정')}에 저장된 마을이에요.</p>${cloudRows || '<div class="acslotrow"><small>클라우드에 저장된 슬롯이 없어요</small></div>'}</div>
+    </div>
+    <div class="acchoice">
+      <button class="acbtn blue" data-act="acConflictLoad">☁️ 클라우드 데이터 불러오기</button>
+      <button class="acbtn" data-act="acConflictOverwrite"${anyLocal ? '' : ' disabled'}>📱 현재 기기 데이터를 클라우드에 덮어쓰기</button>
+    </div>
+    <div class="acnote">☁️ 클라우드 불러오기 — 클라우드에 있는 슬롯을 이 기기에 적용하고, 기기에만 있던 슬롯은 클라우드에 올려요.<br>📱 기기 데이터로 덮어쓰기 — 기기에 있는 슬롯을 클라우드에 올리고, 클라우드에만 있던 슬롯은 정리돼요.${anyLocal ? '' : ' (기기에 저장된 마을이 없어 지금은 고를 수 없어요)'}</div>
+    <div class="foot"><button class="gbtn ghost" data-act="close">나중에 고르기</button></div>`;
+}
+function cloudAccountGuestHtml() {
+  const busy = CLOUD.busy;
+  const tab = CLOUD.tab === 'signup' ? 'signup' : 'login';
+  const msg = CLOUD.signMsg ? `<div class="acmsg ${CLOUD.signMsgType || 'info'}">${esc(CLOUD.signMsg)}</div>` : '';
+  const loadingNote = (!CLOUD.ready && CLOUD.loading) ? `<div class="acmsg info"><span class="acspinner"></span>☁️ 클라우드 연결을 준비하고 있어요… 게스트 저장은 그대로 쓸 수 있어요.</div>` : '';
+  const failNote = (!CLOUD.ready && CLOUD.failed) ? `<div class="acmsg info">📶 이 환경에서는 클라우드에 연결할 수 없어요 — <b>게스트 저장은 그대로 동작해요.</b><br>브라우저(PWA)이거나 인터넷이 연결된 곳에서 다시 열면 로그인할 수 있어요.<br><button class="aclink" data-act="acRetry">🔄 연결 다시 시도</button></div>` : '';
+  return `<h2>☁️ 클라우드 저장 · 로그인</h2>
+    <div class="sub">게스트는 이 기기에만 저장돼요. 로그인하면 여러 기기에서 이어할 수 있어요!</div>
+    ${msg}${loadingNote}${failNote}
+    <div class="acgrid">
+      <div class="acbox">
+        <h3>☁️ 로그인하고 이어하기</h3>
+        <p>로그인하면 슬롯 1~3의 마을이 <b>클라우드에 자동 저장</b>돼요. 다른 기기에서도 이어서 마을을 키울 수 있어요.</p>
+        <button class="ac-google" data-act="acGoogle"${busy ? ' disabled' : ''}><span class="g">G</span> Google로 계속하기</button>
+        <div class="acnote">Google 로그인 팝업이 막히면 자동으로 같은 창에서 로그인으로 넘어가요. 게스트로 계속 놀아도 괜찮아요.</div>
+      </div>
+      <div class="acbox">
+        <h3>✉️ 이메일 로그인 / 회원가입</h3>
+        <div class="actabs">
+          <button class="${tab === 'login' ? 'on' : ''}" data-act="acTabLogin">로그인</button>
+          <button class="${tab === 'signup' ? 'on' : ''}" data-act="acTabSignup">회원가입</button>
+        </div>
+        <label class="acfield"><span>이메일</span><input id="acEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="you@example.com" value="${esc(CLOUD.draftEmail || '')}"${busy ? ' disabled' : ''}></label>
+        <label class="acfield"><span>비밀번호${tab === 'signup' ? ' (6자 이상)' : ''}</span><input id="acPw" type="password" autocomplete="${tab === 'signup' ? 'new-password' : 'current-password'}" placeholder="••••••"${busy ? ' disabled' : ''}></label>
+        <button class="acbtn" data-act="acEmailSubmit"${busy ? ' disabled' : ''}>${busy ? '<span class="acspinner"></span>처리 중…' : (tab === 'signup' ? '✉️ 회원가입하고 클라우드 시작' : '✉️ 로그인')}</button>
+        <div><button class="aclink" data-act="acReset"${busy ? ' disabled' : ''}>비밀번호 재설정</button></div>
+      </div>
+    </div>
+    <div class="foot"><div class="grow" style="color:var(--muted);font-size:14px">🔒 클라우드에는 내 계정의 저장만 보관되고 보안 규칙으로 보호돼요. 게스트 저장은 로그인 없이도 그대로 유지돼요.</div><button class="gbtn ghost" data-act="close">닫기</button></div>`;
+}
+function cloudAccountSignedHtml() {
+  const who = CLOUD.name || CLOUD.email || '내 계정';
+  const initial = String(who.trim()[0] || '☁').toUpperCase();
+  const st = cloudStatusText();
+  const cls = CLOUD.status === 'error' ? 'err' : CLOUD.status === 'offline' ? 'off' : (CLOUD.busy || CLOUD.status === 'syncing') ? 'sync' : '';
+  const slots = [1, 2, 3].map(n => {
+    const c = CLOUD.cloudSlots && CLOUD.cloudSlots[n];
+    const l = readSlot(n);
+    const show = c ? c.save : l;
+    if (!show) return `<div class="acslot empty"><div class="sn">슬롯 ${n}</div><b>빈 슬롯</b><small>저장된 마을이 없어요</small></div>`;
+    const m = c ? c.meta : cloudSaveMeta(show);
+    const when = cloudTimeText(c ? (c.updatedAt || m.last) : m.last);
+    return `<div class="acslot${c ? '' : ' cloudonly'}"><div class="sn">슬롯 ${n}${c ? ' · ☁️' : ''}</div><b>${esc(m.name)}</b><small>${m.mode === 'sandbox' ? '🧪 샌드박스' : '🙂 일반'} · ${m.day || 1}일차 · 🪙${fmt(m.coins || 0)}<br>${when} 저장</small></div>`;
+  }).join('');
+  const msg = CLOUD.signMsg ? `<div class="acmsg ${CLOUD.signMsgType || 'info'}">${esc(CLOUD.signMsg)}</div>` : '';
+  const err = (CLOUD.error && (CLOUD.status === 'error' || CLOUD.status === 'offline')) ? `<div class="acmsg err">${esc(CLOUD.error)}</div>` : '';
+  return `<h2>☁️ 클라우드 저장 · 내 계정</h2>
+    <div class="sub">로그인한 계정의 저장을 슬롯 1~3과 자동으로 동기화하고 있어요. 게임 중에 바뀐 내용은 잠시 뒤 클라우드에 저장돼요.</div>
+    <div class="achero">
+      <div class="acav">${esc(initial)}</div>
+      <div class="acwho"><b>${esc(who)}</b><small>${esc(CLOUD.email || '이메일 계정')}</small></div>
+      <div class="acstat ${cls}"><b>${(CLOUD.busy || CLOUD.status === 'syncing') ? '<span class="acspinner"></span>동기화 중…' : esc(st)}</b><small>${CLOUD.lastSync ? `마지막 동기화 ${cloudTimeText(CLOUD.lastSync)}` : '아직 동기화 전'}</small></div>
+    </div>
+    ${msg}${err}
+    <div class="acslots">${slots}</div>
+    <div class="acbtns">
+      <button class="acbtn ghost" data-act="acSaveNow"${CLOUD.busy ? ' disabled' : ''}>☁️ 지금 클라우드에 저장</button>
+      <button class="acbtn ghost" data-act="acLoadNow"${CLOUD.busy ? ' disabled' : ''}>⬇️ 클라우드에서 불러오기</button>
+      <button class="acbtn red" data-act="acLogout"${CLOUD.busy ? ' disabled' : ''}>로그아웃</button>
+    </div>
+    <div class="acnote">로그아웃해도 이 기기의 저장은 게스트 저장으로 그대로 남고, 클라우드에 저장된 데이터는 지워지지 않아요. 다시 로그인하면 그대로 이어할 수 있어요.</div>
+    <div class="foot"><div class="grow" style="color:var(--muted);font-size:14px">마지막 동기화: ${esc(cloudTimeText(CLOUD.lastSync))}</div><button class="gbtn ghost" data-act="close">닫기</button></div>`;
+}
+function cloudAccountViewHtml() {
+  if (CLOUD.conflict) return cloudConflictHtml();
+  if (isCloudSignedIn()) return cloudAccountSignedHtml();
+  return cloudAccountGuestHtml();
+}
+async function cloudSaveNow() {
+  if (!isCloudSignedIn()) return;
+  if (CLOUD.conflict) { if (M && M.view === 'account') drawModal(); return; }
+  if ($('start').hidden && S && S.slot) {
+    save();
+    CLOUD.dirtySlots.add(S.slot);
+  } else {
+    for (let n = 1; n <= 3; n++) if (readSlot(n)) CLOUD.dirtySlots.add(n);
+  }
+  if (!CLOUD.dirtySlots.size) { cloudSetSignMsg('이 기기에는 아직 저장된 마을이 없어요.', 'info'); return; }
+  CLOUD.status = 'syncing'; cloudRefreshUIs();
+  const ok = await cloudFlushDirty(true);
+  if (M && M.view === 'account') drawModal();
+  return ok;
+}
+async function cloudConflictLoad() {
+  if (!isCloudSignedIn() || !CLOUD.conflict) return;
+  CLOUD.busy = true; cloudRefreshUIs();
+  try {
+    if (!navigator.onLine) throw Object.assign(new Error('offline'), { code: 'unavailable' });
+    const cloud = await cloudFetchSlots();
+    let loaded = 0; const localOnly = [];
+    for (let n = 1; n <= 3; n++) {
+      const c = cloud[n];
+      if (c) {
+        const sv = JSON.parse(JSON.stringify(c.save)); sv.slot = n;
+        try { localStorage.setItem(SLOT_KEYS[n - 1], JSON.stringify(sv)); } catch (e) { }
+        cloudSetBase(CLOUD.uid, n, c.sig);
+        loaded++;
+      } else if (readSlot(n)) localOnly.push(n);
+    }
+    const activeSlot = $('start').hidden ? (S && S.slot) : 0;
+    if (activeSlot && cloud[activeSlot]) {
+      const ns = normalize(cloud[activeSlot].save);
+      if (ns) {
+        S = ns; S.slot = activeSlot; S.last = Date.now(); wiping = false; zone = S.curZone || 0;
+        placing = null; $('placing').hidden = true; renderAll();
+      }
+    }
+    CLOUD.cloudSlots = cloud; CLOUD.conflict = null; CLOUD.dirtySlots.clear();
+    let uploaded = 0;
+    for (const n of localOnly) {
+      const st = readSlot(n); if (!st) continue;
+      try { await cloudUploadSlot(n, st); uploaded++; } catch (e) { }
+    }
+    CLOUD.busy = false; CLOUD.lastSync = Date.now(); CLOUD.status = 'saved'; CLOUD.error = '';
+    renderSlots();
+    cloudSetSignMsg(`☁️ 클라우드 데이터 ${loaded}개 슬롯을 불러왔어요${uploaded ? ` · 기기에만 있던 ${uploaded}개는 클라우드에 올렸어요` : ''}`, 'ok');
+  } catch (e) {
+    CLOUD.busy = false; CLOUD.status = cloudIsOfflineErr(e) ? 'offline' : 'error'; CLOUD.error = cloudFriendlyError(e);
+    cloudSetSignMsg(CLOUD.error, 'err');
+  }
+}
+async function cloudConflictOverwrite() {
+  if (!isCloudSignedIn() || !CLOUD.conflict) return;
+  const local = {}; for (let n = 1; n <= 3; n++) local[n] = readSlot(n);
+  if (![1, 2, 3].some(n => !!local[n])) { cloudSetSignMsg('이 기기에 저장된 마을이 없어 클라우드에 덮어쓸 수 없어요. 클라우드 데이터를 불러와 주세요.', 'err'); return; }
+  CLOUD.busy = true; cloudRefreshUIs();
+  try {
+    if (!navigator.onLine) throw Object.assign(new Error('offline'), { code: 'unavailable' });
+    const cloud = await cloudFetchSlots();
+    let uploaded = 0, deleted = 0;
+    for (let n = 1; n <= 3; n++) {
+      if (local[n]) {
+        await cloudUploadSlot(n, local[n]); uploaded++;
+      } else if (cloud[n]) {
+        await CLOUD.F.deleteDoc(cloudDocRef(n));
+        delete CLOUD.cloudSlots[n];
+        cloudSetBase(CLOUD.uid, n, null); deleted++;
+      }
+    }
+    CLOUD.conflict = null; CLOUD.dirtySlots.clear();
+    CLOUD.busy = false; CLOUD.lastSync = Date.now(); CLOUD.status = 'saved'; CLOUD.error = '';
+    renderSlots();
+    cloudSetSignMsg(`📱 이 기기의 저장 ${uploaded}개를 클라우드에 덮어썼어요${deleted ? ` · 클라우드에만 있던 ${deleted}개 슬롯은 정리했어요` : ''}`, 'ok');
+  } catch (e) {
+    CLOUD.busy = false; CLOUD.status = cloudIsOfflineErr(e) ? 'offline' : 'error'; CLOUD.error = cloudFriendlyError(e);
+    cloudSetSignMsg(CLOUD.error, 'err');
+  }
+}
+async function cloudLoadNow() {
+  if (!isCloudSignedIn() || CLOUD.busy) return;
+  CLOUD.busy = true; CLOUD.status = 'syncing'; CLOUD.signMsg = ''; cloudRefreshUIs();
+  try {
+    if (!navigator.onLine) throw Object.assign(new Error('offline'), { code: 'unavailable' });
+    const cloud = await cloudFetchSlots();
+    CLOUD.cloudSlots = cloud;
+    const cloudN = [1, 2, 3].filter(n => !!cloud[n]);
+    if (!cloudN.length) {
+      CLOUD.busy = false; CLOUD.lastSync = Date.now(); CLOUD.status = 'saved';
+      cloudSetSignMsg('☁️ 클라우드에 저장된 마을이 없어요.', 'info'); return;
+    }
+    const local = {}; for (let n = 1; n <= 3; n++) local[n] = readSlot(n);
+    const diff = cloudN.some(n => !local[n] || cloudSig(local[n]) !== cloud[n].sig) || [1, 2, 3].some(n => local[n] && !cloud[n]);
+    if (!diff) {
+      CLOUD.busy = false; CLOUD.lastSync = Date.now(); CLOUD.status = 'saved';
+      cloudSetSignMsg('✅ 이 기기와 클라우드가 이미 똑같아요.', 'ok'); return;
+    }
+    CLOUD.busy = false;
+    CLOUD.conflict = { slots: cloudN, local, cloud };
+    cloudRefreshUIs();
+  } catch (e) {
+    CLOUD.busy = false; CLOUD.status = cloudIsOfflineErr(e) ? 'offline' : 'error'; CLOUD.error = cloudFriendlyError(e);
+    cloudSetSignMsg(CLOUD.error, 'err');
+  }
+}
+async function cloudLogout() {
+  if (!isCloudSignedIn() || CLOUD.busy) return;
+  clearTimeout(CLOUD.uploadTimer); CLOUD.uploadTimer = null;
+  CLOUD.busy = true; cloudRefreshUIs();
+  try {
+    await CLOUD.A.signOut(CLOUD.auth);
+    CLOUD.busy = false;
+    CLOUD.signMsg = '로그아웃했어요. 이 기기의 저장은 게스트 저장으로 그대로 남고, 클라우드에 저장된 데이터는 지워지지 않아요.';
+    CLOUD.signMsgType = 'ok';
+    if (M && M.view === 'account') drawModal();
+    cloudRefreshUIs();
+  } catch (e) {
+    CLOUD.busy = false;
+    cloudSetSignMsg(cloudFriendlyError(e), 'err');
+  }
+}
+async function cloudDeleteSlot(n) {
+  if (!isCloudSignedIn() || CLOUD.conflict) return;
+  try {
+    await CLOUD.F.deleteDoc(cloudDocRef(n));
+    delete CLOUD.cloudSlots[n];
+    cloudSetBase(CLOUD.uid, n, null);
+    CLOUD.lastSync = Date.now(); CLOUD.status = 'saved';
+  } catch (e) {
+    CLOUD.status = cloudIsOfflineErr(e) ? 'offline' : 'error';
+    CLOUD.error = cloudFriendlyError(e);
+  }
+  cloudRefreshUIs();
+}
+function cloudAfterSlotChange() {
+  if (!isCloudSignedIn()) { cloudRefreshUIs(); return; }
+  if (CLOUD.conflict) return;
+  if (CLOUD.uploadTimer) { clearTimeout(CLOUD.uploadTimer); CLOUD.uploadTimer = null; }
+  cloudFlushDirty(false);
+}
+window.addEventListener('online', () => {
+  if (isCloudSignedIn()) cloudCheckAfterLogin();
+  else if (!CLOUD.ready) initFirebase();
+  cloudRefreshUIs();
+});
+window.addEventListener('offline', () => {
+  if (!isCloudSignedIn()) return;
+  clearTimeout(CLOUD.uploadTimer); CLOUD.uploadTimer = null;
+  CLOUD.status = 'offline';
+  cloudRefreshUIs();
+});
+window.addEventListener('pagehide', () => { cloudFlushDirty(false); });
+window.__gvCloud = { get state() { return CLOUD; }, initFirebase, cloudEnsureReady, cloudFetchSlots, cloudUploadSlot, cloudFlushDirty, cloudSaveNow, cloudLoadNow, cloudLogout, cloudConflictLoad, cloudConflictOverwrite, cloudCheckAfterLogin, cloudBuildPayload, cloudSig, cloudSaveMeta, cloudFriendlyError };
+
+renderSlots(); updatePickUI(); renderAll();
+updateStartAccountPill();
+setTimeout(() => { initFirebase(); }, 0);
+setInterval(() => { if ($('start').hidden) tick(); }, 1000);
+setInterval(save, 10000);
+document.addEventListener('visibilitychange', () => { if (document.hidden) { save(); cloudFlushDirty(false); } else { if ($('start').hidden) tick(); checkBuild(); } });
+
+/* 새 판 알아채기 — 깃허브에 고친 판을 올리면, 이미 열어 둔 태블릿도 스스로 새로고침한다.
+   2분마다 자기 파일을 캐시 없이 다시 받아 BUILD 를 견준다. 기록은 localStorage 라 안 날아간다.
+   ⚠ 창(M)이 열려 있으면 기다린다 — 노동·퀴즈 중에 끊으면 하던 것이 사라진다.
+   ⚠ 고칠 때마다 BUILD 를 올릴 것. 안 올리면 아무도 새로고침하지 않는다. */
+const BUILD = 'classic-2026-12-25a';
+let newBuild = false;
+function checkBuild() {
+  if (newBuild || wiping) return;
+  try {
+    fetch('index.html?ts=' + Date.now(), { cache: 'no-store' })
+      .then(r => r && r.ok ? r.text() : '')
+      .then(t => {
+        const hit = /const BUILD = '([^']+)'/.exec(t || '');
+        if (hit && hit[1] !== BUILD) newBuild = true;
+      }).catch(() => {});
+  } catch (e) { }
+}
+setInterval(() => {
+  if (!newBuild || M || placing) return;
+  save(); wiping = true;   // 새로고침 직전 저장 뒤엔 더 쓰지 않는다
+  toast('🔄 새로 바뀐 게임으로 다시 불러와요', 1500);
+  setTimeout(() => location.reload(), 1200);
+  newBuild = false;
+}, 2000);
+setInterval(checkBuild, 120000); setTimeout(checkBuild, 5000);
+addEventListener('pagehide', save);
+addEventListener('pagehide', () => { cloudFlushDirty(false); });
+window.__gv = { get S() { return S; }, town, needsTick, ruinOne, NEEDS, priceOf, ST, DIS, FIX, WORK, GOALS, tick, act, onTile, openEvent, openModal, closeModal, startDis, applyDis, disPool, doneFix, effOf, startBuildAt, VIEWS, readSlot, saveSlot, dropSlot, fresh, normalize, renderAll, renderSlots, exitToMain, showStart, get M() { return M; } };
+window.__gv.BUILD = BUILD;
+
+/* QR 크게 보기 */
+/* #qrBig 은 이 script 뒤에 있어서 누를 때 찾는다 */
+document.getElementById("qr").addEventListener("click", e=>{
+  e.stopPropagation();
+  const box=document.getElementById("qrBig");
+  document.getElementById("qrBigIn").innerHTML=document.getElementById("qr").innerHTML;
+  box.classList.add("on");
+  box.onclick=()=>box.classList.remove("on");
+});
+</script>
+<div id="qrBig">
+  <div id="qrBigIn"></div>
+  <div class="u">https://www59428.github.io/green-village-classic/</div>
+  <div class="x">아무 데나 누르면 닫혀요</div>
+</div>
+<script>
+/* 홈 화면에 추가(설치) 지원 — 실패해도 게임에는 영향 없음 */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js?v=1', { updateViaCache: 'none' }).then(reg => {
+      try { reg.update(); } catch (e) { }
+    }).catch(() => { });
+  });
+}
+</script>
+</body>
+</html>
