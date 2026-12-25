@@ -4597,8 +4597,9 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
     addSph(rt, g, 0.075 * sc, 0.24 * sc, 0.38 * sc, 0.77 * sc, headM, { shadow: false, ws: 8, hs: 6 });
     addBox(rt, g, 0.14, 0.07, 0.04, -0.25 * sc, 0.38 * sc, -0.77 * sc, tailM, { shadow: false });
     addBox(rt, g, 0.14, 0.07, 0.04, 0.25 * sc, 0.38 * sc, -0.77 * sc, tailM, { shadow: false });
+    var beamG = geo(rt, 'beamcone:0.42,2.6', function (TT) { return new TT.ConeGeometry(0.42, 2.6, 12, 1, true); });
     [-0.24, 0.24].forEach(function (x) {
-      var cone = new T.Mesh(coneGeo(rt, 0.42, 2.6, 10), beamM);
+      var cone = new T.Mesh(beamG, beamM);
       cone.rotation.x = -Math.PI / 2; cone.position.set(x * sc, 0.36 * sc, 0.8 * sc + 1.3); g.add(cone);
     });
     return { grp: g, wheels: wheels };
@@ -4775,7 +4776,7 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
   var ZONE_SPAWN = [
     { x: -5, z: 6.3, rot: Math.PI, yaw: 0.05, pitch: 0.4, dist: 11.5 },
     { x: -10, z: 6.5, rot: Math.PI, yaw: 0.08, pitch: 0.42, dist: 12 },
-    { x: -5, z: 1.6, rot: Math.PI, yaw: 0.05, pitch: 0.42, dist: 12.5 }
+    { x: -5, z: 2.2, rot: 0, yaw: Math.PI - 0.06, pitch: 0.4, dist: 12.5 }
   ];
   function placePlayer(rt, keep) {
     var pl = rt.pl, cam = rt.cam;
@@ -5039,7 +5040,6 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
     if (!RT) return;
     gv.S.night = !gv.S.night; RT.night = !!gv.S.night;
     save(); renderAll(); applyAtmosphere(RT); updateDayUI(RT); SND.click();
-    toast(RT.night ? '🌙 야경 모드 — 마을에 불이 켜졌어요' : '☀️ 낮 모드로 돌아왔어요', 1800);
   }
   function updateDayUI(rt) {
     UI.day.textContent = rt.night ? '☀️ 낮' : '🌙 야경';
@@ -5283,10 +5283,16 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
     for (var i = 0; i < btns.length; i++) btns[i].classList.toggle('on', btns[i].dataset.m === rt.mode);
   }
 
+  function freshCanvas() {
+    var old = UI.canvas, c = document.createElement('canvas');
+    c.id = 'gv3dCv';
+    if (old && old.parentNode) old.parentNode.replaceChild(c, old);
+    UI.canvas = c; return c;
+  }
   function open() {
     if (RT || opening) return;
     opening = true; var seq = ++openSeq;
-    ensureOverlay(); hideError(); showLoading(true);
+    ensureOverlay(); hideError(); freshCanvas(); showLoading(true);
     UI.root.classList.add('on');
     document.body.classList.add('gv3d-open');
     loadThree().then(function (T) {
@@ -5323,6 +5329,7 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       try { save(); } catch (e) { }
     }
     if (UI.root) UI.root.classList.remove('on');
+    if (UI.card) UI.card.classList.remove('on');
     document.body.classList.remove('gv3d-open');
     hideLoading(); hideError();
   }
