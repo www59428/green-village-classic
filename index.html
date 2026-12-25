@@ -4794,7 +4794,7 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
     if (!keep) {
       var sp = ZONE_SPAWN[rt.zoneIdx] || ZONE_SPAWN[0];
       pl.x = sp.x; pl.z = sp.z; pl.rot = sp.rot; pl.jump = 0; pl.vy = 0; pl.speed = 0; pl.cycle = 0;
-      cam.yaw = sp.yaw; cam.pitch = sp.pitch; cam.dist = rt.mode === 'drive' ? sp.dist + 0.8 : sp.dist;
+      cam.yaw = sp.yaw; cam.pitch = sp.pitch; cam.dist = sp.dist;
     }
     pl.y = groundYAt(rt, pl.x, pl.z);
     cam.tx = pl.x; cam.ty = pl.y + 1.2; cam.tz = pl.z;
@@ -5042,7 +5042,7 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
     if (!RT || (m !== 'walk' && m !== 'drive')) return;
     if (RT.mode === m) return;
     RT.mode = m; RT.pl.speed = 0; RT.pl.vy = 0; RT.pl.jump = 0; RT.pl.hornHeld = false;
-    RT.cam.dist = clamp(RT.cam.dist + (m === 'drive' ? 0.8 : -0.8), 4.5, 28);
+    // 걷기 · 운전 모두 같은 카메라 거리 (운전 때만 시선 높이를 살짝 낮춘다)
     var btns = UI.mode.querySelectorAll('button');
     for (var i = 0; i < btns.length; i++) btns[i].classList.toggle('on', btns[i].dataset.m === m);
     SND.click();
