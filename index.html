@@ -418,6 +418,84 @@ button{font-family:inherit; color:inherit; border:none; background:none; cursor:
 .acchoice .acbtn{min-height:64px; line-height:1.3; padding:8px 12px; font-size:17px; margin-top:0}
 .acspinner{display:inline-block; width:16px; height:16px; border:3px solid #cfe0d2; border-top-color:var(--green); border-radius:50%; animation:acspin .8s linear infinite; vertical-align:-2px; margin-right:6px}
 @keyframes acspin{to{transform:rotate(360deg)}}
+
+/* =====================================================================
+   2026-12-25b — 알짜 10종 업데이트
+   레벨업 · 미션 · 꾸미기 · 즉시완공/일괄수리 · 행복도/세금 · 상점가/카페
+   병원/소방서 · 야경 · 계절 축제 · 업적 도감
+   ===================================================================== */
+#top{gap:6px; padding:0 12px}
+#vname{max-width:190px}
+.ibtn{width:46px; height:48px; font-size:22px; position:relative}
+.ibg{position:absolute; top:-6px; right:-6px; min-width:22px; height:22px; border-radius:11px; background:#f0a53a; color:#fff; font-size:13px; line-height:22px; padding:0 5px; font-weight:800}
+.lvtag{font-size:19px; font-weight:800; color:#8a5c00; background:#fff3cf; border-radius:8px; padding:2px 9px; vertical-align:middle}
+.happyrow{display:flex; align-items:center; gap:8px; margin-top:8px; padding-top:8px; border-top:1px dashed var(--line)}
+.happyrow .hlb{font-size:15px; font-weight:800; color:var(--muted); white-space:nowrap}
+.hbar{flex:1; height:14px; border-radius:7px; background:#eef1e8; overflow:hidden; min-width:36px}
+.hbar i{display:block; height:100%; width:50%; border-radius:7px; background:linear-gradient(90deg,#f4c95d,#7fca6a); transition:width .4s}
+.happyrow b{font-size:16px; min-width:42px; text-align:right; color:var(--green-d)}
+.festbtn{min-height:34px; padding:0 10px; border-radius:10px; background:#fff7e0; border:1.5px solid #ecd28a; font-size:14px; font-weight:800; color:#8a6212; white-space:nowrap}
+.festbtn:active{transform:scale(.96)}
+.festbtn.done{background:#f1f4ee; border-color:var(--line); color:var(--muted)}
+.grp{padding:10px 6px 4px; font-size:15px; font-weight:900; color:var(--muted); border-bottom:1px solid var(--line); display:flex; align-items:center; gap:6px}
+.grp:first-child{padding-top:2px}
+.bld.decor{font-size:46px}
+.lvbg{position:absolute; left:4px; top:3px; z-index:2; background:linear-gradient(135deg,#f5c84c,#e8a020); color:#fff; font-size:13px; font-weight:900; padding:1px 6px; border-radius:8px; box-shadow:0 1px 3px rgba(0,0,0,.25); letter-spacing:0}
+.wglow{display:none; position:absolute; inset:2px; border-radius:50%; background:radial-gradient(circle, rgba(255,214,120,.75) 0%, rgba(255,186,70,.32) 42%, transparent 70%); pointer-events:none}
+.dglow{display:none; position:absolute; inset:-8px; pointer-events:none}
+#map.night{background:#17233c; box-shadow:0 0 0 4px #3a4866, 0 8px 26px rgba(8,16,38,.55)}
+#map.night .tile{background:#25344f}
+#map.night .tile.g2{background:#213049}
+#map.night .tile.hill{background:#343b57}
+#map.night .tile.river{background:#1b3966}
+#map.night .tile.mount{background:#2a2e45}
+#map.night .tile.sea{background:#12294a}
+#map.night .tile.sand{background:#383b54}
+#map.night .tile.fog::after{background:rgba(12,20,40,.66)}
+#map.night .tile .flower{opacity:.32}
+#map.night .tile .hillmk,#map.night .tile .mountmk{filter:brightness(.65) saturate(.7)}
+#map.night .tile .bld{filter:drop-shadow(0 0 10px rgba(255,208,110,.95))}
+#map.night .tile .bld.decor{filter:drop-shadow(0 0 8px rgba(255,224,150,.85))}
+#map.night .wglow{display:block; animation:glowpulse 3.4s ease-in-out infinite}
+#map.night .tile.d-lamp .dglow{display:block; background:radial-gradient(circle, rgba(255,232,150,.95) 0%, rgba(255,205,90,.5) 32%, transparent 68%)}
+#map.night .tile.d-fount .dglow{display:block; background:radial-gradient(circle, rgba(140,215,255,.55) 0%, transparent 66%)}
+#map.night .tile.d-flower .dglow{display:block; background:radial-gradient(circle, rgba(255,170,210,.45) 0%, transparent 66%)}
+#map.night .tile.d-bench .dglow{display:block; background:radial-gradient(circle, rgba(255,220,150,.4) 0%, transparent 66%)}
+#map.night .tile.d-lamp{box-shadow:inset 0 0 24px rgba(255,215,120,.4)}
+#map.night .tile.hurt::after{background:repeating-linear-gradient(45deg,rgba(217,83,79,.28) 0 10px,transparent 10px 20px)}
+@keyframes glowpulse{50%{opacity:.7}}
+#map.festival{box-shadow:0 0 0 5px #f5cf6a, 0 0 40px rgba(245,200,90,.8)}
+#festFx{position:absolute; left:20px; top:90px; width:800px; height:600px; z-index:60; pointer-events:none; overflow:hidden; border-radius:18px}
+#festFx span{position:absolute; top:-44px; animation:festfall 3.6s linear forwards}
+@keyframes festfall{from{transform:translateY(-40px) rotate(0deg); opacity:1} to{transform:translateY(650px) rotate(220deg); opacity:.1}}
+.mgrid{display:grid; grid-template-columns:repeat(2,1fr); gap:12px; margin-top:16px}
+.mcard{background:var(--paper); border:2px solid var(--line); border-radius:16px; padding:12px 14px; display:flex; gap:12px; align-items:center}
+.mcard .me{font-size:36px; flex:0 0 auto}
+.mcard .mt{flex:1; min-width:0}
+.mcard .mt b{display:block; font-size:18px}
+.mcard .mt small{display:block; font-size:14px; color:var(--muted); line-height:1.4; word-break:keep-all; margin-top:2px}
+.mcard .mprog{height:8px; border-radius:4px; background:#e6ebde; overflow:hidden; margin-top:6px}
+.mcard .mprog i{display:block; height:100%; background:var(--green); border-radius:4px}
+.mcard .mbtn{flex:0 0 auto; min-height:46px; padding:0 14px; border-radius:12px; background:var(--green); color:#fff; font-size:16px; font-weight:800; white-space:nowrap}
+.mcard .mbtn:disabled{background:#cfd6c7; color:#fff}
+.mcard.on{border-color:#bcd9b3; background:var(--leaf)}
+.mcard.go{border-color:#e8c96a; background:#fff8e3}
+.agrid{display:grid; grid-template-columns:repeat(2,1fr); gap:12px; margin-top:16px}
+.acard{display:flex; align-items:center; gap:12px; background:var(--paper); border:2px solid var(--line); border-radius:16px; padding:12px 14px; opacity:.55}
+.acard .ae{font-size:38px; flex:0 0 auto; filter:grayscale(1)}
+.acard .at{flex:1; min-width:0}
+.acard .at b{display:block; font-size:18px}
+.acard .at small{display:block; font-size:14px; color:var(--muted); line-height:1.4}
+.acard .ap{font-size:15px; font-weight:900; color:var(--muted); white-space:nowrap}
+.acard.on{opacity:1; background:#fff8e3; border-color:#e8c96a}
+.acard.on .ae{filter:none}
+.acard.on .ap{color:var(--gold)}
+.festbox{display:flex; align-items:center; gap:18px; margin-top:16px; background:linear-gradient(135deg,#fff8e3,#f2f9ff); border:2px solid #ecd28a; border-radius:18px; padding:16px 20px}
+.festbox .fe{font-size:66px}
+.festbox .ft b{display:block; font-size:24px; font-family:'Jua','Noto Sans KR',sans-serif; font-weight:400}
+.festbox .ft span{display:block; font-size:16px; color:var(--muted); line-height:1.5; margin-top:3px}
+.batchfix{width:100%; margin:4px 0 8px; min-height:46px; font-size:17px}
+.levelinfo{margin-top:10px}
 </style>
 </head>
 <body>
@@ -430,9 +508,13 @@ button{font-family:inherit; color:inherit; border:none; background:none; cursor:
     <div class="spacer"></div>
     <div id="nowDis" hidden></div>
     <div id="seasonBadge" class="spring">🌸 봄 1:30</div>
+    <button class="ibtn" id="bMiss" data-act="missionsModal" title="목표 미션">🎯<span class="ibg" id="mCnt" hidden>0</span></button>
+    <button class="ibtn" id="bAch" data-act="achModal" title="마을 업적 도감">🏅</button>
+    <button class="ibtn" id="bNight" data-act="toggleNight" title="야경 모드">🌙</button>
     <button class="ibtn" id="bSet">⚙️</button>
   </div>
   <div id="map"></div>
+  <div id="festFx" hidden></div>
   <div id="crisis" hidden><div data-act="needs"></div></div>
   <div id="placing" hidden><div><span id="placeTxt"></span><button data-act="cancelPlace">그만</button></div></div>
   <div id="panel">
@@ -485,16 +567,16 @@ const FLOWERS = { 1: 20, 10: 60, 19: 40, 26: 70, 33: 20, 44: 55, 13: 30, 30: 65,
 const ST = {
   house:   { e: '🏠', n: '주택', kind: 'bld', cost: 120, time: 45, res: 4, use: 3,
              desc: '주민 4명이 살아요 · 에너지 3' },
-  shop:    { e: '🏪', n: '마을 가게', kind: 'bld', cost: 150, time: 60, jobs: 5, use: 3,
+  shop:    { e: '🛒', n: '마을 가게', kind: 'bld', cost: 150, time: 60, jobs: 5, use: 3, happy: 2,
              desc: '필수 · 장 볼 곳 · 일자리 5개 · 에너지 3' },
   bridge:  { e: '🌉', n: '다리', kind: 'civ', cost: 250, time: 90, on: 'river',
              desc: '강 위에만 · 강 건너 땅이 열려요' },
   water:   { e: '🚰', n: '정수장', kind: 'civ', cost: 300, time: 90, jobs: 2, use: 2, need: { house: 1 },
              desc: '필수 · 깨끗한 물 · 일자리 2 · 에너지 2' },
-  clinic:  { e: '🏥', n: '보건소', kind: 'bld', cost: 350, time: 120, jobs: 3, use: 3, need: { house: 2 },
+  clinic:  { e: '🩺', n: '보건소', kind: 'bld', cost: 350, time: 120, jobs: 3, use: 3, need: { house: 2 },
              desc: '필수 · 아픈 주민 진료 · 일자리 3 · 에너지 3' },
-  fire:    { e: '🚒', n: '소방서', kind: 'bld', cost: 300, time: 90, jobs: 2, use: 2, need: { house: 2 },
-             desc: '필수 · 화재 피해 줄임 · 일자리 2 · 에너지 2' },
+  fire:    { e: '🚒', n: '소방서', kind: 'bld', cost: 300, time: 90, jobs: 2, use: 2, happy: 3, need: { house: 2 },
+             desc: '필수 · 화재 진압 · 재난 피해·수리비 줄임 · 일자리 2 · 에너지 2 · 여러 채 가능' },
   school:  { e: '🏫', n: '학교', kind: 'bld', cost: 550, time: 180, jobs: 3, use: 4, bonus: .3, need: { house: 2 }, serve: 16,
              emptySay: '💤 다닐 학생이 없는 빈 학교예요. 학교 하나가 <b>주민 16명</b>까지 맡아요 — 남는 학교는 수입도 일자리도 없이 <b>에너지만 써요.</b>',
              desc: '마을 수입 +30% · 일자리 3 · 에너지 4 · 주민 16명마다 하나' },
@@ -511,6 +593,12 @@ const ST = {
              desc: '마을 수입 +20% · 일자리 2 · 에너지 3 · 주민 24명마다 하나' },
   apt:     { e: '🏢', n: '아파트', kind: 'bld', cost: 750, time: 240, res: 12, use: 8, need: { school: 1 },
              desc: '주민 12명이 살아요 · 에너지 8' },
+  mart:    { e: '🏪', n: '상점가', kind: 'bld', cost: 320, time: 100, jobs: 10, use: 4, happy: 4, coin: 6, need: { shop: 1 },
+             desc: '꾸준한 수입 · 일자리 10 · 행복 +4 · 에너지 4' },
+  cafe:    { e: '☕', n: '카페', kind: 'bld', cost: 260, time: 80, jobs: 6, use: 3, happy: 5, coin: 4, need: { shop: 1 },
+             desc: '꾸준한 수입 · 일자리 6 · 행복 +5 · 에너지 3' },
+  hospital:{ e: '🏥', n: '병원', kind: 'bld', cost: 480, time: 140, jobs: 5, use: 4, happy: 3, need: { shop: 1 },
+             desc: '재난 피해·수리비를 줄여요 · 일자리 5 · 행복 +3 · 에너지 4 · 여러 채 가능' },
 };
 ST.tunnel = { e: '🚇', n: '터널', kind: 'civ', cost: 600, time: 150, on: 'mount', zone: 1,
   desc: '2구역 산에만 · 산 너머 땅이 열려요' };
@@ -518,7 +606,14 @@ ST.seawall = { e: '🪨', n: '방파제', kind: 'civ', cost: 500, time: 120, on:
   desc: '3구역 바다에만 · 바닷가 땅이 열려요' };
 ST.tidal = { e: '🌊', n: '조력 발전소', cat: null, kind: 'civ', cost: 700, time: 150, prod: 8, on: 'sea', zone: 2, need: { seawall: 1 },
   desc: '3구역 바다에만 · 밀물과 썰물로 에너지 +8' };
-const ORDER = ['house', 'shop', 'water', 'bridge', 'bike', 'wind', 'clinic', 'fire', 'school', 'recycle', 'dam', 'library', 'apt', 'tunnel', 'seawall', 'tidal'];
+/* 🎨 마을 꾸미기 소품 — 즉시 설치, 행복도를 올리고 밤에는 은은하게 빛난다 */
+ST.dlamp = { e: '💡', n: '가로등', kind: 'decor', decor: true, cost: 30, time: 0, happy: 2, desc: '밤에 불이 켜져요 · 행복 +2' };
+ST.dfount = { e: '⛲', n: '분수대', kind: 'decor', decor: true, cost: 90, time: 0, happy: 7, desc: '마을이 화사해져요 · 행복 +7' };
+ST.dbench = { e: '🪑', n: '벤치', kind: 'decor', decor: true, cost: 25, time: 0, happy: 2, desc: '쉬어 갈 자리 · 행복 +2' };
+ST.dflower = { e: '🌸', n: '꽃길', kind: 'decor', decor: true, cost: 20, time: 0, happy: 4, desc: '꽃이 피어나요 · 행복 +4' };
+const ORDER = ['house', 'shop', 'mart', 'cafe', 'water', 'bridge', 'bike', 'wind', 'clinic', 'hospital', 'fire', 'school', 'recycle', 'dam', 'library', 'apt', 'tunnel', 'seawall', 'tidal'];
+const DECOR_ORDER = ['dlamp', 'dfount', 'dbench', 'dflower'];
+const DECOR_CLS = { dlamp: 'lamp', dfount: 'fount', dbench: 'bench', dflower: 'flower' };
 
 /* 구역 — 땅은 차례대로 사고, 주민이 늘면 다음 구역을 살 수 있다 */
 const ZONES = [
@@ -550,6 +645,51 @@ const GOALS = [
   { t: '주민 24명', hint: '🏢 아파트는 12명이 살아요', done: t => t.res >= 24, pay: 200 },
   { t: '주민 48명 · 구조물 15개 · 필수 시설 다 갖추기', hint: '마을을 크게 키워 봐요', done: t => t.res >= 48 && t.built >= 15 && !t.lack.length, pay: 300 },
 ];
+/* 🎯 목표 미션 — 달성하면 보상을 받아요 (보상 수령은 직접 누름) */
+const MISSIONS = [
+  { id: 'first', e: '🏗️', t: '첫 건물 짓기', h: '짓기에서 건물을 한 채 지어 봐요', pay: 80,
+    goal: () => S.permits >= 1, prog: () => [Math.min(1, S.permits), 1] },
+  { id: 'houses5', e: '🏠', t: '주택 5채 완공', h: '주민이 살 집을 다섯 채 지어요', pay: 150,
+    goal: () => countDone('house') >= 5, prog: () => [Math.min(5, countDone('house')), 5] },
+  { id: 'pop30', e: '👥', t: '주민 30명', h: '주택과 아파트로 주민을 늘려요', pay: 200,
+    goal: t => t.res >= 30, prog: t => [Math.min(30, t.res), 30] },
+  { id: 'lv2', e: '⬆️', t: '건물 Lv.2 달성', h: '완공한 건물을 눌러 ⬆️ 레벨업을 해 봐요', pay: 200,
+    goal: () => highestLv() >= 2, prog: () => [Math.min(highestLv(), 2), 2] },
+  { id: 'mart', e: '🏪', t: '상점가 건설', h: '🏪 상점가를 지어 꾸준한 수입을 만들어요', pay: 180,
+    goal: () => countDone('mart') >= 1, prog: () => [Math.min(1, countDone('mart')), 1] },
+  { id: 'fix1', e: '🔧', t: '재난 1회 복구', h: '재난으로 다친 건물을 고쳐요', pay: 150,
+    goal: () => (S.fixes || 0) >= 1, prog: () => [Math.min(1, S.fixes || 0), 1] },
+  { id: 'fest1', e: '🎡', t: '계절 축제 열기', h: '행복도 줄의 🎡 축제를 눌러 축제를 열어요', pay: 200,
+    goal: () => (S.festivals || 0) >= 1, prog: () => [Math.min(1, S.festivals || 0), 1] },
+  { id: 'zone3', e: '🏖️', t: '3구역 바닷가 개방', h: '방파제를 쌓고 3구역 땅을 사요', pay: 300,
+    goal: () => !!(S.zones && S.zones[2]), prog: () => [S.zones && S.zones[2] ? 1 : 0, 1] },
+  { id: 'happy80', e: '😊', t: '행복도 80% 달성', h: '꾸미기·상점·병원·축제로 행복도를 올려요', pay: 200,
+    goal: t => t.happy >= 80, prog: t => [Math.min(80, t.happy), 80] },
+];
+/* 🏅 마을 업적 도감 — 조건을 채우면 저절로 달성되고 보상이 들어와요 */
+const ACH = [
+  { id: 'firsthome', e: '🏠', t: '첫 집', h: '주택을 한 채 완공했어요', pay: 60, ok: () => countDone('house') >= 1 },
+  { id: 'builder5', e: '🌳', t: '마을의 시작', h: '건물을 5채 완공했어요', pay: 80, ok: t => t.built >= 5 },
+  { id: 'pop50', e: '🏢', t: '살림꾼', h: '주민 50명이 살아요', pay: 200, ok: t => t.res >= 50 },
+  { id: 'lv3', e: '⭐', t: '레벨 3 마스터', h: '건물 하나를 Lv.3까지 올렸어요', pay: 250, ok: () => highestLv() >= 3 },
+  { id: 'rich', e: '💰', t: '부자 마을', h: '코인을 5,000개 모았어요', pay: 200, ok: () => S.coins >= 5000 },
+  { id: 'decor', e: '🎨', t: '꾸미기 장인', h: '꾸미기 소품을 8개 놓았어요', pay: 150, ok: () => decorCount() >= 8 },
+  { id: 'fest3', e: '🎡', t: '축제 개최자', h: '계절 축제를 3번 열었어요', pay: 200, ok: () => (S.festivals || 0) >= 3 },
+  { id: 'zone3', e: '🗺️', t: '3구역 정복', h: '세 구역을 모두 열었어요', pay: 300, ok: () => !!(S.zones && S.zones[0] && S.zones[1] && S.zones[2]) },
+  { id: 'surv5', e: '🛡️', t: '재난 생존자', h: '재난을 5번 넘겼어요', pay: 180, ok: () => (S.survived || 0) >= 5 },
+  { id: 'fix5', e: '🔧', t: '손재주', h: '고장 난 건물을 5번 고쳤어요', pay: 150, ok: () => (S.fixes || 0) >= 5 },
+];
+/* 🎡 계절 마을 축제 — 계절마다 한 번 */
+const FESTS = {
+  spring: { e: '🌸', n: '봄 벚꽃 축제', line: '벚꽃이 마을 광장에 흩날려요!' },
+  summer: { e: '🎆', n: '여름 불꽃 축제', line: '밤하늘에 불꽃이 환하게 터져요!' },
+  autumn: { e: '🍁', n: '가을 수확 축제', line: '한 해 수확을 함께 나눠요!' },
+  winter: { e: '❄️', n: '겨울 눈꽃 축제', line: '눈꽃 조명이 마을을 감싸요!' },
+};
+const FEST_FEE = 80, FEST_BOOST = 15, FEST_BOOST_MS = 180000;
+const TAX_EVERY = 60;   // 초 — 1분마다 행복도·주민 수에 따른 세금 수입
+function festAvail() { curSeason(); return (S.festAt || 0) < (S.seasonAt || 0); }
+function festReward(t) { return Math.round(200 + t.res * 2); }
 /* 할 일은 재난 뒤 수리만 쌓인다 — 저절로 생기는 잡일은 없다 */
 const EV = {};
 const EV_EVERY = 30000, EV_MAX = 0;
@@ -728,7 +868,9 @@ function freshWorld() {
   return { name: '', map: Array(TILES).fill(null), permits: 0, goal: 0, events: [], nextDis: 0, dis: null,
            powerOff: 0, heatOff: 0, dryOff: 0, fixes: 0, survived: 0, seenDis: {}, zones: [true, false, false],
            left: 0, lackT: 0, leaveT: 0, ruinT: 0, backT: 0, lackWarn: false, ruinSeen: false, ruins: 0,
-           seasonIdx: 0, seasonAt: 0, sbDis: true, sbFast: false, curZone: 0 };
+           seasonIdx: 0, seasonAt: 0, sbDis: true, sbFast: false, curZone: 0,
+           night: false, missions: {}, ach: {}, festivals: 0, festAt: 0, festBoostUntil: 0, happyDipUntil: 0,
+           taxT: 0, earned: 0, happy: 50 };
 }
 function fresh(opts) {
   const o = { v: 2, coins: 400, snd: true, mode: 'normal', slot: 0, startedAt: Date.now(), last: Date.now() };
@@ -746,8 +888,17 @@ function normalize(s) {
   if (!Array.isArray(o.zones) || o.zones.length !== 3) o.zones = [true, false, false];
   if (!Array.isArray(o.events)) o.events = [];
   o.events = o.events.filter(e => e && e.type === 'repair');
-  o.map.forEach(b => { if (b && typeof b === 'object') delete b.d; });
+  o.map.forEach(b => { if (b && typeof b === 'object') { delete b.d; if (b.done && !b.lv) b.lv = 1; if (b.lv !== undefined && (b.lv < 1 || b.lv > 3)) b.lv = 1; } });
   if (o.dis && !DIS[o.dis.k]) o.dis = null;
+  if (!o.missions || typeof o.missions !== 'object' || Array.isArray(o.missions)) o.missions = {};
+  if (!o.ach || typeof o.ach !== 'object' || Array.isArray(o.ach)) o.ach = {};
+  o.night = !!o.night;
+  if (typeof o.festivals !== 'number' || !isFinite(o.festivals)) o.festivals = 0;
+  if (typeof o.earned !== 'number' || !isFinite(o.earned)) o.earned = 0;
+  if (typeof o.festAt !== 'number') o.festAt = 0;
+  if (typeof o.festBoostUntil !== 'number') o.festBoostUntil = 0;
+  if (typeof o.happyDipUntil !== 'number') o.happyDipUntil = 0;
+  if (typeof o.taxT !== 'number') o.taxT = 0;
   return o;
 }
 function readSlot(n) {
@@ -820,25 +971,65 @@ const countDone = k => S.map.filter(b => b && b.k === k && b.done).length;
 const countAll = k => S.map.filter(b => b && b.k === k).length;
 const bridgeDone = () => countDone('bridge') > 0;
 const mmss = s => { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+/* ⬆️ 레벨업·꾸미기·안전 시설 도우미 */
+const lvOf = b => (b && b.lv) ? b.lv : 1;
+const lvMult = lv => 1 + 0.5 * (Math.max(1, Math.min(3, lv || 1)) - 1);   // Lv.2 +50% · Lv.3 +100%
+const lvCost = b => Math.round(ST[b.k].cost * (lvOf(b) === 1 ? 0.7 : 1.1));
+const highestLv = () => S.map.reduce((mx, b) => (b && b.done && ST[b.k].kind === 'bld' && !ST[b.k].decor) ? Math.max(mx, lvOf(b)) : mx, 1);
+const decorCount = () => S.map.filter(b => b && b.done && ST[b.k].decor).length;
+const costCut = () => Math.min(.5, (countDone('fire') + countDone('hospital')) * .08);   // 병원·소방서 한 채당 8%, 최대 50%
+const instantFee = b => { const total = Math.max(1, b.total || ST[b.k].time * 1000); const rem = Math.max(0, b.endAt - Date.now()); return Math.max(10, Math.round(ST[b.k].cost * .3 * Math.min(1, rem / total))); };
+function calcHappy(t) {
+  const now = Date.now();
+  let h = 45;
+  S.map.forEach(b => {
+    if (!b || !b.done || (b.hurt && !b.hurt.soft)) return;
+    const s = ST[b.k];
+    if (s.happy) h += s.happy;
+  });
+  if (S.festBoostUntil > now) h += FEST_BOOST;
+  if (S.happyDipUntil > now) h -= 25;
+  h = Math.max(0, Math.min(100, Math.round(h)));
+  S.happy = h;
+  return h;
+}
+function checkAch(t) {
+  if (!S.ach) S.ach = {};
+  const got = [];
+  for (const a of ACH) {
+    if (!S.ach[a.id] && a.ok(t)) {
+      S.ach[a.id] = Date.now(); S.coins += a.pay; S.earned = (S.earned || 0) + a.pay; got.push(a);
+    }
+  }
+  if (got.length) {
+    const a = got[got.length - 1];
+    SND.get();
+    toast(`🏅 업적 달성: ${a.e} ${a.t}${got.length > 1 ? ` 외 ${got.length - 1}개` : ''} · 🪙+${got.reduce((x, y) => x + y.pay, 0)}`, 3400);
+  }
+  return got.length > 0;
+}
 
 function effOf(b, i) {
   const s = ST[b.k];
   // 부서진 구조물은 고칠 때까지 멈춰 있다 — 점검 대기(soft)는 그대로 돌아간다
-  if (b.hurt && !b.hurt.soft) return { use: 0, prod: 0, res: 0, jobs: 0, bonus: 0, save: 0 };
+  if (b.hurt && !b.hurt.soft) return { use: 0, prod: 0, res: 0, jobs: 0, bonus: 0, save: 0, coin: 0 };
   const now = Date.now();
+  const m = lvMult(b.lv);
   let use = s.use || 0, prod = s.prod || 0;
   if (b.k === 'wind' && HILLS.has(i)) prod *= 2;
   // 폭염 — 냉방을 더 쓴다
   if (S.heatOff > now) use = Math.round(use * 1.6);
   // 가뭄 — 저수지가 낮아져 수력이 줄어든다
   if (S.dryOff > now && b.k === 'dam') prod = Math.max(0, Math.round(prod * .4));
-  return { use: Math.max(0, use), prod, res: s.res || 0, jobs: s.jobs || 0, bonus: s.bonus || 0, save: s.save || 0 };
+  return { use: Math.max(0, use), prod: Math.round(prod * m), res: Math.round((s.res || 0) * m), jobs: Math.round((s.jobs || 0) * m), bonus: (s.bonus || 0) * m, save: s.save || 0, coin: (s.coin || 0) * m };
 }
 function town() {
-  const t = { use: 0, prod: 0, res: 0, jobs: 0, bonus: 0, save: 0, built: 0 };
+  const t = { use: 0, prod: 0, res: 0, jobs: 0, bonus: 0, save: 0, built: 0, coin: 0, decor: 0 };
   const serve = {};
   S.map.forEach((b, i) => {
-    if (!b || !b.done) return; const e = effOf(b, i); for (const k in e) t[k] += e[k]; t.built++;
+    if (!b || !b.done) return;
+    if (ST[b.k].decor) { t.decor++; return; }      // 꾸미기 소품은 구조물 수에 넣지 않는다
+    const e = effOf(b, i); for (const k in e) t[k] += e[k]; t.built++;
     if (ST[b.k].serve && !(b.hurt && !b.hurt.soft)) (serve[b.k] = serve[b.k] || []).push(i);
   });
   // 떠난 주민 — 집은 그대로인데 사람이 없다
@@ -850,10 +1041,12 @@ function town() {
     for (const i of serve[k].slice(n)) { t.empty.push(i); t.bonus -= s.bonus || 0; t.jobs -= s.jobs || 0; }
   }
   // 필수 시설 — 필요한 수는 집에 들어올 수 있는 주민(raw)으로 센다. 떠난 만큼 줄면 위기가 저절로 풀려 버린다
+  // (🏥 병원은 보건소와 함께 진료 시설로 세어 준다)
   t.needs = NEEDS.map(n => {
     const want = t.raw > n.free ? Math.ceil((t.raw - n.free) / n.per) : 0;
+    const match = b => n.k === 'clinic' ? (b.k === 'clinic' || b.k === 'hospital') : b.k === n.k;
     let have = 0, coming = 0;
-    S.map.forEach(b => { if (!b || b.k !== n.k) return; if (!b.done) coming++; else if (!(b.hurt && !b.hurt.soft)) have++; });
+    S.map.forEach(b => { if (!b || !match(b)) return; if (!b.done) coming++; else if (!(b.hurt && !b.hurt.soft)) have++; });
     return Object.assign({}, n, { want, have, coming });
   }).filter(n => n.want > 0);
   t.lack = t.needs.filter(n => n.have < n.want);                 // 모자란 것
@@ -861,10 +1054,11 @@ function town() {
   t.use = Math.max(0, t.use - t.save);
   t.workers = Math.min(t.res, t.jobs);
   t.deficit = Math.max(0, t.use - t.prod);
-  t.income = 10 + t.workers * 5 * (1 + t.bonus);
+  t.income = 10 + t.workers * 5 * (1 + t.bonus) + t.coin;
   if (S.powerOff > Date.now()) { t.dark = true; t.income = Math.round(t.income * (t.use ? Math.min(1, t.prod / t.use) : 1)); }
   t.buy = t.deficit * 2;                       // 모자란 에너지는 화력 발전소에서 사 온다
   t.net = Math.max(0, t.income - t.buy);       // 돈이 줄지는 않는다 — 벌이 아니다
+  t.happy = calcHappy(t);                      // 😊 행복도 0~100
   return t;
 }
 function priceOf(k) { return ST[k].cost; }
@@ -917,10 +1111,15 @@ function renderMap() {
     const fl = FLOWERS[(j + z * 5) % ZT];
     if (!b && fl && tr === 'land') inner += `<span class="flower" style="left:${fl}px;top:${(fl * 7) % 60 + 10}px">${z === 2 && r === ROWS - 2 ? '🐚' : z === 1 ? '🌲' : '🌼'}</span>`;
     if (b) {
+      const bs = ST[b.k];
       if (!b.done) {
         inner += `<div class="bld cons">${b.re ? '🧱' : '🏗️'}<div class="left" data-left="${i}"></div><div class="bar"><i data-bar="${i}"></i></div></div>`;
+      } else if (bs.decor) {
+        cls += ' d-' + DECOR_CLS[b.k];
+        inner += `<div class="dglow"></div><div class="bld decor">${bs.e}</div>`;
       } else {
-        inner += `<div class="bld">${icon(b.k)}</div>`;
+        inner += `<div class="wglow"></div><div class="bld">${icon(b.k)}</div>`;
+        if (lvOf(b) >= 2) inner += `<div class="lvbg">Lv.${lvOf(b)}</div>`;
       }
     }
     if (b && b.hurt) { cls += b.hurt.soft ? ' checkq' : ' hurt'; inner += `<div class="hurtmk">${b.hurt.soft ? '🔎' : b.hurt.k === 'ruin' ? '🏚️' : '🚧'}</div>`; }
@@ -935,6 +1134,7 @@ function renderMap() {
   $('map').innerHTML = h;
   renderZones(t);
   $('map').classList.toggle('dark', S.powerOff > Date.now());
+  $('map').classList.toggle('night', !!S.night);
   updateBars();
 }
 /* 구역 단추 — 오른쪽 칸 맨 위. 구역마다 고칠 곳·할 일 수를 단다 */
@@ -996,6 +1196,18 @@ function renderTop() {
   if (on.length) nowEl.innerHTML = on.map(([t, e]) => `${t} <b>${mmss((e - nw) / 1000)}</b>`).join(' · ');
   const n = S.events.length, c = $('todoCnt');
   c.hidden = !n; c.textContent = n;
+  const bn = $('bNight'); if (bn) bn.textContent = S.night ? '☀️' : '🌙';
+  const mc = $('mCnt'); if (mc) {
+    const claimable = MISSIONS.filter(x => !(S.missions && S.missions[x.id]) && x.goal(t)).length;
+    mc.hidden = !claimable; mc.textContent = claimable;
+  }
+  const hf = $('hfill');
+  if (hf) {
+    hf.style.width = t.happy + '%';
+    const ht = $('hTxt'); if (ht) { ht.textContent = t.happy + '%'; ht.style.color = t.happy >= 70 ? 'var(--green-d)' : t.happy >= 45 ? 'var(--gold)' : 'var(--red)'; }
+    const fb = $('festBtn');
+    if (fb) { const av = festAvail(); fb.classList.toggle('done', !av); fb.textContent = av ? '🎡 축제' : '🎡 축제 ✓'; }
+  }
   document.querySelectorAll('[data-cost]').forEach(el => { el.classList.toggle('off', S.coins < +el.dataset.cost); });
 }
 /* 샌드박스 툴바 */
@@ -1028,22 +1240,35 @@ function renderCrisis(t) {
   if (msg) { el.className = cls; el.firstChild.innerHTML = msg; }
 }
 function renderGoal() {
-  const g = GOALS[S.goal];
-  if (!g) { $('goal').innerHTML = `<div class="gh">목표</div><div class="gt">모든 목표를 달성했어요!</div><div class="gp">마을을 마음껏 가꿔 보세요.</div>`; return; }
-  $('goal').innerHTML = `<div class="gh">목표 ${S.goal + 1} / ${GOALS.length}${g.pay ? ` · 보상 🪙${g.pay}` : ''}</div><div class="gt">${g.t}</div><div class="gp">${g.hint}</div>`;
+  const g = GOALS[S.goal], t = town(), av = festAvail();
+  const gh = g
+    ? `<div class="gh">목표 ${S.goal + 1} / ${GOALS.length}${g.pay ? ` · 보상 🪙${g.pay}` : ''}</div><div class="gt">${g.t}</div><div class="gp">${g.hint}</div>`
+    : `<div class="gh">목표</div><div class="gt">모든 목표를 달성했어요!</div><div class="gp">마을을 마음껏 가꿔 보세요.</div>`;
+  $('goal').innerHTML = `${gh}
+    <div class="happyrow"><span class="hlb">😊 행복도</span><div class="hbar"><i id="hfill" style="width:${t.happy}%"></i></div><b id="hTxt">${t.happy}%</b><button class="festbtn${av ? '' : ' done'}" id="festBtn" data-act="festModal" title="계절 마을 축제">${av ? '🎡 축제' : '🎡 축제 ✓'}</button></div>`;
+}
+function buildCard(k, lackK) {
+  const s = ST[k], lock = lockReason(k), hot = lackK.includes(k) ? ' must' : '';
+  const em = s.decor ? s.e : icon(k);
+  if (lock) return `<div class="card lock"><div class="ce">${em}</div><div class="ct"><b>${s.n}</b><small>${s.desc}</small></div><div class="cc">🔒 ${lock}</div></div>`;
+  return `<button class="card${hot}" data-act="pick" data-k="${k}" data-cost="${s.cost}"><div class="ce">${em}</div><div class="ct"><b>${s.n}</b><small>${s.desc}</small></div><div class="cc">🪙${s.cost}<small>${s.decor ? '즉시 설치' : '⏱ ' + mmss(s.time)}</small></div></button>`;
 }
 function renderPanel() {
   document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
   let h = '';
   if (tab === 'build') {
     const lackK = town().lack.map(n => n.k);
-    for (const k of ORDER) {
-      const s = ST[k], lock = lockReason(k), hot = lackK.includes(k) ? ' must' : '';
-      if (lock) h += `<div class="card lock"><div class="ce">${icon(k)}</div><div class="ct"><b>${s.n}</b><small>${s.desc}</small></div><div class="cc">🔒 ${lock}</div></div>`;
-      else h += `<button class="card${hot}" data-act="pick" data-k="${k}" data-cost="${s.cost}"><div class="ce">${icon(k)}</div><div class="ct"><b>${s.n}</b><small>${s.desc}</small></div><div class="cc">🪙${s.cost}<small>⏱ ${mmss(s.time)}</small></div></button>`;
-    }
+    h += `<div class="grp">🏗️ 건물 · 시설</div>`;
+    for (const k of ORDER) h += buildCard(k, lackK);
+    h += `<div class="grp">🎨 마을 꾸미기 <small style="font-weight:600;margin-left:auto">행복도 ↑ · 밤에 빛나요</small></div>`;
+    for (const k of DECOR_ORDER) h += buildCard(k, lackK);
   } else if (tab === 'todo') {
-    if (!S.events.length) h = `<div class="empty">지금은 할 일이 없어요.<br>재난으로 건물이 다치면 여기에 수리할 일이 생겨요.</div>`;
+    const reps = S.events.filter(e => e.type === 'repair').map(e => ({ ev: e, b: S.map[e.at] })).filter(x => x.b && x.b.hurt);
+    if (!reps.length) h = `<div class="empty">지금은 할 일이 없어요.<br>재난으로 건물이 다치면 여기에 수리할 일이 생겨요.</div>`;
+    else {
+      const sum = reps.reduce((a, x) => a + x.b.hurt.cost, 0);
+      h += `<button class="gbtn batchfix" data-act="batchFix">🔧 일괄 수리 — ${reps.length}곳 한꺼번에 (🪙${fmt(sum)})</button>`;
+    }
     for (const ev of S.events) {
       if (ev.type !== 'repair') continue;
       const b = S.map[ev.at];
@@ -1109,23 +1334,32 @@ const VIEWS = {
       <div class="rule"><b>👥 주민과 필수 시설</b> — 주민이 늘면 필요한 🛒 가게 · 💧 정수장 · 🩺 보건소 · 🚒 소방서 · ♻️ 재활용 센터도 늘어나요. 모자라면 주민이 떠나고, 절반이 떠나면 건물이 무너져요.</div>
       <div class="rule"><b>⚡ 에너지</b> — 만드는 에너지가 쓰는 에너지보다 많아야 해요. 풍력 발전기 · 작은 수력 발전 둑 · 조력 발전소로 에너지를 늘려요. 모자라면 전기를 사 오느라 수입이 줄어요.</div>
       <div class="rule"><b>🌉 땅 넓히기</b> — 다리를 놓으면 강 건너 땅, 터널을 뚫으면 산 너머 땅, 방파제를 쌓으면 바닷가 땅이 열려요. 주민이 늘면 다음 구역 땅을 살 수 있어요.</div>
-      <div class="rule" style="border:none"><b>🌦️ 계절과 재난</b> — 봄 · 여름 · 가을 · 겨울이 바뀌고, 재난이 찾아와요. 재난 알림이 오면 알맞은 대응을 골라 피해를 줄이고, 다친 건물은 <b>🌱 할 일</b> 칸에서 🪙을 내고 맡기거나 직접 고쳐요.</div>
+      <div class="rule"><b>🌦️ 계절과 재난</b> — 봄 · 여름 · 가을 · 겨울이 바뀌고, 재난이 찾아와요. 재난 알림이 오면 알맞은 대응을 골라 피해를 줄이고, 다친 건물은 <b>🌱 할 일</b> 칸에서 🪙을 내고 맡기거나 직접 고쳐요.</div>
+      <div class="rule"><b>⬆️ 레벨업 · 🎨 꾸미기 · 🎡 축제</b> — 완공한 건물을 눌러 Lv.3까지 올리고(주민·일자리·수입·에너지 ↑), 꾸미기 소품으로 행복도를 높여요. 행복도가 높으면 1분마다 세금 수입이 들어오고, 계절마다 한 번 축제를 열 수 있어요. 상단 🎯 미션과 🏅 업적도 확인해 보세요!</div>
       <div class="foot"><button class="gbtn" data-act="close">알겠어요</button></div>`;
   },
   /* ---- 구조물 정보 ---- */
   info(m) {
-    const b = S.map[m.i], s = ST[b.k], e = effOf(b, m.i);
-    const status = b.done ? [e.res && `👥 주민 ${e.res}명`, e.jobs && `💼 일자리 ${e.jobs}`, e.bonus && `📈 수입 +${e.bonus * 100}%`, `⚡ 만듦 ${e.prod} · 씀 ${e.use}`, s.save && `🚲 마을 에너지 -${s.save}`].filter(Boolean).join(' · ')
+    const b = S.map[m.i], s = ST[b.k], e = effOf(b, m.i), lv = lvOf(b);
+    const status = b.done ? [lv >= 2 && `⭐ Lv.${lv}`, e.res && `👥 주민 ${e.res}명`, e.jobs && `💼 일자리 ${e.jobs}`, e.coin && `🪙 +${e.coin}/분`, e.bonus && `📈 수입 +${Math.round(e.bonus * 100)}%`, `⚡ 만듦 ${e.prod} · 씀 ${e.use}`, s.save && `🚲 마을 에너지 -${s.save}`, s.decor && s.happy && `😊 행복 +${s.happy}`].filter(Boolean).join(' · ')
                         : b.re ? `🧱 고친 자리가 굳는 중 — ${mmss((b.endAt - Date.now()) / 1000)} 남았어요`
                         : `🏗️ 공사 중 — ${mmss((b.endAt - Date.now()) / 1000)} 남았어요`;
     const refund = b.done ? 0 : b.paid;
-    return `<h2>${icon(b.k, true)} ${s.n}</h2><div class="sub">${status}</div>
+    const canLv = b.done && !b.hurt && !b.re && s.kind === 'bld' && !s.decor;
+    const lvUp = canLv && lv < 3 ? lvCost(b) : 0;
+    const inst = !b.done && !b.re && !s.decor ? instantFee(b) : 0;
+    return `<h2>${s.decor ? s.e : icon(b.k, true)} ${s.n}${b.done && lv >= 2 ? ` <span class="lvtag">Lv.${lv}</span>` : ''}</h2><div class="sub">${status}</div>
       <div class="msg info">${s.desc}</div>
       ${m.msg ? `<div class="msg ${m.msgc || 'info'}">${m.msg}</div>` : ''}
       ${b.done && !b.hurt && s.emptySay && town().empty.includes(m.i) ? `<div class="msg bad">${s.emptySay}</div>` : ''}
       ${NEEDM[b.k] ? `<div class="msg good">${NEEDM[b.k].e} 마을에 꼭 있어야 하는 시설이에요 — 하나가 주민 ${NEEDM[b.k].per}명까지 맡아요.</div>` : ''}
+      ${b.done && lv >= 2 ? `<div class="msg good">⭐ Lv.${lv} — 주민·일자리·수입·에너지가 +${Math.round((lvMult(lv) - 1) * 100)}% 늘었어요!</div>` : ''}
+      ${canLv && lv < 3 ? `<div class="msg info levelinfo">⬆️ <b>Lv.${lv + 1}</b>로 올리면 주민·일자리·수입·에너지가 <b>+${Math.round((lvMult(lv + 1) - 1) * 100)}%</b> (지금보다 ${Math.round((lvMult(lv + 1) / lvMult(lv) - 1) * 100)}% 더) · 비용 🪙${fmt(lvUp)}</div>` : ''}
+      ${inst ? `<div class="msg info levelinfo">⚡ 지금까지 기다린 공사를 건너뛰고 <b>바로 완공</b>할 수 있어요 · 비용 🪙${fmt(inst)}</div>` : ''}
       ${b.re ? '<div class="msg info">굳는 동안은 손댈 수 없어요. 그동안 다른 일을 하고 있으면 저절로 끝나요.</div>' : ''}
       <div class="foot"><div class="grow"></div>
+        ${canLv && lv < 3 ? `<button class="gbtn" data-act="levelUp" data-i="${m.i}"${S.coins < lvUp && S.mode !== 'sandbox' ? ' disabled' : ''}>⬆️ 레벨업 (🪙${fmt(lvUp)})</button>` : ''}
+        ${inst ? `<button class="gbtn" data-act="instant" data-i="${m.i}"${S.coins < inst && S.mode !== 'sandbox' ? ' disabled' : ''}>⚡ 즉시 완공 (🪙${fmt(inst)})</button>` : ''}
         ${b.re ? ''
           : m.armed ? `<button class="gbtn red" data-act="demolish">${b.done ? '정말 허물기' : `공사 취소 (🪙${refund} 돌려받기)`}</button>`
                     : `<button class="gbtn ghost" data-act="arm">${b.done ? '🧹 허물기' : '공사 취소'}</button>`}
@@ -1245,6 +1479,49 @@ const VIEWS = {
       <div class="foot"><button class="gbtn ghost" data-act="close">취소</button></div>`;
   },
 
+  missions() {
+    const t = town(), claimed = S.missions || {};
+    const doneN = MISSIONS.filter(x => x.goal(t)).length;
+    const rows = MISSIONS.map(x => {
+      const ok = x.goal(t), cl = !!claimed[x.id];
+      const [cur, max] = x.prog ? x.prog(t) : [ok ? 1 : 0, 1];
+      const pct = Math.max(0, Math.min(100, Math.round(cur / Math.max(1, max) * 100)));
+      return `<div class="mcard${cl ? ' on' : ok ? ' go' : ''}">
+        <div class="me">${cl ? '✅' : x.e}</div>
+        <div class="mt"><b>${x.t}</b><small>${x.h}</small><div class="mprog"><i style="width:${cl ? 100 : pct}%"></i></div></div>
+        ${cl ? '<button class="mbtn" disabled>완료</button>'
+             : ok ? `<button class="mbtn" data-act="claimMission" data-id="${x.id}">🎁 🪙${x.pay}</button>`
+             : `<button class="mbtn" disabled>🪙${x.pay}</button>`}
+      </div>`;
+    }).join('');
+    return `<h2>🎯 목표 미션</h2>
+      <div class="sub">마을을 키우며 하나씩 달성해요. <b>${doneN} / ${MISSIONS.length}</b> 달성 — 보상을 받으면 🪙이 들어와요!</div>
+      <div class="mgrid">${rows}</div>
+      <div class="foot"><button class="gbtn" data-act="close">닫기</button></div>`;
+  },
+  ach() {
+    const got = ACH.filter(a => S.ach && S.ach[a.id]).length;
+    const rows = ACH.map(a => {
+      const on = !!(S.ach && S.ach[a.id]);
+      return `<div class="acard${on ? ' on' : ''}"><div class="ae">${on ? a.e : '🔒'}</div><div class="at"><b>${on ? a.t : '???'}</b><small>${a.h}</small></div><div class="ap">${on ? '✅ 🪙' + a.pay : '🪙' + a.pay}</div></div>`;
+    }).join('');
+    return `<h2>🏅 마을 업적 도감</h2>
+      <div class="sub">업적을 달성하면 자동으로 보상을 받아요. <b>${got} / ${ACH.length}</b> 달성</div>
+      <div class="agrid">${rows}</div>
+      <div class="foot"><button class="gbtn" data-act="close">닫기</button></div>`;
+  },
+  festival() {
+    const sd = curSeason().id, F = FESTS[sd], t = town();
+    const av = festAvail(), fee = FEST_FEE, rw = festReward(t);
+    const remain = Math.max(0, S.seasonAt + SEASON_MS - Date.now());
+    return `<h2>🎡 계절 마을 축제</h2>
+      <div class="sub">계절마다 한 번 열 수 있는 마을 잔치예요. 열면 코인 보상과 행복도가 올라가요!</div>
+      <div class="festbox"><div class="fe">${F.e}</div><div class="ft"><b>${F.n}</b><span>${F.line}<br>🪙 ${fmt(fee)} 내고 열기 → 🪙 ${fmt(rw)} 보상 · 😊 행복도 +${FEST_BOOST} (3분간) · 지금 행복도 ${t.happy}%</span></div></div>
+      ${av ? '' : `<div class="msg info">이번 계절 축제는 이미 열었어요.${remain > 0 ? ` 다음 계절까지 ${mmss(remain / 1000)} — 다음 계절이 오면 또 열 수 있어요!` : ' 다음 계절이 오면 또 열 수 있어요!'}</div>`}
+      <div class="foot"><div class="grow" style="font-size:15px;color:var(--muted)">${av ? '마을 광장에 사람들이 모일 준비가 됐어요!' : ''}</div>
+        <button class="gbtn ghost" data-act="close">닫기</button>
+        <button class="gbtn" data-act="doFest"${av && (S.coins >= fee || S.mode === 'sandbox') ? '' : ' disabled'}>🎉 축제 열기 (🪙${fmt(fee)})</button></div>`;
+  },
   settings() {
     const rows = [1, 2, 3].map(n => (M.armDel === n
       ? `<div class="slot"><div class="sn">슬롯 ${n}</div><div class="sname">정말 지울까요?</div><div class="smeta">${isCloudSignedIn() ? '이 슬롯의 마을이 기기와 클라우드에서 사라져요.' : '이 슬롯의 마을이 사라져요.'}<br>되돌릴 수 없어요.</div><div class="sbtns"><button class="arm" data-act="delSlot" data-n="${n}">정말 지우기</button><button data-act="cancelDel">그만</button></div></div>`
@@ -1262,6 +1539,7 @@ const VIEWS = {
       </div>
       <div class="foot" style="justify-content:flex-start;margin-top:10px">
         <button class="gbtn ghost" data-act="snd">${S.snd ? '🔊 소리 켜짐' : '🔇 소리 꺼짐'}</button>
+        <button class="gbtn ghost" data-act="toggleNight">${S.night ? '☀️ 낮 모드로' : '🌙 야경 모드'}</button>
         <div class="grow"></div>
         <button class="gbtn" data-act="close">닫기</button></div>`;
   },
@@ -1276,12 +1554,31 @@ function startBuildAt(k, i) {
   const s = ST[k], p = s.cost;
   if (S.coins < p || S.map[i] || !canBuildAt(k, i)) return false;
   if (S.mode !== 'sandbox') S.coins -= p;
+  if (s.decor) {   // 🎨 꾸미기 소품 — 즉시 설치
+    S.map[i] = { k, paid: p, total: 0, endAt: Date.now(), done: true, lv: 1 };
+    SND.ding(); save(); renderAll();
+    toast(`🎨 ${s.e} ${s.n}을(를) 놓았어요 · 😊 행복 +${s.happy || 0}`, 2400);
+    return true;
+  }
   S.permits++;
   const ms = (S.mode === 'sandbox' && S.sbFast) ? 800 : s.time * 1000;
   S.map[i] = { k, paid: p, total: ms, endAt: Date.now() + ms, done: false };
   SND.get(); save(); renderAll();
   toast(`🏗️ ${s.e || ''} ${s.n} 공사를 시작했어요`, 3000);
   return true;
+}
+/* 🎡 축제 축하 효과 — 계절 이모지가 지도 위로 흩날린다 */
+function showFestFx(seasonId) {
+  const el = $('festFx'); if (!el) return;
+  const chars = ({ spring: ['🌸', '🌷', '✨'], summer: ['🎆', '🎇', '✨'], autumn: ['🍁', '🍂', '✨'], winter: ['❄️', '☃️', '✨'] })[seasonId] || ['✨'];
+  let h = '';
+  for (let i = 0; i < 28; i++) {
+    const c = chars[i % chars.length];
+    h += `<span style="left:${Math.floor(Math.random() * 97)}%; animation-delay:${(Math.random() * 1.3).toFixed(2)}s; font-size:${18 + Math.floor(Math.random() * 24)}px">${c}</span>`;
+  }
+  el.innerHTML = h; el.hidden = false;
+  const mp = $('map'); if (mp) { mp.classList.add('festival'); clearTimeout(showFestFx.mt); showFestFx.mt = setTimeout(() => mp.classList.remove('festival'), 4600); }
+  clearTimeout(showFestFx.t); showFestFx.t = setTimeout(() => { el.hidden = true; el.innerHTML = ''; }, 5000);
 }
 function complete(b, i) {
   const s = ST[b.k];
@@ -1407,8 +1704,8 @@ function disPool() {
   return Object.keys(DIS).filter(k => {
     const d = DIS[k];
     if (t.built < d.need) return false;
-    if (d.kind === 'break' && !S.map.some((b, i) => b && b.done && !b.hurt && (!d.can || d.can(b, i)))) return false;
-    if (d.kind === 'check' && !S.map.some(b => b && b.done && !b.hurt)) return false;
+    if (d.kind === 'break' && !S.map.some((b, i) => b && b.done && !b.hurt && !ST[b.k].decor && (!d.can || d.can(b, i)))) return false;
+    if (d.kind === 'check' && !S.map.some(b => b && b.done && !b.hurt && !ST[b.k].decor)) return false;
     if (k === 'heat' && !S.map.some(b => b && b.done && ST[b.k].use)) return false;
     return true;
   });
@@ -1431,21 +1728,29 @@ function applyDis(good) {
   const k = S.dis.k, d = DIS[k], now = Date.now();
   const rp = { hurt: [], safed: [], notes: [] };
   const pickable = [];
-  S.map.forEach((b, i) => { if (b && b.done && !b.hurt && (!d.can || d.can(b, i))) pickable.push(i); });
+  S.map.forEach((b, i) => { if (b && b.done && !b.hurt && !ST[b.k].decor && (!d.can || d.can(b, i))) pickable.push(i); });
   shuffle(pickable);
+  const cut = costCut();                                  // 🏥 병원·🚒 소방서 — 수리비 할인
+  const safety = countDone('fire') + countDone('hospital');
+  S.happyDipUntil = now + 60000;                          // 😊 재난 직후 잠시 행복도 하락
 
   if (d.kind === 'break') {
     let left = good ? Math.max(1, d.hits - 1) : d.hits;
     // 소방서가 있으면 불이 번지기 전에 끈다
-    if (k === 'fire' && S.map.some(b => b && b.k === 'fire' && b.done && !b.hurt)) { left--; rp.notes.push('🚒 <b>소방서</b>가 가까이 있어서 불이 번지기 전에 껐어요!'); }
+    if (k === 'fire' && countDone('fire')) { left--; rp.notes.push('🚒 <b>소방서</b>가 가까이 있어서 불이 번지기 전에 껐어요!'); }
+    // 병원·소방서가 있으면 피해를 한 곳 줄여 준다
+    if (safety > 0 && left > 1) { left--; rp.notes.push('🏥 <b>병원</b>·🚒 <b>소방서</b>가 있어서 피해를 한 곳 줄였어요!'); }
+    left = Math.max(0, left);
     for (const i of pickable) {
       if (left <= 0) break;
       const b = S.map[i];
-      b.hurt = { k, fix: d.fix || 'break', cost: Math.round(ST[b.k].cost * .25) };
+      b.hurt = { k, fix: d.fix || 'break', cost: Math.round(ST[b.k].cost * .25 * (1 - cut)) };
       rp.hurt.push(i); left--;
     }
+    if (cut > 0 && rp.hurt.length) rp.notes.push(`🏥 병원·소방서 덕분에 수리비가 <b>${Math.round(cut * 100)}%</b> 줄었어요.`);
   } else if (d.kind === 'check') {
-    for (const i of pickable.slice(0, good ? 1 : 2)) { S.map[i].hurt = { k, fix: 'check', cost: 40, soft: true }; rp.hurt.push(i); }
+    const n = good ? 1 : (safety > 0 ? 1 : 2);
+    for (const i of pickable.slice(0, n)) { S.map[i].hurt = { k, fix: 'check', cost: Math.round(40 * (1 - cut)), soft: true }; rp.hurt.push(i); }
   } else if (d.kind === 'power') {
     const t = town();
     if (t.prod >= t.use) rp.notes.push('⚡ 우리가 만든 에너지가 쓰는 만큼 되어서 <b>마을이 그대로 돌아갔어요!</b> 스스로 전기를 만드는 마을은 정전에도 버텨요.');
@@ -1513,14 +1818,14 @@ function needsTick(t, adt) {
 function ruinOne(t) {
   const groups = [[], [], []];
   S.map.forEach((b, i) => {
-    if (!b || !b.done || b.hurt || NEEDM[b.k]) return;
+    if (!b || !b.done || b.hurt || NEEDM[b.k] || ST[b.k].decor) return;
     if (t.empty.includes(i)) groups[0].push(i);
     else if (!ST[b.k].res) groups[1].push(i);
     else groups[2].push(i);
   });
   const g = groups.find(x => x.length); if (!g) return false;
   const i = g[Math.floor(Math.random() * g.length)], b = S.map[i], s = ST[b.k];
-  b.hurt = { k: 'ruin', fix: 'break', cost: Math.round(s.cost * .25) };
+  b.hurt = { k: 'ruin', fix: 'break', cost: Math.round(s.cost * .25 * (1 - costCut())) };
   S.events = S.events.filter(e => e.at !== i);
   S.events.push({ id: Date.now() + Math.random(), type: 'repair', at: i });
   S.ruins++; SND.bad();
@@ -1537,8 +1842,21 @@ function tick() {
   // 필수 시설 시계는 화면을 보고 있는 동안만 간다 — 쉬는 시간에 덮어 둔 동안·다른 앱에 가 있는 동안은 멈춘다.
   // 덮었다 다시 열어도 그 사이는 1틱(3초)만 친다. ⚠ 이 3초 상한과 document.hidden 검사를 지우지 말 것(엘리 조건)
   const adt = document.hidden ? 0 : Math.min(dt, 3);
-  if (S.mode !== 'sandbox') S.coins += t.net * dt / 60;
-  else if (S.coins < 999999) S.coins = 999999;   // 샌드박스 — 코인이 마르지 않는다
+  if (S.mode !== 'sandbox') {
+    const inc = t.net * dt / 60;
+    S.coins += inc; S.earned = (S.earned || 0) + inc;
+    // 🧾 세금 수입 — 1분마다 행복도·주민 수만큼 들어온다
+    S.taxT = (S.taxT || 0) + dt;
+    if (S.taxT >= TAX_EVERY) {
+      const rounds = Math.floor(S.taxT / TAX_EVERY); S.taxT -= rounds * TAX_EVERY;
+      const tax = Math.round(t.res * (0.35 + t.happy / 100 * 0.85) * rounds);
+      if (tax > 0) {
+        S.coins += tax; S.earned += tax;
+        toast(`🧾 세금 수입 +🪙${fmt(tax)} (행복도 ${t.happy}% · 주민 ${t.res}명)`, 2200);
+        SND.tone(880, .12, 'sine', .1); SND.tone(1175, .14, 'sine', .09, .1);
+      }
+    }
+  } else if (S.coins < 999999) S.coins = 999999;   // 샌드박스 — 코인이 마르지 않는다
   S.last = now;
   if (needsTick(t, adt)) changed = true;
   if (!S.seasonAt) S.seasonAt = now;
@@ -1552,10 +1870,12 @@ function tick() {
   // 목표
   const g = GOALS[S.goal];
   if (g && g.done(t)) {
-    S.goal++; S.coins += g.pay; changed = true;
+    S.goal++; S.coins += g.pay; S.earned = (S.earned || 0) + g.pay; changed = true;
     SND.get();
     if (GOALS[S.goal]) toast(`🎯 목표 달성: ${g.t}${g.pay ? ` · 🪙${g.pay}` : ''}`, 3500);
   }
+  // 🏅 업적 — 조건을 채우면 저절로 달성 + 보상
+  if (checkAch(t)) changed = true;
   if (M && M.view === 'pump') pumpDrain();      // 손을 쉬면 물이 도로 차오른다
   for (const [key, msg] of [['powerOff', '💡 전기가 다시 들어왔어요!'], ['heatOff', '🌤️ 더위가 한풀 꺾였어요.'], ['dryOff', '🌧️ 비가 내려 저수지가 다시 찼어요.']]) {
     if (S[key] && S[key] <= now) { S[key] = 0; changed = true; toast(msg, 3500); SND.ding(); }
@@ -1573,6 +1893,8 @@ function tick() {
     }
   } else if (M.view === 'info') {
     const b = S.map[M.i]; if (b && !b.done && !M.armed) drawModal();
+  } else if (M.view === 'festival') {
+    drawModal();
   }
 }
 
@@ -1767,6 +2089,72 @@ function act(name, el) {
       break;
     }
     case 'event': SND.click(); openEvent(+el.dataset.id); break;
+    /* ---- 2026-12-25b 알짜 10종 ---- */
+    case 'levelUp': {
+      const b = S.map[m.i]; if (!b || !b.done || b.hurt || b.re) break;
+      const s = ST[b.k]; if (s.kind !== 'bld' || s.decor) break;
+      const lv = lvOf(b); if (lv >= 3) break;
+      const c = lvCost(b);
+      if (S.coins < c && S.mode !== 'sandbox') { SND.bad(); toast(`🪙${fmt(c - S.coins)} 모자라요`); break; }
+      if (S.mode !== 'sandbox') S.coins -= c;
+      b.lv = lv + 1;
+      SND.ok(); save(); drawModal(); renderAll();
+      toast(`⬆️ ${s.e || ''} ${s.n} Lv.${b.lv} 달성! 주민·일자리·수입·에너지 +${Math.round((lvMult(b.lv) - 1) * 100)}%`, 3600);
+      break;
+    }
+    case 'instant': {
+      const b = S.map[m.i]; if (!b || b.done || b.re) break;
+      const fee = instantFee(b);
+      if (S.coins < fee && S.mode !== 'sandbox') { SND.bad(); toast(`🪙${fmt(fee - S.coins)} 모자라요`); break; }
+      if (S.mode !== 'sandbox') S.coins -= fee;
+      b.total = b.total || ST[b.k].time * 1000; b.endAt = Date.now(); b.done = true;
+      complete(b, m.i); save(); drawModal(); renderAll();
+      break;
+    }
+    case 'batchFix': {
+      const items = S.events.filter(e => e.type === 'repair').map(e => ({ e, b: S.map[e.at] })).filter(x => x.b && x.b.hurt);
+      if (!items.length) break;
+      const sum = items.reduce((a, x) => a + x.b.hurt.cost, 0);
+      if (S.coins < sum && S.mode !== 'sandbox') { SND.bad(); toast(`🪙${fmt(sum - S.coins)} 모자라요 — 직접 고치면 무료예요`, 3200); break; }
+      if (S.mode !== 'sandbox') S.coins -= sum;
+      for (const { b } of items) { b.hurt = null; b.re = false; b.done = true; S.fixes = (S.fixes || 0) + 1; }
+      S.events = S.events.filter(e => e.type !== 'repair');
+      SND.ok(); save(); renderAll(); if (M) drawModal();
+      toast(`🔧 ${items.length}곳을 한꺼번에 고쳤어요 · 🪙${fmt(sum)}`, 3600);
+      break;
+    }
+    case 'claimMission': {
+      const mc = MISSIONS.find(x => x.id === el.dataset.id); if (!mc) break;
+      if (S.missions && S.missions[mc.id]) break;
+      if (!mc.goal(town())) { SND.bad(); break; }
+      S.missions = S.missions || {}; S.missions[mc.id] = Date.now();
+      S.coins += mc.pay; S.earned = (S.earned || 0) + mc.pay;
+      SND.get(); save(); renderAll(); if (M) drawModal();
+      toast(`🎯 미션 완료! ${mc.t} · 🪙+${mc.pay}`, 3200);
+      break;
+    }
+    case 'toggleNight': {
+      S.night = !S.night; SND.click(); save(); renderAll();
+      if (M && M.view === 'settings') drawModal();
+      toast(S.night ? '🌙 야경 모드 — 마을에 불이 켜졌어요' : '☀️ 낮 모드로 돌아왔어요', 2200);
+      break;
+    }
+    case 'missionsModal': SND.click(); openModal({ view: 'missions' }); break;
+    case 'achModal': SND.click(); openModal({ view: 'ach' }); break;
+    case 'festModal': SND.click(); curSeason(); openModal({ view: 'festival' }); break;
+    case 'doFest': {
+      curSeason();
+      if (!festAvail()) { SND.bad(); break; }
+      if (S.coins < FEST_FEE && S.mode !== 'sandbox') { SND.bad(); toast(`🪙${fmt(FEST_FEE - S.coins)} 모자라요`); break; }
+      if (S.mode !== 'sandbox') S.coins -= FEST_FEE;
+      const tt = town(), rw = festReward(tt), sd = curSeason().id, F = FESTS[sd];
+      S.coins += rw; S.earned = (S.earned || 0) + rw;
+      S.festivals = (S.festivals || 0) + 1; S.festAt = Date.now();
+      S.festBoostUntil = Date.now() + FEST_BOOST_MS;
+      SND.ok(); showFestFx(sd); save(); drawModal(); renderAll();
+      toast(`🎡 ${F.n} 성대하게 열렸어요! 🪙+${fmt(rw)} · 😊 행복 +${FEST_BOOST}`, 4200);
+      break;
+    }
     case 'snd': S.snd = !S.snd; save(); SND.init(); SND.click(); drawModal(); break;
     /* ---- ☁️ 게스트 · Firebase 로그인 · 클라우드 저장 ---- */
     case 'openAccount': SND.click(); CLOUD.signMsg = ''; CLOUD.signMsgType = 'info'; if (M && M.view === 'settings' && M.armDel) M.armDel = 0; openModal({ view: 'account' }); break;
@@ -2660,7 +3048,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { sav
    2분마다 자기 파일을 캐시 없이 다시 받아 BUILD 를 견준다. 기록은 localStorage 라 안 날아간다.
    ⚠ 창(M)이 열려 있으면 기다린다 — 노동·퀴즈 중에 끊으면 하던 것이 사라진다.
    ⚠ 고칠 때마다 BUILD 를 올릴 것. 안 올리면 아무도 새로고침하지 않는다. */
-const BUILD = 'classic-2026-12-25a';
+const BUILD = 'classic-2026-12-25b';
 let newBuild = false;
 function checkBuild() {
   if (newBuild || wiping) return;
@@ -2683,7 +3071,7 @@ setInterval(() => {
 setInterval(checkBuild, 120000); setTimeout(checkBuild, 5000);
 addEventListener('pagehide', save);
 addEventListener('pagehide', () => { cloudFlushDirty(false); });
-window.__gv = { get S() { return S; }, town, needsTick, ruinOne, NEEDS, priceOf, ST, DIS, FIX, WORK, GOALS, tick, act, onTile, openEvent, openModal, closeModal, startDis, applyDis, disPool, doneFix, effOf, startBuildAt, VIEWS, readSlot, saveSlot, dropSlot, fresh, normalize, renderAll, renderSlots, exitToMain, showStart, get M() { return M; } };
+window.__gv = { get S() { return S; }, town, needsTick, ruinOne, NEEDS, priceOf, ST, DIS, FIX, WORK, GOALS, MISSIONS, ACH, FESTS, tick, act, onTile, openEvent, openModal, closeModal, startDis, applyDis, disPool, doneFix, effOf, startBuildAt, VIEWS, readSlot, saveSlot, dropSlot, fresh, normalize, renderAll, renderSlots, exitToMain, showStart, lvOf, lvMult, lvCost, highestLv, decorCount, costCut, instantFee, calcHappy, checkAch, festAvail, festReward, showFestFx, get M() { return M; } };
 window.__gv.BUILD = BUILD;
 
 /* QR 크게 보기 */
@@ -2705,7 +3093,7 @@ document.getElementById("qr").addEventListener("click", e=>{
 /* 홈 화면에 추가(설치) 지원 — 실패해도 게임에는 영향 없음 */
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js?v=2', { updateViaCache: 'none' }).then(reg => {
+    navigator.serviceWorker.register('sw.js?v=3', { updateViaCache: 'none' }).then(reg => {
       try { reg.update(); } catch (e) { }
     }).catch(() => { });
   });
