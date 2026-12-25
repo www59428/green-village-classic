@@ -1,8 +1,8 @@
 {
-  "id": "/green-v11age-season/",
-  "name": "초록 마을 건설단",
-  "short_name": "초록 마을",
-  "description": "마을을 짓고 가꾸는 초록 마을 건설단",
+  "id": "/green-village-classic/",
+  "name": "마을건설단",
+  "short_name": "마을건설단",
+  "description": "건물을 짓고 마을을 키우는 마을건설단 — 클래식",
   "lang": "ko",
   "dir": "ltr",
   "start_url": "./",
