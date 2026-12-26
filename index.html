@@ -5833,10 +5833,10 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
         var w2 = lw(-xw, outZ - qx * (outZ - 0.4) / 3), w3 = lw(xw, outZ - qx * (outZ - 0.4) / 3);
         padPosts.push({ x: w2[0], y: py + 0.5, z: w2[1], ry: pry }); padPosts.push({ x: w3[0], y: py + 0.5, z: w3[1], ry: pry });
       }
-      var wc = lw(0, outZ); padRails.push({ x: wc[0], y: py + 0.92, z: wc[1], ry: pry + Math.PI / 2, len: xw * 2 });
+      var wc = lw(0, outZ); padRails.push({ x: wc[0], y: py + 0.92, z: wc[1], ry: pry, len: xw * 2 });
       var wl = lw(-xw, (outZ + 0.4) / 2), wr = lw(xw, (outZ + 0.4) / 2);
-      padRails.push({ x: wl[0], y: py + 0.92, z: wl[1], ry: pry, len: outZ - 0.4 });
-      padRails.push({ x: wr[0], y: py + 0.92, z: wr[1], ry: pry, len: outZ - 0.4 });
+      padRails.push({ x: wl[0], y: py + 0.92, z: wl[1], ry: pry + Math.PI / 2, len: outZ - 0.4 });
+      padRails.push({ x: wr[0], y: py + 0.92, z: wr[1], ry: pry + Math.PI / 2, len: outZ - 0.4 });
     }
     if (padPosts.length) {
       var ppg = new T.BoxGeometry(0.09, 1.0, 0.09), prg = new T.BoxGeometry(1, 0.09, 0.07); rt.zoneRes.push(ppg, prg);
