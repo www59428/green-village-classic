@@ -3112,7 +3112,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { sav
    2분마다 자기 파일을 캐시 없이 다시 받아 BUILD 를 견준다. 기록은 localStorage 라 안 날아간다.
    ⚠ 창(M)이 열려 있으면 기다린다 — 노동·퀴즈 중에 끊으면 하던 것이 사라진다.
    ⚠ 고칠 때마다 BUILD 를 올릴 것. 안 올리면 아무도 새로고침하지 않는다. */
-const BUILD = 'classic-2026-12-26d';
+const BUILD = 'classic-2026-12-26e';
 let newBuild = false;
 function checkBuild() {
   if (newBuild || wiping) return;
@@ -3211,20 +3211,31 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
   }
 
   /* ------------------------------------------------------------------ */
-  /*  좌표계 — 타일 한 칸 = 5 유닛, 8×6 칸                                     */
+  /*  좌표계 — 타일 한 칸 = 8 유닛(맵 확장 1.6×), 8×6 칸                      */
+  /*  KS = 1.6 : 3D 마을의 땅·도로·건물만 1.6배. 사람·차 크기와 수는 그대로       */
   /* ------------------------------------------------------------------ */
-  var TS = 5, NC = 8, NR = 6, ZT = NC * NR;          // TS 타일 크기, NC 가로 칸, NR 세로 칸
-  var HALF = TS / 2;                                  // 2.5
-  var bx = function (k) { return (k - 4) * TS; };     // 세로 도로(열 경계) x : k = 0..8  (-20..20)
-  var bz = function (k) { return (k - 3) * TS; };     // 가로 도로(행 경계) z : k = 0..6  (-15..15)
-  var tx = function (c) { return (c - 3.5) * TS; };   // 칸 중심 x : -17.5 .. 17.5
-  var tz = function (r) { return (r - 2.5) * TS; };   // 칸 중심 z : -12.5 .. 12.5
-  var GW = 60, GH = 50;                               // 지면 캔버스가 덮는 월드 크기 (x -30..30, z -25..25)
-  var GPX = 25.6;                                     // 월드 1유닛당 지면 캔버스 픽셀 (1536 × 1280)
-  var ROADW = 1.7, HALFW = ROADW / 2;                 // 도로 폭 1.7
-  var SLAB = 3.3, YARD = 2.66;                        // 블록(인도 포함) 한 변 3.3, 안쪽 잔디 2.66
-  var EDGE = SLAB / 2;                                // 1.65 — 블록 가장자리
-  var H0 = 0.14, H1 = 0.34;                           // 블록 높이 (일반 / 언덕)
+  var KS = 1.6;                                       // 맵 확장 배율 (타일 5 → 8 유닛)
+  var TS = 8, NC = 8, NR = 6, ZT = NC * NR;          // TS 타일 크기, NC 가로 칸, NR 세로 칸
+  var HALF = TS / 2;                                  // 4
+  var bx = function (k) { return (k - 4) * TS; };     // 세로 도로(열 경계) x : k = 0..8  (-32..32)
+  var bz = function (k) { return (k - 3) * TS; };     // 가로 도로(행 경계) z : k = 0..6  (-24..24)
+  var tx = function (c) { return (c - 3.5) * TS; };   // 칸 중심 x : -28 .. 28
+  var tz = function (r) { return (r - 2.5) * TS; };   // 칸 중심 z : -20 .. 20
+  var GW = 96, GH = 80;                               // 지면 캔버스가 덮는 월드 크기 (x -48..48, z -40..40)
+  var GPX = 20;                                       // 월드 1유닛당 지면 캔버스 픽셀 (1920 × 1600)
+  var PXS = GPX / 16;                                 // 지면 도면 픽셀 배율 1.25 — 칸 128px → 160px
+  var DRAW_W = Math.round(GW * GPX), DRAW_H = Math.round(GH * GPX);   // 1920 × 1600
+  var ROADW = 2.72, HALFW = ROADW / 2;                // 도로 폭 2.72 (1.7 × 1.6)
+  var SLAB = 5.28, YARD = 4.28;                       // 블록(인도 포함) 한 변 5.28, 안쪽 잔디 4.28
+  var EDGE = SLAB / 2;                                // 2.64 — 블록 가장자리
+  var H0 = 0.14, H1 = 0.34;                           // 블록 높이 (일반 / 언덕) — 사람·차와 같은 높이감 유지
+  var BSC = KS;                                       // 건물·소품 배율 — 넓어진 땅에서 건물이 작거나 떠 보이지 않게 함께 1.6배
+  var TSC = 1.4;                                      // 나무 배율
+  var SHORE = tz(NR - 2) + HALF;                      // 16 — 바닷가 모래줄 끝(바다 시작선)
+  var BRIDGE_Y = 0.8;                                 // 다리 덱 높이 (0.5 × 1.6)
+  var BRIDGE_HW = 0.92 * KS;                          // 1.472 — 다리 위를 걸을 수 있는 반폭
+  var BOUND_X = NC * TS / 2 + 3.2, BOUND_Z = NR * TS / 2 + 3.2;   // 35.2 / 27.2 — 걸을 수 있는 바깥 한계
+  var FOGK = 1.45;                                    // 안개 거리 배율 — 넓어진 마을에 맞춰 지평선 안개를 멀리
 
   var clamp = function (v, a, b) { return Math.min(b, Math.max(a, v)); };
   var lerp = function (a, b, t) { return a + (b - a) * t; };
@@ -3456,7 +3467,7 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
     rt.clouds = [];
     for (k = 0; k < 10; k++) {
       var sp = new T.Sprite(cloudMat);
-      var ang = (k / 10) * Math.PI * 2 + rnd() * 0.5, rad = 105 + rnd() * 70;
+      var ang = (k / 10) * Math.PI * 2 + rnd() * 0.5, rad = 120 + rnd() * 95;
       sp.position.set(Math.cos(ang) * rad, 13 + rnd() * 20, Math.sin(ang) * rad);
       var sc = 26 + rnd() * 30; sp.scale.set(sc * 1.9, sc * 0.86, 1);
       sp.userData.v = 0.5 + rnd() * 0.8; sp.userData.ang = ang; sp.userData.rad = rad;
@@ -3483,7 +3494,7 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
     var hr = (hc.r + bc.r) * 0.5, hg = (hc.g + bc.g) * 0.5, hb = (hc.b + bc.b) * 0.5;
     rt.horizonRGB = [hr, hg, hb];
     rt.scene.fog.color.setRGB(hr, hg, hb, T.SRGBColorSpace);
-    rt.scene.fog.near = atm.fogNear; rt.scene.fog.far = atm.fogFar;
+    rt.scene.fog.near = atm.fogNear * FOGK; rt.scene.fog.far = atm.fogFar * FOGK;
 
     rt.hemi.color.set(atm.hemiSky); rt.hemi.groundColor.set(atm.hemiGnd); rt.hemi.intensity = atm.hemiInt;
     rt.sunLight.color.set(atm.sunCol); rt.sunLight.intensity = atm.sunInt;
@@ -3515,7 +3526,7 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       u.uNight.value = night ? 1 : 0;
       // 물도 먼 곳은 하늘 지평선 색 안개로 사라지게 (바다·강이 지평선까지 이어짐)
       u.uFogColor.value.setRGB(hr, hg, hb);
-      u.uFogNear.value = atm.fogNear; u.uFogFar.value = atm.fogFar;
+      u.uFogNear.value = atm.fogNear * FOGK; u.uFogFar.value = atm.fogFar * FOGK;
     }
     rt.lampNight = night;
   }
@@ -3580,7 +3591,7 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
   /* 지면 캔버스 — 타일 바탕 · 도로 · 차선 · 횡단보도 */
   function buildGroundTex(rt, z) {
     var T = rt.THREE, P = rt.P;
-    var X = function (x) { return (x + 30) * GPX; }, Z = function (zz) { return (zz + 25) * GPX; };
+    var X = function (x) { return (x + GW / 2) * GPX; }, Z = function (zz) { return (zz + GH / 2) * GPX; };
     var terrainCol = function (i, r, c) {
       var tr = terr(i);
       if (tr === 'river') return '#3d7fae';
@@ -3590,13 +3601,13 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       if (HILLS.has(i)) return P.hill;
       return ((r + c + z) % 2) ? P.grass : P.grass2;
     };
-    var cv = makeCanvas(1536, 1280, function (g) {
-      g.fillStyle = P.grass; g.fillRect(0, 0, 1536, 1280);
+    var cv = makeCanvas(DRAW_W, DRAW_H, function (g) {
+      g.fillStyle = P.grass; g.fillRect(0, 0, DRAW_W, DRAW_H);
       var i, k, r, c;
-      for (i = 0; i < 260; i++) {
-        var rx = (i * 197) % 1536, rz = (i * 131) % 1280;
+      for (i = 0; i < 380; i++) {
+        var rx = (i * 197) % DRAW_W, rz = (i * 131) % DRAW_H;
         g.fillStyle = (i % 3 === 0) ? 'rgba(255,255,255,.05)' : 'rgba(0,0,0,.035)';
-        g.beginPath(); g.ellipse(rx, rz, 40 + (i % 5) * 22, 22 + (i % 4) * 16, (i % 7) * 0.4, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.ellipse(rx, rz, (40 + (i % 5) * 22) * PXS, (22 + (i % 4) * 16) * PXS, (i % 7) * 0.4, 0, Math.PI * 2); g.fill();
       }
       // 타일 바탕
       for (r = 0; r < NR; r++) for (c = 0; c < NC; c++) {
@@ -3607,31 +3618,31 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
         var rnd = rngFrom(idx * 131 + 7 + z * 17);
         for (k = 0; k < 34; k++) {
           g.fillStyle = rnd() > 0.5 ? 'rgba(255,255,255,.10)' : 'rgba(0,0,0,.06)';
-          g.fillRect(x0 + rnd() * (TS * GPX - 4), z0 + rnd() * (TS * GPX - 4), 2 + rnd() * 4, 2 + rnd() * 4);
+          g.fillRect(x0 + rnd() * (TS * GPX - 4 * PXS), z0 + rnd() * (TS * GPX - 4 * PXS), (2 + rnd() * 4) * PXS, (2 + rnd() * 4) * PXS);
         }
         if (z === 2 && r === NR - 2) {
-          for (k = 0; k < 70; k++) { g.fillStyle = k % 2 ? 'rgba(255,255,255,.28)' : 'rgba(170,140,95,.25)'; g.fillRect(x0 + rnd() * TS * GPX, z0 + rnd() * TS * GPX, 2, 2); }
+          for (k = 0; k < 70; k++) { g.fillStyle = k % 2 ? 'rgba(255,255,255,.28)' : 'rgba(170,140,95,.25)'; g.fillRect(x0 + rnd() * TS * GPX, z0 + rnd() * TS * GPX, 2 * PXS, 2 * PXS); }
         }
         if (HILLS.has(idx) && terr(idx) === 'land') {
-          g.strokeStyle = 'rgba(255,255,255,.14)'; g.lineWidth = 2;
-          g.beginPath(); g.ellipse(x0 + 64, z0 + 64, 46, 34, 0, 0, Math.PI * 2); g.stroke();
+          g.strokeStyle = 'rgba(255,255,255,.14)'; g.lineWidth = 2 * PXS;
+          g.beginPath(); g.ellipse(x0 + TS * GPX / 2, z0 + TS * GPX / 2, 46 * PXS, 34 * PXS, 0, 0, Math.PI * 2); g.stroke();
         }
       }
       if (z === 2) { // 물가 젖은 모래
-        var wz = Z(10);
-        var grd = g.createLinearGradient(0, wz - 40, 0, wz);
+        var wz = Z(SHORE);
+        var grd = g.createLinearGradient(0, wz - 40 * PXS, 0, wz);
         grd.addColorStop(0, 'rgba(120,95,60,0)'); grd.addColorStop(1, 'rgba(110,85,55,.35)');
-        g.fillStyle = grd; g.fillRect(0, wz - 40, 1536, 40);
+        g.fillStyle = grd; g.fillRect(0, wz - 40 * PXS, DRAW_W, 40 * PXS);
       }
       // ---- 도로 ----
       var RW = ROADW * GPX;
       var asphalt = function (x, y, w, h) {
         g.fillStyle = '#4a4f59'; g.fillRect(x, y, w, h);
         var rnd = rngFrom(Math.round(x * 3 + y + w + h + z));
-        var n = Math.floor(w * h / 300);
-        for (var q = 0; q < n; q++) { g.fillStyle = rnd() > 0.5 ? 'rgba(255,255,255,.055)' : 'rgba(0,0,0,.11)'; g.fillRect(x + rnd() * w, y + rnd() * h, 2, 2); }
-        g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(x, y, w, 1.6); g.fillRect(x, y + h - 1.6, w, 1.6);
-        g.fillStyle = 'rgba(0,0,0,.20)'; g.fillRect(x, y, 1.6, h); g.fillRect(x + w - 1.6, y, 1.6, h);
+        var n = Math.floor(w * h / (300 * PXS * PXS));
+        for (var q = 0; q < n; q++) { g.fillStyle = rnd() > 0.5 ? 'rgba(255,255,255,.055)' : 'rgba(0,0,0,.11)'; g.fillRect(x + rnd() * w, y + rnd() * h, 2 * PXS, 2 * PXS); }
+        g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(x, y, w, 1.6 * PXS); g.fillRect(x, y + h - 1.6 * PXS, w, 1.6 * PXS);
+        g.fillStyle = 'rgba(0,0,0,.20)'; g.fillRect(x, y, 1.6 * PXS, h); g.fillRect(x + w - 1.6 * PXS, y, 1.6 * PXS, h);
       };
       // 세로 도로
       for (var kx = 0; kx <= NC; kx++) for (r = 0; r < NR; r++) {
@@ -3639,7 +3650,7 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
         var x = X(bx(kx)) - RW / 2, y0 = Z(bz(r)), y1 = Z(bz(r + 1));
         asphalt(x, y0, RW, y1 - y0);
         g.fillStyle = 'rgba(246,226,160,.85)';
-        for (var yy = y0 + RW / 2 + 6; yy < y1 - RW / 2 - 12; yy += 30) g.fillRect(X(bx(kx)) - 2.2, yy, 4.4, 16);
+        for (var yy = y0 + RW / 2 + 6 * PXS; yy < y1 - RW / 2 - 12 * PXS; yy += 30 * PXS) g.fillRect(X(bx(kx)) - 2.2 * PXS, yy, 4.4 * PXS, 16 * PXS);
       }
       // 가로 도로
       for (var kz = 0; kz <= NR; kz++) for (c = 0; c < NC; c++) {
@@ -3647,25 +3658,25 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
         var y = Z(bz(kz)) - RW / 2, x0h = X(bx(c)), x1h = X(bx(c + 1));
         asphalt(x0h, y, x1h - x0h, RW);
         g.fillStyle = 'rgba(246,226,160,.85)';
-        for (var xx = x0h + RW / 2 + 6; xx < x1h - RW / 2 - 12; xx += 30) g.fillRect(xx, Z(bz(kz)) - 2.2, 16, 4.4);
+        for (var xx = x0h + RW / 2 + 6 * PXS; xx < x1h - RW / 2 - 12 * PXS; xx += 30 * PXS) g.fillRect(xx, Z(bz(kz)) - 2.2 * PXS, 16 * PXS, 4.4 * PXS);
       }
       // 횡단보도 — 교차로 가장자리
       var zebraV = function (cx, cy) { // 세로 도로 진입부 (가로 막대 4개가 세로로? → 차선 방향(세로)으로 긴 막대가 가로로 반복)
         g.fillStyle = 'rgba(255,255,255,.85)';
         var half = RW * 0.36;
-        for (var q = -half; q < half; q += 11) g.fillRect(cx + q, cy, 6, 15);
+        for (var q = -half; q < half; q += 11 * PXS) g.fillRect(cx + q, cy, 6 * PXS, 15 * PXS);
       };
       var zebraH = function (cx, cy) {
         g.fillStyle = 'rgba(255,255,255,.85)';
         var half = RW * 0.36;
-        for (var q = -half; q < half; q += 11) g.fillRect(cx, cy + q, 15, 6);
+        for (var q = -half; q < half; q += 11 * PXS) g.fillRect(cx, cy + q, 15 * PXS, 6 * PXS);
       };
       for (var iz = 0; iz <= NR; iz++) for (var ix = 0; ix <= NC; ix++) {
         var cx = X(bx(ix)), cy = Z(bz(iz));
-        if (iz > 0 && vPass(rt, ix, iz - 1)) zebraV(cx, cy - RW / 2 - 20);
-        if (iz < NR && vPass(rt, ix, iz)) zebraV(cx, cy + RW / 2 + 5);
-        if (ix > 0 && hPass(rt, iz, ix - 1)) zebraH(cx - RW / 2 - 20, cy);
-        if (ix < NC && hPass(rt, iz, ix)) zebraH(cx + RW / 2 + 5, cy);
+        if (iz > 0 && vPass(rt, ix, iz - 1)) zebraV(cx, cy - RW / 2 - 20 * PXS);
+        if (iz < NR && vPass(rt, ix, iz)) zebraV(cx, cy + RW / 2 + 5 * PXS);
+        if (ix > 0 && hPass(rt, iz, ix - 1)) zebraH(cx - RW / 2 - 20 * PXS, cy);
+        if (ix < NC && hPass(rt, iz, ix)) zebraH(cx + RW / 2 + 5 * PXS, cy);
       }
     });
     var tex = new T.CanvasTexture(cv);
@@ -3677,37 +3688,38 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
   function buildWater(rt, z, grp) {
     var T = rt.THREE, meshObj;
     if (z === 0) {
-      // 강 — 4번째 열(2.5)을 세로로 흐른다. 양쪽(남·북) 끝을 멀리 안개 속까지 이어 붙인다
-      var wm = makeWaterMat(rt, { fx: 0.0, fz: 1.0, scale: 1.15, opacity: 0.94 });
-      var RIVLEN = 520;
-      var rg = new T.PlaneGeometry(5, RIVLEN);
+      // 강 — 5번째 열(tx(4)=4)을 세로로 흐른다. 폭 = 타일 한 칸(8), 양쪽(남·북) 끝을 멀리 안개 속까지 이어 붙인다
+      var wm = makeWaterMat(rt, { fx: 0.0, fz: 1.0, scale: 1.15 / KS, opacity: 0.94 });
+      var RIVLEN = 700;
+      var rg = new T.PlaneGeometry(TS, RIVLEN);
       var rv = new T.Mesh(rg, wm); rv.rotation.x = -Math.PI / 2; rv.position.set(tx(4), 0.05, 0);
       rt.zoneRes.push(rg); grp.add(rv);
-      // 물가 포말
+      // 물가 포말 — 강 양쪽 가장자리
       var fm = new T.MeshBasicMaterial({ map: foamTex(rt), transparent: true, opacity: 0.5, depthWrite: false });
       fm.map = fm.map.clone(); fm.map.wrapS = fm.map.wrapT = T.RepeatWrapping; fm.map.repeat.set(1, 16 * RIVLEN / 40); fm.map.needsUpdate = true;
       rt.zoneRes.push(fm); rt.zoneRes.push(fm.map);
       rt.foamMats = rt.foamMats || [];
       rt.foamMats.push({ mat: fm, sx: 0, sy: 0.08 });
-      var fg = new T.PlaneGeometry(0.5, RIVLEN);
+      var fw = 0.5 * KS, fx0 = HALF - 0.08 * KS;
+      var fg = new T.PlaneGeometry(fw, RIVLEN);
       rt.zoneRes.push(fg);
-      var f1 = new T.Mesh(fg, fm); f1.rotation.x = -Math.PI / 2; f1.position.set(tx(4) - 2.42, 0.075, 0); grp.add(f1);
-      var f2 = new T.Mesh(fg, fm); f2.rotation.x = -Math.PI / 2; f2.position.set(tx(4) + 2.42, 0.075, 0); grp.add(f2);
+      var f1 = new T.Mesh(fg, fm); f1.rotation.x = -Math.PI / 2; f1.position.set(tx(4) - fx0, 0.075, 0); grp.add(f1);
+      var f2 = new T.Mesh(fg, fm); f2.rotation.x = -Math.PI / 2; f2.position.set(tx(4) + fx0, 0.075, 0); grp.add(f2);
     } else if (z === 2) {
-      // 바다 — 아래쪽 행(10..15)부터 바깥 지평선까지 이어지는 바다
-      var sm = makeWaterMat(rt, { fx: 0.5, fz: 0.25, scale: 0.55, opacity: 0.95 });
-      var SEAW = 620, SEALEN = 480;
+      // 바다 — 바닷가 모래줄 끝(SHORE=16)부터 바깥 지평선까지 이어지는 바다
+      var sm = makeWaterMat(rt, { fx: 0.5, fz: 0.25, scale: 0.55 / KS, opacity: 0.95 });
+      var SEAW = 760, SEALEN = 560;
       var sg = new T.PlaneGeometry(SEAW, SEALEN);
-      var sea = new T.Mesh(sg, sm); sea.rotation.x = -Math.PI / 2; sea.position.set(0, 0.05, 10 + SEALEN / 2);
+      var sea = new T.Mesh(sg, sm); sea.rotation.x = -Math.PI / 2; sea.position.set(0, 0.05, SHORE + SEALEN / 2);
       rt.zoneRes.push(sg); grp.add(sea);
       var fm2 = new T.MeshBasicMaterial({ map: foamTex(rt), transparent: true, opacity: 0.62, depthWrite: false });
       fm2.map = fm2.map.clone(); fm2.map.wrapS = fm2.map.wrapT = T.RepeatWrapping; fm2.map.repeat.set(22 * SEAW / 60, 1.6); fm2.map.needsUpdate = true;
       rt.zoneRes.push(fm2); rt.zoneRes.push(fm2.map);
       rt.foamMats = rt.foamMats || [];
       rt.foamMats.push({ mat: fm2, sx: -0.06, sy: 0 });
-      var fg2 = new T.PlaneGeometry(SEAW, 1.5);
+      var fg2 = new T.PlaneGeometry(SEAW, 1.5 * KS);
       rt.zoneRes.push(fg2);
-      var shore = new T.Mesh(fg2, fm2); shore.rotation.x = -Math.PI / 2; shore.position.set(0, 0.08, 10.05); grp.add(shore);
+      var shore = new T.Mesh(fg2, fm2); shore.rotation.x = -Math.PI / 2; shore.position.set(0, 0.08, SHORE + 0.05); grp.add(shore);
     }
   }
 
@@ -3719,7 +3731,7 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
     var pal = kind === 'leaf' ? ['#e07a2f', '#d9532b', '#f0a93a', '#f4c04a'] : (kind === 'petal' ? ['#ffd0e2', '#ffb7d4', '#ffe4ef', '#ffc2dd'] : ['#ffffff', '#eaf4ff', '#dbeaff']);
     var c = new T.Color();
     for (i = 0; i < N; i++) {
-      pos[i * 3] = (rnd() - 0.5) * 46; pos[i * 3 + 1] = rnd() * 13 + 0.6; pos[i * 3 + 2] = (rnd() - 0.5) * 36;
+      pos[i * 3] = (rnd() - 0.5) * 46 * KS; pos[i * 3 + 1] = rnd() * 18 + 0.6; pos[i * 3 + 2] = (rnd() - 0.5) * 36 * KS;
       c.set(pal[Math.floor(rnd() * pal.length)]);
       col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
       dat.push({ vy: kind === 'snow' ? 0.55 + rnd() * 0.6 : 0.72 + rnd() * 0.7, ph: rnd() * 6.28, sw: 0.4 + rnd() * 0.8, sp: 0.5 + rnd() * 1.2 });
@@ -3756,32 +3768,47 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
     return HILLS.has(i) ? H1 : H0;
   }
   function tileAt(rt, x, z) {
-    var c = Math.floor((x + 20) / TS), r = Math.floor((z + 15) / TS);
+    var c = Math.floor((x + NC * TS / 2) / TS), r = Math.floor((z + NR * TS / 2) / TS);
     if (c < 0 || c >= NC || r < 0 || r >= NR) return null;
     return { c: c, r: r, j: r * NC + c, i: rt.zoneIdx * ZT + r * NC + c, fx: x - tx(c), fz: z - tz(r) };
+  }
+  function bridgeDoneAt(rt, r) {   // 1구역 강 열(4)의 r번째 칸에 완성된 다리가 있는지
+    if (rt.zoneIdx !== 0) return false;
+    var b = gv.S.map[r * NC + 4];
+    return !!(b && b.k === 'bridge' && b.done);
+  }
+  function bridgeStripWalkable(rt, r, fz, kx) {   // 다리 좌우 진입로(도로 띠) — 다리 덱과 육지 블록을 이어 준다
+    return (kx === 4 || kx === 5) && Math.abs(fz) <= BRIDGE_HW && bridgeDoneAt(rt, r);
   }
   function groundYAt(rt, x, z) {
     var t = tileAt(rt, x, z);
     if (!t) return 0.02;
     var inX = Math.abs(t.fx) <= EDGE, inZ = Math.abs(t.fz) <= EDGE;
+    var tr = terr(t.i);
     if (inX && inZ) {
-      var tr = terr(t.i);
-      if (tr === 'river') { var b = gv.S.map[t.i]; return (b && b.k === 'bridge' && b.done) ? 0.5 : 0.04; }
+      if (tr === 'river') return bridgeDoneAt(rt, t.r) ? BRIDGE_Y : 0.04;
       if (tr === 'mount' || tr === 'sea') return 0.05;
       return slabH(rt, t.r, t.c, t.i);
+    }
+    // 다리 덱 가장자리(강 타일 안쪽 띠) — 덱 높이
+    if (tr === 'river' && Math.abs(t.fz) <= BRIDGE_HW && bridgeDoneAt(rt, t.r)) return BRIDGE_Y;
+    // 육지 블록 가장자리 ↔ 다리 덱 사이 경사로 높이 (강 쪽 띠에서만)
+    if (rt.zoneIdx === 0 && Math.abs(t.fz) <= BRIDGE_HW && bridgeDoneAt(rt, t.r) &&
+        ((t.c === 3 && t.fx > EDGE) || (t.c === 5 && t.fx < -EDGE))) {
+      var sd = (t.c === 3 ? (t.fx - EDGE) : (-EDGE - t.fx)) / (HALF - EDGE);
+      return lerp(H0, BRIDGE_Y, clamp(sd, 0, 1));
     }
     return 0.04;
   }
   function walkableAt(rt, x, z) {
-    if (x < -22 || x > 22 || z < -17 || z > 17) return false;
+    if (x < -BOUND_X || x > BOUND_X || z < -BOUND_Z || z > BOUND_Z) return false;
     var t = tileAt(rt, x, z);
     if (!t) return true;
     var i = t.i, tr = terr(i);
     var inX = Math.abs(t.fx) <= EDGE, inZ = Math.abs(t.fz) <= EDGE;
     if (inX && inZ) {
       if (tr === 'river') {
-        var b = gv.S.map[i];
-        return !!(b && b.k === 'bridge' && b.done && Math.abs(t.fz) <= 0.92);
+        return bridgeDoneAt(rt, t.r) && Math.abs(t.fz) <= BRIDGE_HW;
       }
       if (tr === 'mount' || tr === 'sea') return false;
       var bl = rt.blockers;
@@ -3793,7 +3820,7 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       var kx0 = t.fx < 0 ? t.c : t.c + 1, kz0 = t.fz < 0 ? t.r : t.r + 1;
       return vPass(rt, kx0, t.r) || hPass(rt, kz0, t.c);
     }
-    if (!inX) { if (!vPass(rt, t.fx < 0 ? t.c : t.c + 1, t.r)) return false; }
+    if (!inX) { var kxv = t.fx < 0 ? t.c : t.c + 1; if (!vPass(rt, kxv, t.r) && !bridgeStripWalkable(rt, t.r, t.fz, kxv)) return false; }
     if (!inZ) { if (!hPass(rt, t.fz < 0 ? t.r : t.r + 1, t.c)) return false; }
     return true;
   }
@@ -4084,7 +4111,7 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
     var bg = new T.Group(); bg.position.set(tx0, by, tz0); g.add(bg);
     var bm = new T.Mesh(coneGeo(rt, 0.36, 3.0, 12), beamMat); bm.rotation.z = Math.PI / 2; bm.position.x = 1.5; bg.add(bm);
     rt.beacons.push({ grp: bg, mat: beamMat });
-    rt.lamps.push({ x: g.position.x + tx0, y: g.position.y + by, z: g.position.z + tz0, color: 0xff8a3a, power: 0.8 });
+    rt.lamps.push({ x: g.position.x + tx0 * BSC, y: g.position.y + by * BSC, z: g.position.z + tz0 * BSC, color: 0xff8a3a, power: 0.8 });
   }
 
   function bSchool(rt, g, b, i, sd) {
@@ -4231,15 +4258,15 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
     for (zz = -1; zz <= 1; zz += 2) {
       var arch = new T.Mesh(archG, stoneD); arch.position.set(0, 0.02, zz * 0.62); arch.scale.y = 0.16; arch.castShadow = true; g.add(arch);
     }
-    // 양 끝 경사로 (도로에서 덱으로)
-    var r1 = addBox(rt, g, 0.72, 0.1, 1.8, -2.74, 0.2, 0, stone); r1.rotation.z = -0.62;
-    var r2 = addBox(rt, g, 0.72, 0.1, 1.8, 2.74, 0.2, 0, stone); r2.rotation.z = 0.62;
+    // 양 끝 경사로 (다리 덱 끝 2.5 → 육지 블록 가장자리 3.35, 높이 0.53 → H0/BSC 0.0875)
+    var r1 = addBox(rt, g, 0.96, 0.1, 1.8, -2.925, 0.264, 0, stone); r1.rotation.z = 0.479;
+    var r2 = addBox(rt, g, 0.96, 0.1, 1.8, 2.925, 0.264, 0, stone); r2.rotation.z = -0.479;
     // 등불 기둥 4개
     for (var q = -1; q <= 1; q += 2) for (zz = -1; zz <= 1; zz += 2) {
       addCyl(rt, g, 0.04, 0.05, 0.85, q * 2.15, 1.3, zz * 0.82, mat(rt, '#3d4450'), { seg: 8 });
       addSph(rt, g, 0.1, q * 2.15, 1.78, zz * 0.82, rt.mats.bulb, { shadow: false });
       halo(rt, g, q * 2.15, 1.78, zz * 0.82, 1.9);
-      rt.lamps.push({ x: g.position.x + q * 2.15, y: 1.78, z: g.position.z + zz * 0.82, color: 0xffcc80, power: 0.7 });
+      rt.lamps.push({ x: g.position.x + q * 2.15 * BSC, y: g.position.y + 1.78 * BSC, z: g.position.z + zz * 0.82 * BSC, color: 0xffcc80, power: 0.7 });
     }
   }
 
@@ -4270,7 +4297,7 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
     addCyl(rt, g, 0.14, 0.14, 0.1, -2.0, 0.95 + 1.34, 0, mat(rt, '#d9433f'), { seg: 10 });
     addSph(rt, g, 0.11, -2.0, 0.95 + 1.48, 0, rt.mats.bulb, { shadow: false });
     halo(rt, g, -2.0, 0.95 + 1.48, 0, 1.6);
-    rt.lamps.push({ x: g.position.x - 2.0, y: 0.95 + 1.48, z: g.position.z, color: 0xffcc80, power: 0.6 });
+    rt.lamps.push({ x: g.position.x - 2.0 * BSC, y: g.position.y + (0.95 + 1.48) * BSC, z: g.position.z, color: 0xffcc80, power: 0.6 });
   }
 
   function bTidal(rt, g, b, i, sd) {
@@ -4312,7 +4339,7 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
     addSph(rt, g, 0.11, 0.42, 2.22, 0, rt.mats.bulb, { shadow: false, ws: 10, hs: 8 });
     addCone(rt, g, 0.18, 0.12, 0.42, 2.31, 0, dark, { seg: 10, shadow: false });
     halo(rt, g, 0.42, 2.2, 0, 2.6);
-    rt.lamps.push({ x: g.position.x + 0.42, y: g.position.y + 2.2, z: g.position.z, color: 0xffcc80, power: 1.0 });
+    rt.lamps.push({ x: g.position.x + 0.42 * BSC, y: g.position.y + 2.2 * BSC, z: g.position.z, color: 0xffcc80, power: 1.0 });
   }
   function dFount(rt, g, b, i, sd) {
     var T = rt.THREE;
@@ -4333,7 +4360,7 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
     var pts = new T.Points(pg, pm); pts.frustumCulled = false; g.add(pts);
     rt.fountains.push({ pts: pts, N: N, pos: pos, geo: pg });
     halo(rt, g, 0, 1.15, 0, 2.2);
-    rt.lamps.push({ x: g.position.x, y: g.position.y + 1.1, z: g.position.z, color: 0x7fd4ff, power: 0.8 });
+    rt.lamps.push({ x: g.position.x, y: g.position.y + 1.1 * BSC, z: g.position.z, color: 0x7fd4ff, power: 0.8 });
   }
   function dBench(rt, g, b, i, sd) {
     var wood = mat(rt, '#a9743f'), woodL = mat(rt, '#c08a52'), metal = mat(rt, '#3a3f46');
@@ -4392,6 +4419,7 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
     var baseY = slabH(rt, r, c, i);
     var g = new T.Group();
     g.position.set(tx(c), baseY, tz(r));
+    g.scale.setScalar(BSC);   // 건물·소품을 넓어진 땅에 맞춰 함께 1.6배 (사람·차는 별도라 그대로)
     rt.world.add(g);
     var x = tx(c), z = tz(r);
     if (tr === 'land' && rt.zoneIdx === 2 && r === NR - 2) {
@@ -4400,22 +4428,22 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
     }
     if (!b.done) {
       bSite(rt, g, b, i, sd);
-      rt.blockers.push({ x: x, z: z, r: 1.25 });
+      rt.blockers.push({ x: x, z: z, r: 1.25 * BSC });
       rt.nearList.push({ i: i, k: k, x: x, z: z, lv: 0, done: false, hurt: !!b.hurt });
       return;
     }
     if (st.decor) {
       (DECOR_B[k] || dFlower)(rt, g, b, i, sd);
-      if (k === 'dfount') rt.blockers.push({ x: x, z: z, r: 1.15 });
-      else if (k === 'dbench') rt.blockers.push({ x: x, z: z, r: 0.6 });
-      else if (k === 'dlamp') rt.blockers.push({ x: x + 0.42, z: z, r: 0.22 });
+      if (k === 'dfount') rt.blockers.push({ x: x, z: z, r: 1.15 * BSC });
+      else if (k === 'dbench') rt.blockers.push({ x: x, z: z, r: 0.6 * BSC });
+      else if (k === 'dlamp') rt.blockers.push({ x: x + 0.42 * BSC, z: z, r: 0.22 * BSC });
       rt.nearList.push({ i: i, k: k, x: x, z: z, lv: 0, done: true, hurt: false });
       return;
     }
     var fn = (k === 'bridge' && !b.done) ? bSite : (BUILDERS[k] || bGeneric);
     fn(rt, g, b, i, sd);
-    if (k === 'wind') rt.blockers.push({ x: x, z: z, r: 0.5 });
-    else if (k !== 'bridge' && k !== 'dam' && k !== 'tunnel' && k !== 'seawall' && k !== 'tidal') rt.blockers.push({ x: x, z: z, r: 1.32 });
+    if (k === 'wind') rt.blockers.push({ x: x, z: z, r: 0.5 * BSC });
+    else if (k !== 'bridge' && k !== 'dam' && k !== 'tunnel' && k !== 'seawall' && k !== 'tidal') rt.blockers.push({ x: x, z: z, r: 1.32 * BSC });
     rt.nearList.push({ i: i, k: k, x: x, z: z, lv: gv.lvOf(b) || 1, done: true, hurt: !!b.hurt });
   }
 
@@ -4426,19 +4454,19 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
     var rnd = rngFrom(31337), P = rt.P;
     var rockM = mat(rt, P.rock, { roughness: 1 }), topM = mat(rt, P.rockTop, { roughness: 1 }), snowM = mat(rt, '#f7fafc', { roughness: 1 });
     for (var r = 0; r < NR; r++) {
-      var h = 4.2 + rnd() * 1.8, rad = 2.8 + rnd() * 0.5;
+      var h = (4.2 + rnd() * 1.8) * KS, rad = (2.8 + rnd() * 0.5) * KS;
       var m = addCone(rt, world, rad, h, tx(0), h / 2 - 0.1, tz(r), rockM, { seg: 7 });
       m.rotation.y = rnd() * 3;
       if (rt.seasonId === 'winter') addCone(rt, world, rad * 0.42, h * 0.42, tx(0), h * 0.82, tz(r), snowM, { seg: 7, shadow: false });
       else addCone(rt, world, rad * 0.4, h * 0.38, tx(0), h * 0.8, tz(r), topM, { seg: 7, shadow: false });
     }
     for (var k = 0; k < 8; k++) {
-      var mx = -26 - rnd() * 6, mz = -24 + k * 7 + (rnd() - 0.5) * 3, mh = 7 + rnd() * 6, mr = 4.6 + rnd() * 2;
+      var mx = (-26 - rnd() * 6) * KS, mz = (-24 + k * 7 + (rnd() - 0.5) * 3) * KS, mh = (7 + rnd() * 6) * KS, mr = (4.6 + rnd() * 2) * KS;
       addCone(rt, world, mr, mh, mx, mh / 2 - 0.2, mz, rockM, { seg: 8 });
       if (rt.seasonId === 'winter') addCone(rt, world, mr * 0.42, mh * 0.42, mx, mh * 0.82, mz, snowM, { seg: 8, shadow: false });
     }
     for (k = 0; k < 5; k++) {
-      var nx = -18 + k * 9 + (rnd() - 0.5) * 3, nz = -27 - rnd() * 4, nh = 6 + rnd() * 4, nr = 4.2 + rnd() * 1.5;
+      var nx = (-18 + k * 9 + (rnd() - 0.5) * 3) * KS, nz = (-27 - rnd() * 4) * KS, nh = (6 + rnd() * 4) * KS, nr = (4.2 + rnd() * 1.5) * KS;
       addCone(rt, world, nr, nh, nx, nh / 2 - 0.2, nz, rockM, { seg: 8 });
     }
   }
@@ -4449,12 +4477,12 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
     for (var c = 0; c < NC; c++) { var i = rt.zoneIdx * ZT + (NR - 2) * NC + c; if (!S.map[i]) spots.push(c); }
     for (var q = 0; q < Math.min(3, spots.length); q++) {
       var cc = spots[(q * 3) % spots.length];
-      var x = tx(cc) + (rnd() - 0.5) * 1.2, z = tz(NR - 2) + 0.6;
-      addCyl(rt, world, 0.035, 0.035, 1.5, x, 0.75, z, mat(rt, '#e8e2d2'), { seg: 6 });
-      var um = addCone(rt, world, 1.0, 0.45, x, 1.68, z, mat(rt, ['#e8674f', '#3f8ed0', '#f0b13a'][q % 3], { roughness: 0.7 }), { seg: 10 });
+      var x = tx(cc) + (rnd() - 0.5) * 1.2 * KS, z = tz(NR - 2) + 0.6 * KS;
+      addCyl(rt, world, 0.035 * BSC, 0.035 * BSC, 1.5 * BSC, x, 0.75 * BSC, z, mat(rt, '#e8e2d2'), { seg: 6 });
+      var um = addCone(rt, world, 1.0 * BSC, 0.45 * BSC, x, 1.68 * BSC, z, mat(rt, ['#e8674f', '#3f8ed0', '#f0b13a'][q % 3], { roughness: 0.7 }), { seg: 10 });
       um.rotation.y = rnd();
     }
-    for (q = 0; q < 5; q++) addSph(rt, world, 0.16 + rnd() * 0.14, -18 + rnd() * 36, 0.1, 9.2 + rnd() * 0.6, sand, { ws: 7, hs: 5 });
+    for (q = 0; q < 5; q++) addSph(rt, world, (0.16 + rnd() * 0.14) * 1.4, -18 * KS + rnd() * 36 * KS, 0.1, SHORE - 0.8 + rnd() * 0.6, sand, { ws: 7, hs: 5 });
   }
 
   function buildTrees(rt, world) {
@@ -4466,20 +4494,20 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       if (S.map[i]) continue;
       var n = HILLS.has(i) ? 2 : (rnd() < 0.72 ? 1 : 2);
       for (var q = 0; q < n; q++) {
-        var ox = (rnd() - 0.5) * 1.85, oz = (rnd() - 0.5) * 1.85;
-        if (Math.abs(ox) < 0.5 && Math.abs(oz) < 0.5) { ox += ox >= 0 ? 0.75 : -0.75; oz += oz >= 0 ? 0.75 : -0.75; }
-        if (Math.abs(ox) > 1.2) ox = ox > 0 ? 1.2 : -1.2; if (Math.abs(oz) > 1.2) oz = oz > 0 ? 1.2 : -1.2;
-        list.push({ x: tx(c) + ox, z: tz(r) + oz, s: 0.7 + rnd() * 0.48, con: rnd() < 0.2 || (rt.seasonId === 'winter' && rnd() < 0.55), base: HILLS.has(i) ? H1 : H0, block: true });
+        var ox = (rnd() - 0.5) * 1.85 * KS, oz = (rnd() - 0.5) * 1.85 * KS;
+        if (Math.abs(ox) < 0.5 * KS && Math.abs(oz) < 0.5 * KS) { ox += ox >= 0 ? 0.75 * KS : -0.75 * KS; oz += oz >= 0 ? 0.75 * KS : -0.75 * KS; }
+        if (Math.abs(ox) > 1.2 * KS) ox = ox > 0 ? 1.2 * KS : -1.2 * KS; if (Math.abs(oz) > 1.2 * KS) oz = oz > 0 ? 1.2 * KS : -1.2 * KS;
+        list.push({ x: tx(c) + ox, z: tz(r) + oz, s: (0.7 + rnd() * 0.48) * TSC, con: rnd() < 0.2 || (rt.seasonId === 'winter' && rnd() < 0.55), base: HILLS.has(i) ? H1 : H0, block: true });
       }
     }
     var tries = 0;
-    while (list.length < 150 && tries++ < 900) {
-      var x = (rnd() - 0.5) * 58, z = (rnd() - 0.5) * 48;
-      if (Math.abs(x) < 21.4 && Math.abs(z) < 16.4) continue;
-      if (rt.zoneIdx === 2 && z > 8.6) continue;
-      if (rt.zoneIdx === 1 && x < -21.5) continue;
-      if (rt.zoneIdx === 0 && Math.abs(x - tx(4)) < 3.3) continue;
-      list.push({ x: x, z: z, s: 0.82 + rnd() * 0.72, con: rnd() < 0.28, base: 0, block: false });
+    while (list.length < 240 && tries++ < 1400) {
+      var x = (rnd() - 0.5) * 58 * KS, z = (rnd() - 0.5) * 48 * KS;
+      if (Math.abs(x) < 21.4 * KS && Math.abs(z) < 16.4 * KS) continue;
+      if (rt.zoneIdx === 2 && z > tz(NR - 2) + 1.1 * KS) continue;
+      if (rt.zoneIdx === 1 && x < -21.5 * KS) continue;
+      if (rt.zoneIdx === 0 && Math.abs(x - tx(4)) < 3.3 * KS) continue;
+      list.push({ x: x, z: z, s: (0.82 + rnd() * 0.72) * TSC, con: rnd() < 0.28, base: 0, block: false });
     }
     var trunkG = new T.CylinderGeometry(0.1, 0.16, 1, 6); trunkG.translate(0, 0.5, 0);
     var leafG = new T.IcosahedronGeometry(1, 1);
@@ -4524,15 +4552,15 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       if (kz > 0 && vPass(rt, kx, kz - 1)) ok = true; if (kz < NR && vPass(rt, kx, kz)) ok = true;
       if (kx > 0 && hPass(rt, kz, kx - 1)) ok = true; if (kx < NC && hPass(rt, kz, kx)) ok = true;
       if (!ok || (kx + kz) % 3 !== 1) continue;
-      var lx = bx(kx) + 1.02, lz = bz(kz) + 1.02;
+      var lx = bx(kx) + 1.02 * KS, lz = bz(kz) + 1.02 * KS;
       var t = tileAt(rt, lx, lz);
       if (!t) continue;
       if (terr(t.i) !== 'land' || Math.abs(t.fx) > EDGE || Math.abs(t.fz) > EDGE) continue;
       if (rt.zoneIdx === 2 && t.r === NR - 2) continue;
       if (S.map[t.i]) continue;
-      var g = new T.Group(); g.position.set(lx, slabH(rt, t.r, t.c, t.i), lz); world.add(g);
+      var g = new T.Group(); g.position.set(lx, slabH(rt, t.r, t.c, t.i), lz); g.scale.setScalar(BSC); world.add(g);
       dLamp(rt, g, null, t.i, 0);
-      rt.blockers.push({ x: lx + 0.42, z: lz, r: 0.2 });
+      rt.blockers.push({ x: lx + 0.42 * BSC, z: lz, r: 0.2 * BSC });
     }
   }
 
@@ -4572,8 +4600,8 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       var bl = blocks[k], npc = makeNPC(rt, k + rt.zoneIdx * 20);
       npc.grp.scale.setScalar(0.92 + rnd() * 0.14);
       world.add(npc.grp);
-      npc.cx = tx(bl.c); npc.cz = tz(bl.r); npc.L = 1.5; npc.p = rnd() * 8 * npc.L; npc.dir = rnd() < 0.5 ? 1 : -1;
-      npc.speed = 0.72 + rnd() * 0.5; npc.y = slabH(rt, bl.r, bl.c, bl.i);
+      npc.cx = tx(bl.c); npc.cz = tz(bl.r); npc.L = (SLAB + YARD) / 4; npc.p = rnd() * 8 * npc.L; npc.dir = rnd() < 0.5 ? 1 : -1;   // 인도 한가운데(2.39)
+      npc.speed = (0.72 + rnd() * 0.5) * 1.4; npc.y = slabH(rt, bl.r, bl.c, bl.i);   // 사람 크기는 그대로, 넓어진 블록에 맞춰 발걸음만 조금 빠르게
       rt.npcs.push(npc);
     }
   }
@@ -4652,7 +4680,7 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       var e = edges[Math.floor(rnd() * edges.length)];
       var car = makeCarMesh(rt, colors[k % colors.length], false);
       world.add(car.grp);
-      rt.cars.push({ from: e[0], to: e[1], t: rnd(), speed: 1.6 + rnd() * 1.3, mesh: car.grp, wheels: car.wheels, rot: 0 });
+      rt.cars.push({ from: e[0], to: e[1], t: rnd(), speed: (1.6 + rnd() * 1.3) * 1.35, mesh: car.grp, wheels: car.wheels, rot: 0 });
     }
   }
   function updateCars(rt, dt) {
@@ -4675,7 +4703,7 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
         dx = tx1 - fx; dz = tz1 - fz; len = Math.hypot(dx, dz) || 1;
       }
       var ux = dx / len, uz = dz / len;
-      c.mesh.position.set(fx + dx * c.t - uz * 0.42, 0.04, fz + dz * c.t + ux * 0.42);
+      c.mesh.position.set(fx + dx * c.t - uz * 0.42 * KS, 0.04, fz + dz * c.t + ux * 0.42 * KS);
       var target = Math.atan2(ux, uz);
       c.rot += angDiff(c.rot, target) * Math.min(1, dt * 9);
       c.mesh.rotation.y = c.rot;
@@ -4703,9 +4731,9 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       arr[k + 1] -= d.vy * dt;
       arr[k] += Math.sin(t * d.sp + d.ph) * d.sw * dt * 0.6 + (p.kind === 'leaf' ? 0.35 : 0.15) * dt;
       arr[k + 2] += Math.cos(t * d.sp * 0.8 + d.ph) * 0.35 * dt + 0.1 * dt;
-      if (arr[k + 1] < 0.05) arr[k + 1] = 11.5 + d.ph * 0.4;
-      if (arr[k] > 23) arr[k] = -23; else if (arr[k] < -23) arr[k] = 23;
-      if (arr[k + 2] > 18) arr[k + 2] = -18; else if (arr[k + 2] < -18) arr[k + 2] = 18;
+      if (arr[k + 1] < 0.05) arr[k + 1] = 15.5 + d.ph * 0.5;
+      if (arr[k] > 23 * KS) arr[k] = -23 * KS; else if (arr[k] < -23 * KS) arr[k] = 23 * KS;
+      if (arr[k + 2] > 18 * KS) arr[k + 2] = -18 * KS; else if (arr[k + 2] < -18 * KS) arr[k + 2] = 18 * KS;
     }
     p.pts.geometry.attributes.position.needsUpdate = true;
   }
@@ -4732,11 +4760,11 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       var dist = Math.sqrt(dx * dx + dz * dz);
       var ramp = sstep(2, 30, dist);
       if (z === 0) {
-        // 강 마을 — 완만한 초원 언덕 + 강이 흐르는 골짜기
+        // 강 마을 — 완만한 초원 언덕 + 강이 흐르는 골짜기 (강 폭도 1.6배)
         var corridor = Math.abs(x - riverX);
-        var bank = sstep(5.5, 17, corridor);
+        var bank = sstep(5.5 * KS, 17 * KS, corridor);
         var h = ramp * bank * (2.0 + 3.4 * (0.5 + 0.5 * hnoise(x, zz)) + 7.0 * sstep(55, 220, dist) * (0.5 + 0.5 * hnoise(x * 0.55 + 7, zz * 0.55 - 3)));
-        var dip = (1 - sstep(2.6, 5.6, corridor)) * ramp;
+        var dip = (1 - sstep(2.6 * KS, 5.6 * KS, corridor)) * ramp;
         return h - dip * 0.42;
       }
       if (z === 1) {
@@ -4747,9 +4775,9 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
         var far = sstep(26, 190, dist);
         return ramp * (2.6 + 9.5 * n1 + far * (r1 * 34 + r2 * 15 + 9));
       }
-      // 바닷가 — 남쪽 z≥10 은 바다(해저), 북·동·서쪽은 해안 언덕과 모래 해변
-      if (zz >= 10) return -0.08 - 1.3 * sstep(10, 13.5, zz);
-      var beach = sstep(4.6, 8.6, zz);
+      // 바닷가 — 남쪽 z ≥ SHORE 은 바다(해저), 북·동·서쪽은 해안 언덕과 모래 해변
+      if (zz >= SHORE) return -0.08 - 1.3 * sstep(SHORE, SHORE + 3.5 * KS, zz);
+      var beach = sstep(SHORE - 5.4 * KS, SHORE - 1.4 * KS, zz);
       var hl = ramp * (1.5 + 4.0 * (0.5 + 0.5 * hnoise(x * 0.8 + 3, zz * 0.8)) + 6.5 * sstep(45, 190, dist) * (0.5 + 0.5 * hnoise(x * 0.5 - 4, zz * 0.5 + 9)));
       return hl * (1 - beach);
     };
@@ -4757,8 +4785,8 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
   function outerVertexColor(rt, x, zz, h, c) {
     var T = rt.THREE, P = rt.P, z = rt.zoneIdx, winter = rt.seasonId === 'winter';
     if (z === 2) {
-      if (zz >= 10) { c.set('#2f6a9e'); return; }                 // 바다 밑
-      if (zz >= 4.6) {                                            // 해변 모래
+      if (zz >= SHORE) { c.set('#2f6a9e'); return; }                 // 바다 밑
+      if (zz >= SHORE - 5.4 * KS) {                                // 해변 모래
         c.set(P.sand);
         c.offsetHSL(0, 0, (Math.sin(x * 0.35 + zz * 0.7) * 0.5 + 0.5) * 0.05 - 0.025);
         return;
@@ -4800,8 +4828,8 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
     }
     for (var iz = 0; iz < nz - 1; iz++) for (var ix = 0; ix < nx - 1; ix++) {
       var cx = (xs[ix] + xs[ix + 1]) / 2, cz = (zs[iz] + zs[iz + 1]) / 2;
-      if (Math.abs(cx) < GW / 2 && Math.abs(cz) < GH / 2) continue;   // 마을 지면(60×50) 안은 비운다
-      if (z === 2 && cz > 16) continue;                              // 바다 밑은 해변 근처만
+      if (Math.abs(cx) < GW / 2 && Math.abs(cz) < GH / 2) continue;   // 마을 지면(96×80) 안은 비운다
+      if (z === 2 && cz > SHORE + 6) continue;                        // 바다 밑은 해변 근처만
       var a = vid(ix, iz), b = vid(ix + 1, iz), cc = vid(ix, iz + 1), d = vid(ix + 1, iz + 1);
       idx.push(a, cc, b, b, cc, d);
     }
@@ -4818,7 +4846,7 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       // 바다 멀리 작은 바위 섬 몇 곳 (안개에 어렴풋이)
       var rnd = rngFrom(6021), rockM = mat(rt, rt.P.rock, { roughness: 1 }), snowM = mat(rt, '#f7fafc', { roughness: 1 });
       var isleG = geo(rt, 'isle:cone', function (TT) { return new TT.ConeGeometry(1, 1, 8); });
-      var isles = [[-96, 86, 5.5], [128, 132, 7.5], [-38, 196, 9], [196, 62, 6], [-182, 150, 8]];
+      var isles = [[-120, 108, 7], [160, 165, 9.4], [-48, 245, 11], [245, 78, 7.5], [-228, 188, 10]];
       for (i = 0; i < isles.length; i++) {
         var it = isles[i], ih = it[2] * (1.1 + rnd() * 0.5), ir = it[2] * (1.25 + rnd() * 0.4);
         mesh(rt, world, isleG, rockM, it[0], ih / 2 - 0.35, it[1], { sx: ir, sy: ih, sz: ir, shadow: false });
@@ -4831,37 +4859,37 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
     var T = rt.THREE, P = rt.P, rnd = rngFrom(7310 + z * 97), list = [], i;
     var winter = rt.seasonId === 'winter';
     var riverX = tx(4);
-    var want = z === 2 ? 230 : (z === 1 ? 360 : 420);
+    var want = z === 2 ? 300 : (z === 1 ? 470 : 540);
     function okSpot(x, zz) {
-      if (Math.abs(x) < 34 && Math.abs(zz) < 29) return false;
-      if (z === 0 && Math.abs(x - riverX) < 8) return false;
-      if (z === 2 && zz > 7.2) return false;
+      if (Math.abs(x) < GW / 2 + 6.4 && Math.abs(zz) < GH / 2 + 6.4) return false;
+      if (z === 0 && Math.abs(x - riverX) < 8 * KS) return false;
+      if (z === 2 && zz > tz(NR - 2) - 0.3 * KS) return false;
       return true;
     }
     var clusters = [];
     for (i = 0; i < 13; i++) {
-      var ang0 = (i / 13) * Math.PI * 2 + rnd() * 0.7, rad0 = 44 + rnd() * 86;
+      var ang0 = (i / 13) * Math.PI * 2 + rnd() * 0.7, rad0 = (44 + rnd() * 86) * KS;
       var cx = Math.cos(ang0) * rad0, cz = Math.sin(ang0) * rad0 * 0.9;
-      if (okSpot(cx, cz)) clusters.push({ x: cx, z: cz, r: 7 + rnd() * 10 });
+      if (okSpot(cx, cz)) clusters.push({ x: cx, z: cz, r: (7 + rnd() * 10) * KS });
     }
     var tries = 0, snowLine = z === 1 ? (winter ? 24 : 38) : 999;
-    while (list.length < want && tries++ < 8000) {
+    while (list.length < want && tries++ < 14000) {
       var x, zz;
       if (clusters.length && rnd() < 0.74) {
         var cl = clusters[Math.floor(rnd() * clusters.length)];
         var a = rnd() * 6.2832, rr = Math.sqrt(rnd()) * cl.r;
         x = cl.x + Math.cos(a) * rr; zz = cl.z + Math.sin(a) * rr;
       } else {
-        var a2 = rnd() * 6.2832, r2 = 36 + Math.sqrt(rnd()) * 125;
+        var a2 = rnd() * 6.2832, r2 = (36 + Math.sqrt(rnd()) * 125) * KS;
         x = Math.cos(a2) * r2; zz = Math.sin(a2) * r2 * 0.92;
       }
       if (!okSpot(x, zz)) continue;
       var gy = rt.outerH(x, zz);
       if (gy < 0.02 || gy > snowLine) continue;
       var dist = Math.sqrt(Math.pow(Math.max(0, Math.abs(x) - GW / 2), 2) + Math.pow(Math.max(0, Math.abs(zz) - GH / 2), 2));
-      if (dist > 175) continue;
+      if (dist > 185) continue;
       var con = z === 1 ? rnd() < 0.74 : (rnd() < 0.24 || (winter && rnd() < 0.5));
-      var s = (0.95 + rnd() * 0.8) * (1 + dist * 0.0045);
+      var s = (0.95 + rnd() * 0.8) * (1 + dist * 0.0045) * TSC;
       list.push({ x: x, z: zz, y: gy, s: s, con: con });
     }
     if (!list.length) return;
@@ -4997,9 +5025,9 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
   /*  주인공 — 걷기 캐릭터 · 운전 자동차 · 카메라 · 조작                          */
   /* ------------------------------------------------------------------ */
   var ZONE_SPAWN = [
-    { x: -5, z: -6.2, rot: Math.PI, yaw: 0.04, pitch: 0.4, dist: 11.5 },
-    { x: -10, z: 6.5, rot: Math.PI, yaw: 0.08, pitch: 0.42, dist: 12 },
-    { x: -5, z: 2.2, rot: 0, yaw: Math.PI - 0.06, pitch: 0.4, dist: 12.5 }
+    { x: -5 * KS, z: -6.2 * KS, rot: Math.PI, yaw: 0.04, pitch: 0.42, dist: 15 },
+    { x: -10 * KS, z: 6.5 * KS, rot: Math.PI, yaw: 0.08, pitch: 0.44, dist: 15.5 },
+    { x: -5 * KS, z: 2.2 * KS, rot: 0, yaw: Math.PI - 0.06, pitch: 0.42, dist: 16 }
   ];
   function placePlayer(rt, keep) {
     var pl = rt.pl, cam = rt.cam;
@@ -5044,7 +5072,7 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
     g.visible = false; rt.scene.add(g);
     rt.ch = { grp: g, pivot: pivot, armL: armL, armR: armR, legL: legL, legR: legR };
     // 경적 펄스 링
-    var pg = new T.RingGeometry(0.55, 0.82, 36); rt.globalRes.push(pg);
+    var pg = new T.RingGeometry(0.77, 1.15, 36); rt.globalRes.push(pg);
     var pm = new T.MeshBasicMaterial({ color: 0xfff2b8, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide });
     rt.globalRes.push(pm);
     rt.pulse = new T.Mesh(pg, pm); rt.pulse.rotation.x = -Math.PI / 2; rt.pulse.visible = false; rt.scene.add(rt.pulse);
@@ -5063,7 +5091,7 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
     rt.pulseLife -= dt;
     if (rt.pulseLife <= 0) { p.visible = false; p.material.opacity = 0; return; }
     var k = 1 - rt.pulseLife / 0.7;
-    var sc = 1 + k * 7; p.scale.set(sc, sc, 1);
+    var sc = 1 + k * 9; p.scale.set(sc, sc, 1);
     p.material.opacity = (1 - k) * 0.85;
   }
 
@@ -5086,7 +5114,7 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       var fwdX = -Math.sin(cam.yaw), fwdZ = -Math.cos(cam.yaw);
       var rightX = Math.cos(cam.yaw), rightZ = -Math.sin(cam.yaw);
       var mx = fwdX * iy + rightX * ix, mz = fwdZ * iy + rightZ * ix, ml = Math.hypot(mx, mz);
-      var moving = inMag > 0 && ml > 0.0001, sp = sprint ? 6.2 : 3.4;
+      var moving = inMag > 0 && ml > 0.0001, sp = sprint ? 8.2 : 4.6;   // 넓어진 마을에 맞춰 보행 속도만 조금 빠르게 (사람 크기는 그대로)
       if (moving) {
         mx /= ml; mz /= ml;
         var nx = pl.x + mx * sp * dt, nz = pl.z + mz * sp * dt;
@@ -5104,15 +5132,15 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       pl.speed = moving ? sp : 0;
     } else {
       var throttle = iy, steer = ix;
-      var maxV = sprint ? 10.5 : 7.2, acc = 8.8, v = pl.speed;
+      var maxV = sprint ? 14.2 : 9.8, acc = 11.5, v = pl.speed;   // 넓어진 도로에 맞춰 주행 속도만 조금 빠르게 (차 크기는 그대로)
       if (throttle > 0.1) v += acc * throttle * dt;
       else if (throttle < -0.1) v += acc * 0.7 * throttle * dt;
       else v *= Math.exp(-1.7 * dt);
       // 입력이 없으면 미끄러지듯 줄다가 완전히 0에서 멈춘다
       if (Math.abs(throttle) <= 0.1 && Math.abs(v) < 0.02) v = 0;
       if (v > maxV) v = damp(v, maxV, 4, dt);
-      if (v < -3.4) v = -3.4;
-      var turn = 2.3 * clamp(Math.abs(v) / 4.2, 0, 1);
+      if (v < -4.6) v = -4.6;
+      var turn = 2.3 * clamp(Math.abs(v) / 5.6, 0, 1);
       if (Math.abs(v) > 0.15) pl.rot -= steer * turn * dt * (v < 0 ? -1 : 1);
       var dx = Math.sin(pl.rot) * v * dt, dz = Math.cos(pl.rot) * v * dt;
       var nx2 = pl.x + dx, nz2 = pl.z + dz;
@@ -5197,7 +5225,7 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
   }
   function updateCard(rt, dt) {
     rt.cardT = (rt.cardT || 0) - dt; if (rt.cardT > 0) return; rt.cardT = 0.14;
-    var best = -1, bd = 4.4 * 4.4, px = rt.pl.x, pz = rt.pl.z;
+    var best = -1, bd = 6.4 * 6.4, px = rt.pl.x, pz = rt.pl.z;
     for (var i = 0; i < rt.nearList.length; i++) {
       var n = rt.nearList[i], dx = n.x - px, dz = n.z - pz, d = dx * dx + dz * dz;
       if (d < bd) { bd = d; best = i; }
@@ -5220,7 +5248,7 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       var pl = lights[q];
       if (q < arr.length && rt.night) {
         var la = arr[q].l;
-        pl.position.set(la.x, la.y, la.z); pl.color.set(la.color); pl.intensity = 24 * la.power; pl.visible = true;
+        pl.position.set(la.x, la.y, la.z); pl.color.set(la.color); pl.intensity = 24 * la.power * 1.8; pl.visible = true;
       } else pl.visible = false;
     }
   }
@@ -5549,7 +5577,7 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       if (pts.size >= 2) {  // 두 손가락 — 확대
         var arr = []; pts.forEach(function (v) { arr.push(v); });
         var d0 = Math.hypot(arr[0].x - arr[1].x, arr[0].y - arr[1].y);
-        if (rt.pinch) rt.cam.dist = clamp(rt.cam.dist * (rt.pinch / Math.max(1, d0)), 4.5, 28);
+        if (rt.pinch) rt.cam.dist = clamp(rt.cam.dist * (rt.pinch / Math.max(1, d0)), 5.5, 42);
         rt.pinch = d0; return;
       }
       rt.cam.yaw -= dx * 0.0055; rt.cam.pitch = clamp(rt.cam.pitch + dy * 0.004, 0.1, 1.28);
@@ -5565,7 +5593,7 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
     cv.addEventListener('pointerup', endPtr); cv.addEventListener('pointercancel', endPtr);
     cv.addEventListener('lostpointercapture', endPtr);
     cv.addEventListener('pointerleave', endPtr);
-    cv.addEventListener('wheel', function (e) { e.preventDefault(); rt.cam.dist = clamp(rt.cam.dist * Math.exp(e.deltaY * 0.001), 4.5, 28); }, { passive: false });
+    cv.addEventListener('wheel', function (e) { e.preventDefault(); rt.cam.dist = clamp(rt.cam.dist * Math.exp(e.deltaY * 0.001), 5.5, 42); }, { passive: false });
   }
 
   /* ------------------------------------------------------------------ */
@@ -5586,7 +5614,7 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
     renderer.outputColorSpace = T.SRGBColorSpace;
 
     var scene = new T.Scene();
-    scene.fog = new T.Fog('#d6efff', 46, 142);
+    scene.fog = new T.Fog('#d6efff', 46 * FOGK, 142 * FOGK);
     var camera = new T.PerspectiveCamera(52, window.innerWidth / Math.max(1, window.innerHeight), 0.1, 700);
 
     var rt = {
@@ -5608,11 +5636,11 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
     rt.sunLight = new T.DirectionalLight(0xffffff, 1.5);
     rt.sunLight.castShadow = true;
     rt.sunLight.shadow.mapSize.set(2048, 2048);
-    var sc = rt.sunLight.shadow.camera; sc.left = -32; sc.right = 32; sc.top = 32; sc.bottom = -32; sc.near = 1; sc.far = 190;
+    var sc = rt.sunLight.shadow.camera; sc.left = -46; sc.right = 46; sc.top = 46; sc.bottom = -46; sc.near = 1; sc.far = 210;
     rt.sunLight.shadow.bias = -0.0006; rt.sunLight.shadow.normalBias = 0.035;
     scene.add(rt.sunLight); scene.add(rt.sunLight.target);
     rt.poolLights = [];
-    for (var i = 0; i < 6; i++) { var pl = new T.PointLight(0xffcc80, 0, 10, 2); pl.visible = false; scene.add(pl); rt.poolLights.push(pl); }
+    for (var i = 0; i < 6; i++) { var pl = new T.PointLight(0xffcc80, 0, 15, 2); pl.visible = false; scene.add(pl); rt.poolLights.push(pl); }
 
     buildSky(rt);
     makePlayerRig(rt);
@@ -5713,7 +5741,7 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
 /* 홈 화면에 추가(설치) 지원 — 실패해도 게임에는 영향 없음 */
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js?v=7', { updateViaCache: 'none' }).then(reg => {
+    navigator.serviceWorker.register('sw.js?v=8', { updateViaCache: 'none' }).then(reg => {
       try { reg.update(); } catch (e) { }
     }).catch(() => { });
   });
