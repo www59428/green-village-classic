@@ -502,6 +502,48 @@ button{font-family:inherit; color:inherit; border:none; background:none; cursor:
 .levelinfo{margin-top:10px}
 
 /* =====================================================================
+   2026-12-26g — ⚡ 오버클럭 · 🎪 계절 마을 축제 리뉴얼
+   ===================================================================== */
+.ocbtn{position:relative; height:46px; min-width:88px; padding:0 11px 0 9px; border-radius:14px; background:var(--paper); border:1.5px solid var(--line);
+  display:inline-flex; align-items:center; justify-content:center; gap:4px; font-size:15px; font-weight:900; color:var(--ink); white-space:nowrap; overflow:hidden; flex:0 0 auto; font-variant-numeric:tabular-nums}
+.ocbtn:active{transform:scale(.96)}
+.ocbtn .oci{font-size:17px}
+.ocbtn .ocbar{position:absolute; left:0; bottom:0; height:5px; width:0%; background:linear-gradient(90deg,#ffc24a,#ff5b2e); pointer-events:none}
+.ocbtn.on{background:linear-gradient(135deg,#2c2f3a,#4a3410); border-color:#ffb43a; color:#ffd76a; box-shadow:0 0 0 3px rgba(255,180,58,.28), 0 0 16px rgba(255,170,40,.6); animation:ocpulse 1.15s ease-in-out infinite}
+@keyframes ocpulse{50%{box-shadow:0 0 0 5px rgba(255,180,58,.16), 0 0 22px rgba(255,170,40,.9)}}
+.ocbtn.cool{background:#fdeeee; border-color:#f1b5b3; color:#9b2c29}
+.ocbtn.cool .ocbar{background:#d9534f}
+#stage.oc-on #map{box-shadow:0 0 0 4px #ffbf47, 0 0 24px rgba(255,170,40,.55)}
+#stage.oc-on #map.festival{box-shadow:0 0 0 5px #f5cf6a, 0 0 30px rgba(245,200,90,.85), 0 0 0 9px rgba(255,170,40,.32)}
+#stage.oc-on .turb .blades{animation-duration:.62s}
+#stage.oc-on .wglow{display:block; animation:glowpulse 1.6s ease-in-out infinite}
+#stage.oc-on .bld{filter:drop-shadow(0 0 6px rgba(255,190,70,.55))}
+/* 🎪 계절 축제 배너 · 남은 시간 바 */
+#festBanner{position:absolute; left:34px; top:146px; width:772px; z-index:58; display:flex; align-items:center; gap:10px; padding:8px 14px 12px; border-radius:16px; overflow:hidden;
+  color:#fff; background:linear-gradient(100deg,rgba(35,25,55,.84),rgba(70,40,90,.74)); border:1.5px solid rgba(255,255,255,.35); box-shadow:0 6px 18px rgba(0,0,0,.28); pointer-events:none}
+#festBanner .fb-e{font-size:26px; filter:drop-shadow(0 0 8px rgba(255,255,255,.7)); animation:fbounce 1.8s ease-in-out infinite}
+#festBanner .fb-t{flex:1; min-width:0; font-size:16px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+#festBanner .fb-t b{font-weight:900; font-size:18px}
+#festBanner .fb-cd{font-size:18px; font-weight:900; font-variant-numeric:tabular-nums; letter-spacing:.3px}
+#festBanner .fb-bar{position:absolute; left:0; right:0; bottom:0; height:6px; background:rgba(255,255,255,.18)}
+#festBanner .fb-bar em{display:block; height:100%; width:100%; background:linear-gradient(90deg,#ffe17a,#ff8fb8); border-radius:0 4px 4px 0; transition:width .9s linear}
+#festBanner.spring{background:linear-gradient(100deg,rgba(190,24,93,.88),rgba(244,114,182,.84))}
+#festBanner.summer{background:linear-gradient(100deg,rgba(12,116,176,.9),rgba(56,189,248,.84))}
+#festBanner.autumn{background:linear-gradient(100deg,rgba(154,52,18,.9),rgba(245,158,11,.84))}
+#festBanner.winter{background:linear-gradient(100deg,rgba(30,64,140,.9),rgba(96,165,250,.84))}
+#festBanner.spring .fb-bar em{background:linear-gradient(90deg,#ffd6e8,#ff5fa2)}
+#festBanner.summer .fb-bar em{background:linear-gradient(90deg,#bdf0ff,#4fc3ff)}
+#festBanner.autumn .fb-bar em{background:linear-gradient(90deg,#ffe08a,#ff8a3c)}
+#festBanner.winter .fb-bar em{background:linear-gradient(90deg,#ffffff,#8fd0ff)}
+@keyframes fbounce{50%{transform:translateY(-3px) scale(1.08)}}
+.festbtn.act{background:linear-gradient(135deg,#ffd76a,#ff9f4a); border-color:#f0a53a; color:#5a3200; animation:fbounce 1.6s ease-in-out infinite}
+.festcard{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px}
+.festcard .fc{background:var(--paper); border:2px solid var(--line); border-radius:14px; padding:9px 12px; display:flex; align-items:center; gap:9px}
+.festcard .fc .fi{font-size:26px; flex:0 0 auto}
+.festcard .fc b{display:block; font-size:16px}
+.festcard .fc small{display:block; font-size:13px; color:var(--muted); line-height:1.35; word-break:keep-all}
+
+/* =====================================================================
    2026-12-26a — 🚶 3D 산책 · 🚗 드라이브 모드
    ===================================================================== */
 #b3d{width:auto; padding:0 12px; display:inline-flex; align-items:center; justify-content:center; gap:5px; font-size:15px; font-weight:800; letter-spacing:-.2px;
@@ -526,6 +568,13 @@ body.gv3d-open #wrap{visibility:hidden}
 #gv3dZones button.on{background:#fff; color:#22301f; border-color:#fff}
 #gv3dRight{margin-left:auto; display:inline-flex; flex-wrap:wrap; align-items:center; gap:8px}
 #gv3dSeason button{font-size:16px; padding:0 9px}
+#gv3dOc.on{background:linear-gradient(135deg,#ffb43a,#e86a1c); border-color:#ffe0a0; color:#2a1600; box-shadow:0 0 0 3px rgba(255,190,70,.35), 0 0 20px rgba(255,160,40,.85); animation:g3oc 1.1s ease-in-out infinite}
+#gv3dOc.cool{background:rgba(120,32,24,.78); border-color:rgba(255,120,90,.6); color:#ffd0c4}
+@keyframes g3oc{50%{box-shadow:0 0 0 6px rgba(255,190,70,.18), 0 0 26px rgba(255,170,50,.95)}}
+#gv3dFest{display:none; background:linear-gradient(135deg,rgba(255,150,190,.94),rgba(255,200,90,.94)); color:#3a1a08; border-color:rgba(255,255,255,.65); font-size:14px}
+#gv3dFest.on{display:inline-flex; animation:g3fest 2.2s ease-in-out infinite}
+@keyframes g3fest{50%{box-shadow:0 4px 14px rgba(0,0,0,.25), 0 0 18px rgba(255,210,120,.8)}}
+#gv3d.oc #gv3dCv{filter:saturate(1.08) contrast(1.02)}
 #gv3dCard{position:absolute; left:50%; bottom:max(30px, env(safe-area-inset-bottom)); transform:translate(-50%, 18px); display:flex; align-items:center; gap:12px; max-width:min(460px, calc(100vw - 28px));
   padding:10px 20px 10px 12px; border-radius:20px; background:rgba(14,22,38,.7); border:1px solid rgba(255,255,255,.2); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
   box-shadow:0 10px 30px rgba(0,0,0,.35); opacity:0; pointer-events:none; transition:opacity .25s, transform .25s; z-index:6}
@@ -570,6 +619,7 @@ body.gv3d-open #wrap{visibility:hidden}
     <div class="spacer"></div>
     <button class="ibtn" id="b3d" title="3D 산책 · 드라이브 모드">🚶 3D 산책</button>
     <div id="nowDis" hidden></div>
+    <button class="ocbtn" id="bOc" data-act="toggleOc" title="오버클럭 켜기 — 건설 ×2 · 수입·세금 ×1.5 · 발전 ×1.8"><span class="oci">⚡</span><b id="ocTxt">OC</b><i class="ocbar" id="ocBar"></i></button>
     <div id="seasonBadge" class="spring">🌸 봄 1:30</div>
     <button class="ibtn" id="bMiss" data-act="missionsModal" title="목표 미션">🎯<span class="ibg" id="mCnt" hidden>0</span></button>
     <button class="ibtn" id="bAch" data-act="achModal" title="마을 업적 도감">🏅</button>
@@ -578,6 +628,7 @@ body.gv3d-open #wrap{visibility:hidden}
   </div>
   <div id="map"></div>
   <div id="festFx" hidden></div>
+  <div id="festBanner" hidden></div>
   <div id="crisis" hidden><div data-act="needs"></div></div>
   <div id="placing" hidden><div><span id="placeTxt"></span><button data-act="cancelPlace">그만</button></div></div>
   <div id="panel">
@@ -742,17 +793,68 @@ const ACH = [
   { id: 'surv5', e: '🛡️', t: '재난 생존자', h: '재난을 5번 넘겼어요', pay: 180, ok: () => (S.survived || 0) >= 5 },
   { id: 'fix5', e: '🔧', t: '손재주', h: '고장 난 건물을 5번 고쳤어요', pay: 150, ok: () => (S.fixes || 0) >= 5 },
 ];
-/* 🎡 계절 마을 축제 — 계절마다 한 번 */
+/* 🎪 계절 마을 축제 — 계절마다 한 번, 3분 동안 마을이 들뜬다 (2026-12-26g 리뉴얼) */
 const FESTS = {
-  spring: { e: '🌸', n: '봄 벚꽃 축제', line: '벚꽃이 마을 광장에 흩날려요!' },
-  summer: { e: '🎆', n: '여름 불꽃 축제', line: '밤하늘에 불꽃이 환하게 터져요!' },
-  autumn: { e: '🍁', n: '가을 수확 축제', line: '한 해 수확을 함께 나눠요!' },
-  winter: { e: '❄️', n: '겨울 눈꽃 축제', line: '눈꽃 조명이 마을을 감싸요!' },
+  spring: { e: '🌸', n: '벚꽃 축제', line: '벚꽃잎이 마을 광장에 흩날려요!', perk: '봄바람에 꽃잎이 날려요' },
+  summer: { e: '🏖️', n: '한여름 물빛 축제', line: '시원한 물빛과 불꽃이 마을을 채워요!', perk: '분수와 물빛이 반짝여요' },
+  autumn: { e: '🍁', n: '단풍 수확 축제', line: '단풍잎과 풍성한 수확을 함께 나눠요!', perk: '수확의 계절, 마을이 풍요로워요' },
+  winter: { e: '❄️', n: '눈꽃 빛 축제', line: '눈꽃 조명이 마을을 반짝이게 감싸요!', perk: '눈꽃 조명이 밤을 환하게 밝혀요' },
 };
-const FEST_FEE = 80, FEST_BOOST = 15, FEST_BOOST_MS = 180000;
+const FEST_FEE = 80, FEST_BOOST = 20, FEST_BOOST_MS = 180000, FEST_INCOME = 1.35;
+const FEST_CHARS = { spring: ['🌸', '🌷', '✨'], summer: ['💦', '🎆', '✨'], autumn: ['🍁', '🍂', '✨'], winter: ['❄️', '☃️', '✨'] };
 const TAX_EVERY = 60;   // 초 — 1분마다 행복도·주민 수에 따른 세금 수입
 function festAvail() { curSeason(); return (S.festAt || 0) < (S.seasonAt || 0); }
-function festReward(t) { return Math.round(200 + t.res * 2); }
+function festReward(t) { return Math.round(260 + t.res * 3); }
+function festActive(now = Date.now()) { return (S.festBoostUntil || 0) > now; }
+function festIdOf() { return (S.festId && FESTS[S.festId]) ? S.festId : curSeason().id; }
+function festInfo(now = Date.now()) {
+  if (!festActive(now)) return null;
+  const id = festIdOf(), F = FESTS[id] || FESTS.spring;
+  return { id: id, e: F.e, n: F.n, line: F.line, perk: F.perk || '', leftMs: Math.max(0, S.festBoostUntil - now), boost: FEST_BOOST, income: FEST_INCOME };
+}
+/* ⚡ 오버클럭 — 건설 ×2 · 수입/세금 ×1.5 · 발전 ×1.8, 열기가 100%에 차면 15초 과열 쿨다운 */
+const OC_SPEED = 2, OC_INCOME = 1.5, OC_PROD = 1.8, OC_HEAT_UP = 4, OC_HEAT_DOWN = 8, OC_HEAT_COOL = 10, OC_COOL_MS = 15000;
+function ocCooling(now = Date.now()) { return (S.ocCoolUntil || 0) > now; }
+function ocActive() { return !!S.oc && !ocCooling(); }
+function ocApplyToBuilds(on) {
+  const now = Date.now(); let n = 0;
+  S.map.forEach(b => {
+    if (!b || b.done || b.re || !b.endAt) return;
+    if (on && !b.ocHalf) {
+      const rem = Math.max(0, b.endAt - now);
+      b.ocHalf = true; b.endAt = now + Math.round(rem / OC_SPEED);
+      if (b.total) b.total = Math.max(1, Math.round(b.total / OC_SPEED));
+      n++;
+    } else if (!on && b.ocHalf) {
+      const rem = Math.max(0, b.endAt - now);
+      b.ocHalf = false; b.endAt = now + Math.round(rem * OC_SPEED);
+      if (b.total) b.total = Math.round(b.total * OC_SPEED);
+      n++;
+    }
+  });
+  return n;
+}
+function ocToggle() {
+  const nw = Date.now();
+  if (S.oc) {
+    S.oc = false; ocApplyToBuilds(false); SND.click();
+    toast('⚡ 오버클럭 꺼짐 — 열기가 천천히 식어요', 2400);
+  } else if (ocCooling(nw)) {
+    SND.bad(); toast(`🔥 과열 쿨다운 중 — ${mmss((S.ocCoolUntil - nw) / 1000)} 뒤에 다시 켤 수 있어요`, 2800);
+    return false;
+  } else {
+    S.oc = true; ocApplyToBuilds(true); SND.get(); SND.tone(1046, .12, 'square', .1, .06); SND.tone(1568, .16, 'square', .09, .14);
+    toast(`⚡ 오버클럭 ON — 건설 ×${OC_SPEED} · 수입·세금 ×${OC_INCOME} · 발전 ×${OC_PROD} (열기 0→100%)`, 3600);
+  }
+  save(); renderAll(); if (M) drawModal();
+  return !!S.oc;
+}
+function ocOverheat(now) {
+  S.oc = false; S.ocHeat = 100; S.ocCoolUntil = now + OC_COOL_MS;
+  ocApplyToBuilds(false);
+  SND.bad(); SND.alarm();
+  toast(`🔥 오버클럭 과열! ${Math.round(OC_COOL_MS / 1000)}초 쿨다운 — 열기가 식으면 다시 켤 수 있어요`, 4200);
+}
 /* 할 일은 재난 뒤 수리만 쌓인다 — 저절로 생기는 잡일은 없다 */
 const EV = {};
 const EV_EVERY = 30000, EV_MAX = 0;
@@ -933,6 +1035,7 @@ function freshWorld() {
            left: 0, lackT: 0, leaveT: 0, ruinT: 0, backT: 0, lackWarn: false, ruinSeen: false, ruins: 0,
            seasonIdx: 0, seasonAt: 0, sbDis: true, sbFast: false, curZone: 0,
            night: false, missions: {}, ach: {}, festivals: 0, festAt: 0, festBoostUntil: 0, happyDipUntil: 0,
+           oc: false, ocHeat: 0, ocCoolUntil: 0, festId: '',
            taxT: 0, earned: 0, happy: 50 };
 }
 function fresh(opts) {
@@ -960,8 +1063,13 @@ function normalize(s) {
   if (typeof o.earned !== 'number' || !isFinite(o.earned)) o.earned = 0;
   if (typeof o.festAt !== 'number') o.festAt = 0;
   if (typeof o.festBoostUntil !== 'number') o.festBoostUntil = 0;
+  if (typeof o.festId !== 'string') o.festId = '';
   if (typeof o.happyDipUntil !== 'number') o.happyDipUntil = 0;
   if (typeof o.taxT !== 'number') o.taxT = 0;
+  o.oc = !!o.oc;
+  if (typeof o.ocHeat !== 'number' || !isFinite(o.ocHeat)) o.ocHeat = 0;
+  o.ocHeat = Math.max(0, Math.min(100, o.ocHeat));
+  if (typeof o.ocCoolUntil !== 'number' || !isFinite(o.ocCoolUntil)) o.ocCoolUntil = 0;
   return o;
 }
 function readSlot(n) {
@@ -1084,7 +1192,10 @@ function effOf(b, i) {
   if (S.heatOff > now) use = Math.round(use * 1.6);
   // 가뭄 — 저수지가 낮아져 수력이 줄어든다
   if (S.dryOff > now && b.k === 'dam') prod = Math.max(0, Math.round(prod * .4));
-  return { use: Math.max(0, use), prod: Math.round(prod * m), res: Math.round((s.res || 0) * m), jobs: Math.round((s.jobs || 0) * m), bonus: (s.bonus || 0) * m, save: s.save || 0, coin: (s.coin || 0) * m };
+  let prodOut = Math.round(prod * m);
+  // ⚡ 오버클럭 — 모든 발전 시설이 1.8배 전기를 만든다
+  if (prodOut > 0 && ocActive()) prodOut = Math.round(prodOut * OC_PROD);
+  return { use: Math.max(0, use), prod: prodOut, res: Math.round((s.res || 0) * m), jobs: Math.round((s.jobs || 0) * m), bonus: (s.bonus || 0) * m, save: s.save || 0, coin: (s.coin || 0) * m };
 }
 function town() {
   const t = { use: 0, prod: 0, res: 0, jobs: 0, bonus: 0, save: 0, built: 0, coin: 0, decor: 0 };
@@ -1118,6 +1229,8 @@ function town() {
   t.workers = Math.min(t.res, t.jobs);
   t.deficit = Math.max(0, t.use - t.prod);
   t.income = 10 + t.workers * 5 * (1 + t.bonus) + t.coin;
+  if (festActive()) t.income = Math.round(t.income * FEST_INCOME);
+  if (ocActive()) t.income = Math.round(t.income * OC_INCOME);
   if (S.powerOff > Date.now()) { t.dark = true; t.income = Math.round(t.income * (t.use ? Math.min(1, t.prod / t.use) : 1)); }
   t.buy = t.deficit * 2;                       // 모자란 에너지는 화력 발전소에서 사 온다
   t.net = Math.max(0, t.income - t.buy);       // 돈이 줄지는 않는다 — 벌이 아니다
@@ -1269,9 +1382,36 @@ function renderTop() {
     hf.style.width = t.happy + '%';
     const ht = $('hTxt'); if (ht) { ht.textContent = t.happy + '%'; ht.style.color = t.happy >= 70 ? 'var(--green-d)' : t.happy >= 45 ? 'var(--gold)' : 'var(--red)'; }
     const fb = $('festBtn');
-    if (fb) { const av = festAvail(); fb.classList.toggle('done', !av); fb.textContent = av ? '🎡 축제' : '🎡 축제 ✓'; }
+    if (fb) { const av = festAvail(), act = festActive(nw); fb.classList.toggle('done', !av && !act); fb.classList.toggle('act', act); fb.textContent = act ? `🎪 ${mmss((S.festBoostUntil - nw) / 1000)}` : av ? '🎡 축제' : '🎡 축제 ✓'; }
   }
+  // ⚡ 오버클럭 버튼 — 열기 게이지는 버튼 아래 막대로 보인다
+  const ocBtn = $('bOc');
+  if (ocBtn) {
+    const cool = ocCooling(nw), oOn = !!S.oc && !cool, heat = Math.max(0, Math.min(100, S.ocHeat || 0));
+    ocBtn.classList.toggle('on', oOn); ocBtn.classList.toggle('cool', cool);
+    const ob = $('ocBar'); if (ob) ob.style.width = heat.toFixed(0) + '%';
+    const ot = $('ocTxt'); if (ot) ot.textContent = cool ? `🔥 ${Math.ceil((S.ocCoolUntil - nw) / 1000)}s` : oOn ? `OC ${Math.round(heat)}%` : 'OC';
+    ocBtn.title = cool ? '과열 쿨다운 중 — 열기가 식으면 다시 켤 수 있어요' : oOn ? `오버클럭 가동 중 · 열기 ${Math.round(heat)}% (100%에서 과열 쿨다운)` : '오버클럭 켜기 — 건설 ×2 · 수입·세금 ×1.5 · 발전 ×1.8';
+    $('stage').classList.toggle('oc-on', oOn);
+  }
+  updateFestBanner(nw);
   document.querySelectorAll('[data-cost]').forEach(el => { el.classList.toggle('off', S.coins < +el.dataset.cost); });
+}
+/* 🎪 축제 배너 — 진행 중일 때만 지도 위에 뜨고 남은 시간 막대가 줄어든다 */
+let festBanSig = '';
+function updateFestBanner(now = Date.now()) {
+  const el = $('festBanner'); if (!el) return;
+  const fi = festInfo(now);
+  if (!fi) { if (!el.hidden) el.hidden = true; festBanSig = ''; return; }
+  el.hidden = false;
+  if (fi.id !== festBanSig) {
+    festBanSig = fi.id;
+    el.className = fi.id;
+    el.innerHTML = `<span class="fb-e">${fi.e}</span><span class="fb-t"><b>${fi.n}</b> 진행 중 · 수입·세금 ×${fi.income} · 😊 행복 +${fi.boost}</span><b class="fb-cd"></b><i class="fb-bar"><em></em></i>`;
+  }
+  const cd = el.querySelector('.fb-cd'), bar = el.querySelector('.fb-bar em');
+  if (cd) cd.textContent = mmss(fi.leftMs / 1000);
+  if (bar) bar.style.width = Math.max(0, Math.min(100, fi.leftMs / FEST_BOOST_MS * 100)).toFixed(1) + '%';
 }
 /* 샌드박스 툴바 */
 let sbSig = '';
@@ -1398,15 +1538,17 @@ const VIEWS = {
       <div class="rule"><b>⚡ 에너지</b> — 만드는 에너지가 쓰는 에너지보다 많아야 해요. 풍력 발전기 · 작은 수력 발전 둑 · 조력 발전소로 에너지를 늘려요. 모자라면 전기를 사 오느라 수입이 줄어요.</div>
       <div class="rule"><b>🌉 땅 넓히기</b> — 다리를 놓으면 강 건너 땅, 터널을 뚫으면 산 너머 땅, 방파제를 쌓으면 바닷가 땅이 열려요. 주민이 늘면 다음 구역 땅을 살 수 있어요.</div>
       <div class="rule"><b>🌦️ 계절과 재난</b> — 봄 · 여름 · 가을 · 겨울이 바뀌고, 재난이 찾아와요. 재난 알림이 오면 알맞은 대응을 골라 피해를 줄이고, 다친 건물은 <b>🌱 할 일</b> 칸에서 🪙을 내고 맡기거나 직접 고쳐요.</div>
-      <div class="rule"><b>⬆️ 레벨업 · 🎨 꾸미기 · 🎡 축제</b> — 완공한 건물을 눌러 Lv.3까지 올리고(주민·일자리·수입·에너지 ↑), 꾸미기 소품으로 행복도를 높여요. 행복도가 높으면 1분마다 세금 수입이 들어오고, 계절마다 한 번 축제를 열 수 있어요. 상단 🎯 미션과 🏅 업적도 확인해 보세요!</div>
+      <div class="rule"><b>⬆️ 레벨업 · 🎨 꾸미기 · 🎪 축제</b> — 완공한 건물을 눌러 Lv.3까지 올리고(주민·일자리·수입·에너지 ↑), 꾸미기 소품으로 행복도를 높여요. 행복도가 높으면 1분마다 세금 수입이 들어오고, 계절마다 한 번 축제를 열 수 있어요(3분간 행복 +20 · 수입·세금 ×1.35). 상단 🎯 미션과 🏅 업적도 확인해 보세요!</div>
+      <div class="rule"><b>⚡ 오버클럭</b> — 상단 <b>⚡ OC</b>를 켜면 건설 ×2 · 수입·세금 ×1.5 · 모든 발전 시설(풍력·수력·조력) ×1.8! 대신 열기가 차올라 100%가 되면 15초 과열 쿨다운이 와요. 3D 산책·드라이브에서도 ⚡ OC로 걷기·운전 1.8배, 발전기 회전 3.6배가 돼요.</div>
       <div class="foot"><button class="gbtn" data-act="close">알겠어요</button></div>`;
   },
   /* ---- 구조물 정보 ---- */
   info(m) {
     const b = S.map[m.i], s = ST[b.k], e = effOf(b, m.i), lv = lvOf(b);
-    const status = b.done ? [lv >= 2 && `⭐ Lv.${lv}`, e.res && `👥 주민 ${e.res}명`, e.jobs && `💼 일자리 ${e.jobs}`, e.coin && `🪙 +${e.coin}/분`, e.bonus && `📈 수입 +${Math.round(e.bonus * 100)}%`, `⚡ 만듦 ${e.prod} · 씀 ${e.use}`, s.save && `🚲 마을 에너지 -${s.save}`, s.decor && s.happy && `😊 행복 +${s.happy}`].filter(Boolean).join(' · ')
+    const ocBoost = ocActive() && e.prod > 0 ? ` · ⚡ 오버클럭 ×${OC_PROD}` : '';
+    const status = b.done ? [lv >= 2 && `⭐ Lv.${lv}`, e.res && `👥 주민 ${e.res}명`, e.jobs && `💼 일자리 ${e.jobs}`, e.coin && `🪙 +${e.coin}/분`, e.bonus && `📈 수입 +${Math.round(e.bonus * 100)}%`, `⚡ 만듦 ${e.prod}${ocBoost} · 씀 ${e.use}`, s.save && `🚲 마을 에너지 -${s.save}`, s.decor && s.happy && `😊 행복 +${s.happy}`].filter(Boolean).join(' · ')
                         : b.re ? `🧱 고친 자리가 굳는 중 — ${mmss((b.endAt - Date.now()) / 1000)} 남았어요`
-                        : `🏗️ 공사 중 — ${mmss((b.endAt - Date.now()) / 1000)} 남았어요`;
+                        : `🏗️ 공사 중 — ${mmss((b.endAt - Date.now()) / 1000)} 남았어요${b.ocHalf && ocActive() ? ' · ⚡ 오버클럭 건설 ×2' : ''}`;
     const refund = b.done ? 0 : b.paid;
     const canLv = b.done && !b.hurt && !b.re && s.kind === 'bld' && !s.decor;
     const lvUp = canLv && lv < 3 ? lvCost(b) : 0;
@@ -1416,6 +1558,7 @@ const VIEWS = {
       ${m.msg ? `<div class="msg ${m.msgc || 'info'}">${m.msg}</div>` : ''}
       ${b.done && !b.hurt && s.emptySay && town().empty.includes(m.i) ? `<div class="msg bad">${s.emptySay}</div>` : ''}
       ${NEEDM[b.k] ? `<div class="msg good">${NEEDM[b.k].e} 마을에 꼭 있어야 하는 시설이에요 — 하나가 주민 ${NEEDM[b.k].per}명까지 맡아요.</div>` : ''}
+      ${b.done && !b.hurt && ocActive() && e.prod > 0 ? `<div class="msg good">⚡ 오버클럭 가동 중 — 평소 ${Math.round(e.prod / OC_PROD)} → 지금 <b>${e.prod}</b> (×${OC_PROD})로 전기를 만들어요!</div>` : ''}
       ${b.done && lv >= 2 ? `<div class="msg good">⭐ Lv.${lv} — 주민·일자리·수입·에너지가 +${Math.round((lvMult(lv) - 1) * 100)}% 늘었어요!</div>` : ''}
       ${canLv && lv < 3 ? `<div class="msg info levelinfo">⬆️ <b>Lv.${lv + 1}</b>로 올리면 주민·일자리·수입·에너지가 <b>+${Math.round((lvMult(lv + 1) - 1) * 100)}%</b> (지금보다 ${Math.round((lvMult(lv + 1) / lvMult(lv) - 1) * 100)}% 더) · 비용 🪙${fmt(lvUp)}</div>` : ''}
       ${inst ? `<div class="msg info levelinfo">⚡ 지금까지 기다린 공사를 건너뛰고 <b>바로 완공</b>할 수 있어요 · 비용 🪙${fmt(inst)}</div>` : ''}
@@ -1577,13 +1720,22 @@ const VIEWS = {
     const sd = curSeason().id, F = FESTS[sd], t = town();
     const av = festAvail(), fee = FEST_FEE, rw = festReward(t);
     const remain = Math.max(0, S.seasonAt + SEASON_MS - Date.now());
-    return `<h2>🎡 계절 마을 축제</h2>
-      <div class="sub">계절마다 한 번 열 수 있는 마을 잔치예요. 열면 코인 보상과 행복도가 올라가요!</div>
-      <div class="festbox"><div class="fe">${F.e}</div><div class="ft"><b>${F.n}</b><span>${F.line}<br>🪙 ${fmt(fee)} 내고 열기 → 🪙 ${fmt(rw)} 보상 · 😊 행복도 +${FEST_BOOST} (3분간) · 지금 행복도 ${t.happy}%</span></div></div>
+    const fi = festInfo();
+    const active = fi ? `<div class="msg good">🎪 <b>${fi.e} ${fi.n}</b> 진행 중 — 남은 시간 <b>${mmss(fi.leftMs / 1000)}</b> · 수입·세금 ×${fi.income} · 😊 행복 +${fi.boost}</div>` : '';
+    return `<h2>🎪 계절 마을 축제</h2>
+      <div class="sub">계절마다 한 번 열 수 있는 마을 잔치예요. 열면 3분 동안 마을이 축제 분위기에 물들어요!</div>
+      <div class="festbox"><div class="fe">${F.e}</div><div class="ft"><b>${F.e} ${F.n}</b><span>${F.line}<br>🪙 ${fmt(fee)} 내고 열기 → 🪙 ${fmt(rw)} 보상 · 😊 행복도 +${FEST_BOOST} · 수입·세금 ×${FEST_INCOME} (3분간)</span></div></div>
+      <div class="festcard">
+        <div class="fc"><span class="fi">🪙</span><div><b>보상 🪙${fmt(rw)}</b><small>지금 주민 ${t.res}명 기준 — 열자마자 들어와요</small></div></div>
+        <div class="fc"><span class="fi">😊</span><div><b>행복도 +${FEST_BOOST}</b><small>3분간 유지 · 행복도가 높을수록 세금이 더 들어와요</small></div></div>
+        <div class="fc"><span class="fi">📈</span><div><b>수입·세금 ×${FEST_INCOME}</b><small>축제가 열린 3분 동안 마을 전체 수입·세금 증가</small></div></div>
+        <div class="fc"><span class="fi">${F.e}</span><div><b>${F.perk}</b><small>3D 산책·드라이브에 축제 등불과 꽃가루가 퍼져요</small></div></div>
+      </div>
+      ${active}
       ${av ? '' : `<div class="msg info">이번 계절 축제는 이미 열었어요.${remain > 0 ? ` 다음 계절까지 ${mmss(remain / 1000)} — 다음 계절이 오면 또 열 수 있어요!` : ' 다음 계절이 오면 또 열 수 있어요!'}</div>`}
       <div class="foot"><div class="grow" style="font-size:15px;color:var(--muted)">${av ? '마을 광장에 사람들이 모일 준비가 됐어요!' : ''}</div>
         <button class="gbtn ghost" data-act="close">닫기</button>
-        <button class="gbtn" data-act="doFest"${av && (S.coins >= fee || S.mode === 'sandbox') ? '' : ' disabled'}>🎉 축제 열기 (🪙${fmt(fee)})</button></div>`;
+        <button class="gbtn" data-act="doFest"${av && (S.coins >= fee || S.mode === 'sandbox') ? '' : ' disabled'}>🎉 ${F.n} 열기 (🪙${fmt(fee)})</button></div>`;
   },
   settings() {
     const rows = [1, 2, 3].map(n => (M.armDel === n
@@ -1624,8 +1776,11 @@ function startBuildAt(k, i) {
     return true;
   }
   S.permits++;
-  const ms = (S.mode === 'sandbox' && S.sbFast) ? 800 : s.time * 1000;
-  S.map[i] = { k, paid: p, total: ms, endAt: Date.now() + ms, done: false };
+  const sbFast = (S.mode === 'sandbox' && S.sbFast);
+  let ms = sbFast ? 800 : s.time * 1000;
+  const ocHalf = !sbFast && ocActive();   // ⚡ 오버클럭 건설 ×2
+  if (ocHalf) ms = Math.round(ms / OC_SPEED);
+  S.map[i] = { k, paid: p, total: ms, endAt: Date.now() + ms, done: false, ocHalf: ocHalf };
   SND.get(); save(); renderAll();
   toast(`🏗️ ${s.e || ''} ${s.n} 공사를 시작했어요`, 3000);
   return true;
@@ -1633,9 +1788,9 @@ function startBuildAt(k, i) {
 /* 🎡 축제 축하 효과 — 계절 이모지가 지도 위로 흩날린다 */
 function showFestFx(seasonId) {
   const el = $('festFx'); if (!el) return;
-  const chars = ({ spring: ['🌸', '🌷', '✨'], summer: ['🎆', '🎇', '✨'], autumn: ['🍁', '🍂', '✨'], winter: ['❄️', '☃️', '✨'] })[seasonId] || ['✨'];
+  const chars = FEST_CHARS[seasonId] || ['✨'];
   let h = '';
-  for (let i = 0; i < 28; i++) {
+  for (let i = 0; i < 34; i++) {
     const c = chars[i % chars.length];
     h += `<span style="left:${Math.floor(Math.random() * 97)}%; animation-delay:${(Math.random() * 1.3).toFixed(2)}s; font-size:${18 + Math.floor(Math.random() * 24)}px">${c}</span>`;
   }
@@ -1912,14 +2067,30 @@ function tick() {
     S.taxT = (S.taxT || 0) + dt;
     if (S.taxT >= TAX_EVERY) {
       const rounds = Math.floor(S.taxT / TAX_EVERY); S.taxT -= rounds * TAX_EVERY;
-      const tax = Math.round(t.res * (0.35 + t.happy / 100 * 0.85) * rounds);
+      let tax = Math.round(t.res * (0.35 + t.happy / 100 * 0.85) * rounds);
+      if (festActive(now)) tax = Math.round(tax * FEST_INCOME);   // 🎪 축제 수입 보너스
+      if (ocActive()) tax = Math.round(tax * OC_INCOME);          // ⚡ 오버클럭 세금 보너스
       if (tax > 0) {
         S.coins += tax; S.earned += tax;
-        toast(`🧾 세금 수입 +🪙${fmt(tax)} (행복도 ${t.happy}% · 주민 ${t.res}명)`, 2200);
+        toast(`🧾 세금 수입 +🪙${fmt(tax)} (행복도 ${t.happy}% · 주민 ${t.res}명${festActive(now) ? ' · 🎪 축제' : ''}${ocActive() ? ' · ⚡ OC' : ''})`, 2200);
         SND.tone(880, .12, 'sine', .1); SND.tone(1175, .14, 'sine', .09, .1);
       }
     }
   } else if (S.coins < 999999) S.coins = 999999;   // 샌드박스 — 코인이 마르지 않는다
+  // ⚡ 오버클럭 열기 — 화면을 보고 있는 동안에만 오른다 (dt 최대 3초)
+  const odt = document.hidden ? 0 : Math.min(dt, 3);
+  if (S.oc) {
+    if (!ocCooling(now)) {
+      S.ocHeat = Math.min(100, (S.ocHeat || 0) + OC_HEAT_UP * odt);
+      if (S.ocHeat >= 100) { ocOverheat(now); changed = true; }
+    }
+  } else if ((S.ocHeat || 0) > 0) {
+    S.ocHeat = Math.max(0, S.ocHeat - (ocCooling(now) ? OC_HEAT_COOL : OC_HEAT_DOWN) * odt);
+  }
+  if (S.ocCoolUntil && S.ocCoolUntil <= now) {
+    S.ocCoolUntil = 0; changed = true;
+    toast('⚡ 과열 쿨다운 끝 — 오버클럭을 다시 켤 수 있어요', 2600); SND.ding();
+  }
   S.last = now;
   if (needsTick(t, adt)) changed = true;
   if (!S.seasonAt) S.seasonAt = now;
@@ -2202,6 +2373,7 @@ function act(name, el) {
       toast(S.night ? '🌙 야경 모드 — 마을에 불이 켜졌어요' : '☀️ 낮 모드로 돌아왔어요', 2200);
       break;
     }
+    case 'toggleOc': ocToggle(); break;
     case 'missionsModal': SND.click(); openModal({ view: 'missions' }); break;
     case 'achModal': SND.click(); openModal({ view: 'ach' }); break;
     case 'festModal': SND.click(); curSeason(); openModal({ view: 'festival' }); break;
@@ -2213,9 +2385,9 @@ function act(name, el) {
       const tt = town(), rw = festReward(tt), sd = curSeason().id, F = FESTS[sd];
       S.coins += rw; S.earned = (S.earned || 0) + rw;
       S.festivals = (S.festivals || 0) + 1; S.festAt = Date.now();
-      S.festBoostUntil = Date.now() + FEST_BOOST_MS;
+      S.festBoostUntil = Date.now() + FEST_BOOST_MS; S.festId = sd;
       SND.ok(); showFestFx(sd); save(); drawModal(); renderAll();
-      toast(`🎡 ${F.n} 성대하게 열렸어요! 🪙+${fmt(rw)} · 😊 행복 +${FEST_BOOST}`, 4200);
+      toast(`🎪 ${F.e} ${F.n} 열렸어요! 🪙+${fmt(rw)} · 😊 행복 +${FEST_BOOST} · 수입·세금 ×${FEST_INCOME} (3분)`, 4400);
       break;
     }
     case 'snd': S.snd = !S.snd; save(); SND.init(); SND.click(); drawModal(); break;
@@ -3112,7 +3284,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { sav
    2분마다 자기 파일을 캐시 없이 다시 받아 BUILD 를 견준다. 기록은 localStorage 라 안 날아간다.
    ⚠ 창(M)이 열려 있으면 기다린다 — 노동·퀴즈 중에 끊으면 하던 것이 사라진다.
    ⚠ 고칠 때마다 BUILD 를 올릴 것. 안 올리면 아무도 새로고침하지 않는다. */
-const BUILD = 'classic-2026-12-26f';
+const BUILD = 'classic-2026-12-26g';
 let newBuild = false;
 function checkBuild() {
   if (newBuild || wiping) return;
@@ -3136,7 +3308,7 @@ setInterval(() => {
 setInterval(checkBuild, 120000); setTimeout(checkBuild, 5000);
 addEventListener('pagehide', save);
 addEventListener('pagehide', () => { cloudFlushDirty(false); });
-window.__gv = { get S() { return S; }, town, needsTick, ruinOne, NEEDS, priceOf, ST, DIS, FIX, WORK, GOALS, MISSIONS, ACH, FESTS, tick, act, onTile, openEvent, openModal, closeModal, startDis, applyDis, disPool, doneFix, effOf, startBuildAt, VIEWS, readSlot, saveSlot, dropSlot, fresh, normalize, renderAll, renderSlots, exitToMain, showStart, lvOf, lvMult, lvCost, highestLv, decorCount, costCut, instantFee, calcHappy, checkAch, festAvail, festReward, showFestFx, get M() { return M; } };
+window.__gv = { get S() { return S; }, town, needsTick, ruinOne, NEEDS, priceOf, ST, DIS, FIX, WORK, GOALS, MISSIONS, ACH, FESTS, tick, act, onTile, openEvent, openModal, closeModal, startDis, applyDis, disPool, doneFix, effOf, startBuildAt, VIEWS, readSlot, saveSlot, dropSlot, fresh, normalize, renderAll, renderSlots, exitToMain, showStart, lvOf, lvMult, lvCost, highestLv, decorCount, costCut, instantFee, calcHappy, checkAch, festAvail, festReward, showFestFx, festActive, festInfo, ocActive, ocCooling, ocToggle, toggleOc: ocToggle, ocApplyToBuilds, FEST_INCOME, FEST_BOOST, OC_SPEED, OC_INCOME, OC_PROD, OC_HEAT_UP, OC_HEAT_DOWN, OC_COOL_MS, get M() { return M; } };
 window.__gv.BUILD = BUILD;
 
 /* QR 크게 보기 */
@@ -3164,7 +3336,7 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
 </script>
 <script id="gv3dScript">
 /* =====================================================================
-   🚶 3D 산책 · 드라이브 — 마을건설단 (classic-2026-12-26f)
+   🚶 3D 산책 · 드라이브 — 마을건설단 (classic-2026-12-26g)
    ---------------------------------------------------------------------
    · Three.js r160 (CDN → 페이지 내장 사본 → 안내 문구 순서로 폴백)
    · 마을의 실제 세이브(S)를 읽어 고른 구역의 타일·건물·소품을 그대로 3D로 짓는다.
@@ -3245,6 +3417,22 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
   function angDiff(a, b) { var d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return d; }
   function rngFrom(seed) { var s = (seed | 0) || 1; return function () { s = (s * 1664525 + 1013904223) | 0; return ((s >>> 0) % 100000) / 100000; }; }
   function hexCss(n) { return '#' + ('000000' + (n >>> 0).toString(16)).slice(-6); }
+  function fmtLeft(ms) { var s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+  // ⚡ 오버클럭 · 🎪 축제 상태는 2D 게임(S)이 주인 — 3D는 읽어서 따라간다
+  function gvToggleOc() { var f = gv.toggleOc || gv.ocToggle; if (f) f(); }
+  function isOcOn() { try { return gv.ocActive ? gv.ocActive() : !!gv.S.oc; } catch (e) { return false; } }
+  function isOcCooling() { try { return !gv.S.oc && (gv.S.ocCoolUntil || 0) > Date.now(); } catch (e) { return false; } }
+  function isFestActive() { try { return gv.festActive ? gv.festActive() : (gv.S.festBoostUntil || 0) > Date.now(); } catch (e) { return false; } }
+  function festNow() {
+    try {
+      if (gv.festInfo) return gv.festInfo();
+      if ((gv.S.festBoostUntil || 0) > Date.now()) {
+        var cs = curSeason(), F = gv.FESTS && gv.FESTS[cs.id];
+        if (F) return { id: cs.id, e: F.e, n: F.n, leftMs: gv.S.festBoostUntil - Date.now() };
+      }
+    } catch (e) { }
+    return null;
+  }
 
   /* ------------------------------------------------------------------ */
   /*  계절 · 낮/밤 팔레트                                                     */
@@ -3273,17 +3461,17 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
   var PAL = {
     spring: { grass: '#96d56f', grass2: '#8ccd66', hill: '#b8db8d', sand: '#f1e0b4', rock: '#8c877f', rockTop: '#a9a49a',
       yard: '#9dd978', yard2: '#93d06e', leaf: ['#f7a6c3', '#fbc2d8', '#f58cb4', '#fcd6e5', '#fddbe8'], conifer: '#3f9160',
-      waterA: '#4fa9e2', waterB: '#a8e4ff', foam: '#ffffff', particle: 'petal' },
+      waterA: '#4fa9e2', waterB: '#a8e4ff', waterC: '#c9f7f1', foam: '#ffffff', particle: 'petal' },
     summer: { grass: '#6fc454', grass2: '#66bb4b', hill: '#a9cf74', sand: '#f3e2b4', rock: '#8f8a82', rockTop: '#aba69c',
       yard: '#78cd5d', yard2: '#6fc455', leaf: ['#2f9146', '#3aa552', '#4bbc5e', '#2b7f3e', '#57c267'], conifer: '#2f7d4a',
-      waterA: '#2f9fe8', waterB: '#93e6ff', foam: '#ffffff', particle: null },
+      waterA: '#2f9fe8', waterB: '#93e6ff', waterC: '#b8f6ee', foam: '#ffffff', particle: null },
     autumn: { grass: '#b6b65e', grass2: '#acab55', hill: '#cdb873', sand: '#f0dcae', rock: '#8d867c', rockTop: '#a8a096',
       yard: '#c6b863', yard2: '#bcae59', leaf: ['#e07a2f', '#d9532b', '#f0a93a', '#c94a2a', '#f4c04a'], conifer: '#3c7a4c',
-      waterA: '#3f96cf', waterB: '#b0dff2', foam: '#fff4e0', particle: 'leaf' },
+      waterA: '#3f96cf', waterB: '#b0dff2', waterC: '#d9edf0', foam: '#fff4e0', particle: 'leaf' },
     winter: { grass: '#eaf1f6', grass2: '#e2eaf1', hill: '#e6edf3', sand: '#eef0ee', rock: '#c9d2da', rockTop: '#f2f7fb',
       yard: '#f0f5f9', yard2: '#e8eff5', leaf: ['#e6eef5', '#d3dfea', '#f5f9fc', '#c9d7e4'], conifer: '#2f6b52',
-      waterA: '#6aaad8', waterB: '#d2ecff', foam: '#ffffff', particle: 'snow' },
-    nightWater: { waterA: '#16305e', waterB: '#3f74ba', foam: '#bcd2ff' }
+      waterA: '#6aaad8', waterB: '#d2ecff', waterC: '#d4edf8', foam: '#ffffff', particle: 'snow' },
+    nightWater: { waterA: '#16305e', waterB: '#3f74ba', waterC: '#1d4378', foam: '#bcd2ff' }
   };
 
   /* ------------------------------------------------------------------ */
@@ -3525,7 +3713,14 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       var u = rt.waterMats[w].uniforms;
       u.uColA.value.set(night ? PAL.nightWater.waterA : (P.waterA || '#2f9fe8'));
       u.uColB.value.set(night ? PAL.nightWater.waterB : (P.waterB || '#93e6ff'));
+      u.uColC.value.set(night ? PAL.nightWater.waterC : (P.waterC || '#c9f7f1'));
       u.uNight.value = night ? 1 : 0;
+      // 낮에는 계절 햇빛 반짝임, 밤에는 은은한 달빛 반짝임
+      u.uSunDir.value.set(sd[0], sd[1], sd[2]).normalize();
+      u.uSunCol.value.set(atm.sunCol);
+      u.uSunInt.value = night ? 0 : (atm.sunInt || 1.2) * 0.62;
+      u.uMoonInt.value = night ? 0.92 : 0;
+      u.uShoreZ.value = SHORE;
       // 물도 먼 곳은 하늘 지평선 색 안개로 사라지게 (바다·강이 지평선까지 이어짐)
       u.uFogColor.value.setRGB(hr, hg, hb);
       u.uFogNear.value = atm.fogNear * FOGK; u.uFogFar.value = atm.fogFar * FOGK;
@@ -3533,14 +3728,51 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
     rt.lampNight = night;
   }
 
+  /* 물결 텍스처 — 타일처럼 반복되는 캔버스(법선 xy + 높이 z). 밟아내며 물결 법선·반짝임·거품에 함께 쓴다 */
+  function rippleTex(rt) {
+    if (rt.texCache.ripple) return rt.texCache.ripple;
+    var T = rt.THREE, W = 256;
+    function hAt(x, y) {
+      var u = x / W * Math.PI * 2, v = y / W * Math.PI * 2;
+      var a = Math.sin(u * 3 + v * 2 + 0.6 * Math.sin(u + v * 2));
+      var b = Math.sin(-u * 2 + v * 4 + 1.3 + 0.5 * Math.sin(v * 3));
+      var c = Math.sin(u * 6 - v * 3 + 0.7 * Math.sin(u * 2 - v));
+      var d = Math.sin(u + v * 7 + 2.1);
+      var e = Math.sin(u * 5 + v * 5 + 0.4);
+      return (a * 0.42 + b * 0.3 + c * 0.16 + d * 0.12 + e * 0.1) / 1.1;
+    }
+    var cv = document.createElement('canvas'); cv.width = W; cv.height = W;
+    var g = cv.getContext('2d'), img = g.createImageData(W, W), d = img.data, e = 1;
+    for (var y = 0; y < W; y++) for (var x = 0; x < W; x++) {
+      var h = hAt(x, y);
+      var hx = hAt((x + e) % W, y) - hAt((x - e + W) % W, y);
+      var hy = hAt(x, (y + e) % W) - hAt(x, (y - e + W) % W, y);
+      var k = (y * W + x) * 4;
+      d[k] = Math.max(0, Math.min(255, Math.round(128 + hx * 620)));
+      d[k + 1] = Math.max(0, Math.min(255, Math.round(128 + hy * 620)));
+      d[k + 2] = Math.max(0, Math.min(255, Math.round(128 + h * 125)));
+      d[k + 3] = 255;
+    }
+    g.putImageData(img, 0, 0);
+    var tex = new T.CanvasTexture(cv);
+    tex.wrapS = tex.wrapT = T.RepeatWrapping;
+    tex.anisotropy = rt.maxAniso || 4;
+    rt.texCache.ripple = tex; rt.globalRes.push(tex);
+    return tex;
+  }
+
   function makeWaterMat(rt, opts) {
     var T = rt.THREE, o = opts || {};
     var m = new T.ShaderMaterial({
       transparent: true, depthWrite: false,
       uniforms: {
-        uTime: { value: 0 }, uColA: { value: new T.Color('#2f9fe8') }, uColB: { value: new T.Color('#93e6ff') },
+        uTime: { value: 0 }, uColA: { value: new T.Color('#2f9fe8') }, uColB: { value: new T.Color('#93e6ff') }, uColC: { value: new T.Color('#c9f7f1') },
         uNight: { value: 0 }, uFlow: { value: new T.Vector2(o.fx == null ? 0 : o.fx, o.fz == null ? 1 : o.fz) },
         uScale: { value: o.scale || 1.0 }, uOpacity: { value: o.opacity == null ? 0.94 : o.opacity },
+        uMode: { value: o.mode || 0 }, uShoreZ: { value: SHORE }, uRipScale: { value: o.ripScale || 0.075 },
+        uSunDir: { value: new T.Vector3(0.5, 0.62, 0.42).normalize() }, uSunCol: { value: new T.Color('#fff3e6') }, uSunInt: { value: 0.7 },
+        uMoonCol: { value: new T.Color('#cfe0ff') }, uMoonInt: { value: 0 },
+        uRipple: { value: rippleTex(rt) },
         uFogColor: { value: new T.Color('#d6efff') }, uFogNear: { value: 46 }, uFogFar: { value: 142 }
       },
       vertexShader: [
@@ -3548,15 +3780,59 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
         'void main(){ vUv = uv; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; vec4 mv = viewMatrix * w; vDepth = -mv.z; gl_Position = projectionMatrix * mv; }'
       ].join('\n'),
       fragmentShader: [
-        'uniform float uTime, uNight, uScale, uOpacity, uFogNear, uFogFar; uniform vec3 uColA, uColB, uFogColor; uniform vec2 uFlow; varying vec3 vW; varying vec2 vUv; varying float vDepth;',
+        'uniform float uTime, uNight, uScale, uOpacity, uFogNear, uFogFar, uMode, uShoreZ, uRipScale, uSunInt, uMoonInt;',
+        'uniform vec3 uColA, uColB, uColC, uFogColor, uSunCol, uMoonCol; uniform vec3 uSunDir; uniform vec2 uFlow; uniform sampler2D uRipple;',
+        'varying vec3 vW; varying vec2 vUv; varying float vDepth;',
         'void main(){',
-        '  vec2 p = vW.xz * uScale;',
         '  float t = uTime;',
-        '  float w1 = sin(p.y * 1.35 + t * 1.5 * uFlow.y + sin(p.x * 1.1 + t * 0.6) * 1.3);',
-        '  float w2 = sin(p.x * 2.1 - t * 1.0 * uFlow.x + p.y * 0.7 + sin(p.y * 0.9 - t * 0.8) * 1.1);',
-        '  float sh = pow(max(0.0, 0.5 + 0.5 * w1 * w2), 3.2);',
-        '  vec3 col = mix(uColA, uColB, 0.3 + 0.42 * sh + 0.14 * sin(p.y * 0.55 + t * 0.45));',
-        '  col += vec3(1.0, 0.98, 0.9) * sh * (0.30 + 0.35 * uNight);',
+        '  vec2 flow = normalize(uFlow + vec2(0.0001));',
+        '  vec2 perp = vec2(-flow.y, flow.x);',
+        '  // 두 겹으로 흘러가는 잔물결 — 캔버스 물결 텍스처 (xy=법선, z=높이)',
+        '  vec2 uv1 = vW.xz * uRipScale + flow * t * 0.026;',
+        '  vec2 uv2 = vW.xz * uRipScale * 2.05 + perp * t * 0.017 + flow * t * 0.014 + vec2(0.37, 0.61);',
+        '  vec3 r1 = texture2D(uRipple, uv1).rgb;',
+        '  vec3 r2 = texture2D(uRipple, uv2).rgb;',
+        '  vec2 slope = (r1.xy * 2.0 - 1.0) * 1.25 + (r2.xy * 2.0 - 1.0) * 0.95;',
+        '  float h1 = r1.z, h2 = r2.z;',
+        '  // 넓게 굽이치는 큰 물결 (흐름 방향)',
+        '  float f = dot(vW.xz, flow), q = dot(vW.xz, perp);',
+        '  float sw = sin(f * 0.85 + t * 1.05 + sin(q * 0.5 + t * 0.3) * 1.2);',
+        '  float sw2 = sin(f * 2.2 + t * 1.55 + sin(q * 1.15 - t * 0.45) * 1.3 + q * 0.6);',
+        '  slope += vec2(cos(f * 0.85 + t * 1.05) * 0.15, cos(f * 2.2 + t * 1.55) * 0.11);',
+        '  float crest = max(0.0, 0.5 + 0.5 * sw * sw2);',
+        '  // 얕은 곳 → 깊은 곳 색 그라데이션 (강둑 / 해변)',
+        '  float shall;',
+        '  if (uMode < 0.5) { float dB = min(vUv.x, 1.0 - vUv.x); shall = 1.0 - smoothstep(0.0, 0.21, dB); }',
+        '  else { float dz0 = max(0.0, vW.z - uShoreZ); shall = 1.0 - smoothstep(0.0, 27.0, dz0); }',
+        '  float deep = 1.0 - shall;',
+        '  vec3 col = mix(uColA, uColB, 0.16 + 0.34 * crest + 0.26 * (h1 * h2));',
+        '  col = mix(col, uColC, shall * shall * 0.82);',
+        '  // 햇빛 반짝임 / 달빛 반짝임',
+        '  vec3 N = normalize(vec3(-slope.x, 1.0, -slope.y));',
+        '  vec3 V = normalize(cameraPosition - vW);',
+        '  vec3 L = normalize(uSunDir);',
+        '  vec3 H = normalize(V + L);',
+        '  float ndh = max(dot(N, H), 0.0);',
+        '  float glint = smoothstep(0.60, 0.96, h1 * 0.62 + h2 * 0.56);',
+        '  float daySpec = (pow(ndh, 80.0) * 0.5 + pow(ndh, 480.0) * 2.4 * glint) * uSunInt * (1.0 - uNight);',
+        '  float moonSpec = (pow(ndh, 42.0) * 0.3 + pow(ndh, 240.0) * 1.7 * glint) * uMoonInt * uNight;',
+        '  col += uSunCol * daySpec + uMoonCol * moonSpec;',
+        '  // 물가·둑·해변의 부드러운 포말 띠 + 물마루 거품',
+        '  if (uMode < 0.5) {',
+        '    float dB2 = min(vUv.x, 1.0 - vUv.x);',
+        '    float lap = 0.5 + 0.5 * sin(t * 1.45 + vW.z * 0.3 + h1 * 2.4);',
+        '    float bw = 0.036 + 0.032 * lap + 0.035 * (h2 - 0.5);',
+        '    float foamEdge = 1.0 - smoothstep(0.0, max(0.014, bw), dB2);',
+        '    float streak = smoothstep(0.55, 0.9, h1 * 0.55 + h2 * 0.6 + crest * 0.32) * 0.24 * deep;',
+        '    col = mix(col, vec3(0.92, 0.96, 1.0), clamp(foamEdge * (0.55 + 0.45 * smoothstep(0.25, 0.8, h2)) + streak, 0.0, 1.0) * 0.86);',
+        '  } else {',
+        '    float dz2 = max(0.0, vW.z - uShoreZ);',
+        '    float lap = 0.5 + 0.5 * sin(t * 1.15 + vW.x * 0.14 + h2 * 2.2);',
+        '    float bw = 1.05 + 1.35 * lap + 1.1 * (h1 - 0.5);',
+        '    float foamEdge = 1.0 - smoothstep(0.0, max(0.45, bw), dz2);',
+        '    float streak = smoothstep(0.58, 0.92, h1 * 0.55 + h2 * 0.6 + crest * 0.32) * 0.22 * deep;',
+        '    col = mix(col, vec3(0.92, 0.96, 1.0), clamp(foamEdge * (0.6 + 0.4 * smoothstep(0.2, 0.8, h2)) + streak, 0.0, 1.0) * 0.88);',
+        '  }',
         '  float ff = smoothstep(uFogNear, uFogFar, vDepth);',
         '  col = mix(col, uFogColor, ff);',
         '  gl_FragColor = vec4(col, mix(uOpacity, 1.0, ff));',
@@ -3567,13 +3843,25 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
   }
 
   function foamTex(rt) {
-    return gtex(rt, 'foam', 128, 32, function (g) {
-      g.clearRect(0, 0, 128, 32);
-      var rnd = rngFrom(99);
-      for (var i = 0; i < 42; i++) {
-        var x = rnd() * 128, y = 4 + rnd() * 24, r = 3 + rnd() * 6;
-        g.fillStyle = 'rgba(255,255,255,' + (0.35 + rnd() * 0.5).toFixed(2) + ')';
-        g.beginPath(); g.ellipse(x, y, r * 1.8, r * 0.7, 0, 0, Math.PI * 2); g.fill();
+    return gtex(rt, 'foam', 256, 64, function (g) {
+      g.clearRect(0, 0, 256, 64);
+      var rnd = rngFrom(99), i, q;
+      // 부드럽게 번지는 물거품 띠 3겹
+      for (q = 0; q < 3; q++) {
+        var yc = 12 + q * 20;
+        g.filter = 'blur(1.4px)';
+        for (i = 0; i < 40; i++) {
+          var x = rnd() * 256, y = yc + (rnd() - 0.5) * 13, r = 4 + rnd() * 9;
+          g.fillStyle = 'rgba(255,255,255,' + (0.16 + rnd() * 0.4).toFixed(2) + ')';
+          g.beginPath(); g.ellipse(x, y, r * (1.6 + rnd()), r * 0.52, (rnd() - 0.5) * 0.4, 0, Math.PI * 2); g.fill();
+        }
+      }
+      // 작은 거품 알갱이
+      g.filter = 'none';
+      for (i = 0; i < 150; i++) {
+        var bx = rnd() * 256, by = rnd() * 64, br = 0.6 + rnd() * 1.7;
+        g.fillStyle = 'rgba(255,255,255,' + (0.22 + rnd() * 0.55).toFixed(2) + ')';
+        g.beginPath(); g.arc(bx, by, br, 0, Math.PI * 2); g.fill();
       }
     });
   }
@@ -3697,14 +3985,14 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
     var T = rt.THREE, meshObj;
     if (z === 0) {
       // 강 — 5번째 열(tx(4)=4)을 세로로 흐른다. 폭 = 타일 한 칸(8), 양쪽(남·북) 끝을 멀리 안개 속까지 이어 붙인다
-      var wm = makeWaterMat(rt, { fx: 0.0, fz: 1.0, scale: 1.15 / KS, opacity: 0.94 });
+      var wm = makeWaterMat(rt, { fx: 0.0, fz: 1.0, scale: 1.15 / KS, opacity: 0.94, mode: 0, ripScale: 0.075 });
       var RIVLEN = 700;
       var rg = new T.PlaneGeometry(TS, RIVLEN);
       var rv = new T.Mesh(rg, wm); rv.rotation.x = -Math.PI / 2; rv.position.set(tx(4), 0.05, 0);
       rt.zoneRes.push(rg); grp.add(rv);
-      // 물가 포말 — 강 양쪽 가장자리
-      var fm = new T.MeshBasicMaterial({ map: foamTex(rt), transparent: true, opacity: 0.5, depthWrite: false });
-      fm.map = fm.map.clone(); fm.map.wrapS = fm.map.wrapT = T.RepeatWrapping; fm.map.repeat.set(1, 16 * RIVLEN / 40); fm.map.needsUpdate = true;
+      // 물가 포말 — 강 양쪽 가장자리 (부드러운 띠 두 겹)
+      var fm = new T.MeshBasicMaterial({ map: foamTex(rt).clone(), transparent: true, opacity: 0.5, depthWrite: false });
+      fm.map.wrapS = fm.map.wrapT = T.RepeatWrapping; fm.map.repeat.set(1, 16 * RIVLEN / 40); fm.map.needsUpdate = true;
       rt.zoneRes.push(fm); rt.zoneRes.push(fm.map);
       rt.foamMats = rt.foamMats || [];
       rt.foamMats.push({ mat: fm, sx: 0, sy: 0.08 });
@@ -3713,21 +4001,44 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       rt.zoneRes.push(fg);
       var f1 = new T.Mesh(fg, fm); f1.rotation.x = -Math.PI / 2; f1.position.set(tx(4) - fx0, 0.075, 0); grp.add(f1);
       var f2 = new T.Mesh(fg, fm); f2.rotation.x = -Math.PI / 2; f2.position.set(tx(4) + fx0, 0.075, 0); grp.add(f2);
+      // 다리 교각 앞뒤로 지나가는 물살 포말
+      var bridges = [];
+      for (var br = 0; br < NR; br++) if (bridgeDoneAt(rt, br)) bridges.push(bridgeCenterZ(br));
+      if (bridges.length) {
+        var pfm = new T.MeshBasicMaterial({ map: foamTex(rt).clone(), transparent: true, opacity: 0.68, depthWrite: false });
+        pfm.map.wrapS = pfm.map.wrapT = T.RepeatWrapping; pfm.map.repeat.set(3.0, 1); pfm.map.needsUpdate = true;
+        rt.zoneRes.push(pfm, pfm.map);
+        rt.foamMats.push({ mat: pfm, sx: 0.045, sy: 0.025 });
+        var pg1 = new T.PlaneGeometry(TS, 1.35 * KS);
+        rt.zoneRes.push(pg1);
+        for (var bi = 0; bi < bridges.length; bi++) {
+          var pk1 = new T.Mesh(pg1, pfm); pk1.rotation.x = -Math.PI / 2; pk1.position.set(tx(4), 0.085, bridges[bi] - 1.55 * KS); grp.add(pk1);
+          var pk2 = new T.Mesh(pg1, pfm); pk2.rotation.x = -Math.PI / 2; pk2.position.set(tx(4), 0.085, bridges[bi] + 1.6 * KS); grp.add(pk2);
+        }
+      }
     } else if (z === 2) {
       // 바다 — 바닷가 모래줄 끝(SHORE=16)부터 바깥 지평선까지 이어지는 바다
-      var sm = makeWaterMat(rt, { fx: 0.5, fz: 0.25, scale: 0.55 / KS, opacity: 0.95 });
+      var sm = makeWaterMat(rt, { fx: 0.14, fz: 1.0, scale: 0.55 / KS, opacity: 0.95, mode: 1, ripScale: 0.10 });
       var SEAW = 760, SEALEN = 560;
       var sg = new T.PlaneGeometry(SEAW, SEALEN);
       var sea = new T.Mesh(sg, sm); sea.rotation.x = -Math.PI / 2; sea.position.set(0, 0.05, SHORE + SEALEN / 2);
       rt.zoneRes.push(sg); grp.add(sea);
-      var fm2 = new T.MeshBasicMaterial({ map: foamTex(rt), transparent: true, opacity: 0.62, depthWrite: false });
-      fm2.map = fm2.map.clone(); fm2.map.wrapS = fm2.map.wrapT = T.RepeatWrapping; fm2.map.repeat.set(22 * SEAW / 60, 1.6); fm2.map.needsUpdate = true;
+      var fm2 = new T.MeshBasicMaterial({ map: foamTex(rt).clone(), transparent: true, opacity: 0.62, depthWrite: false });
+      fm2.map.wrapS = fm2.map.wrapT = T.RepeatWrapping; fm2.map.repeat.set(22 * SEAW / 60, 1.6); fm2.map.needsUpdate = true;
       rt.zoneRes.push(fm2); rt.zoneRes.push(fm2.map);
       rt.foamMats = rt.foamMats || [];
       rt.foamMats.push({ mat: fm2, sx: -0.06, sy: 0 });
       var fg2 = new T.PlaneGeometry(SEAW, 1.5 * KS);
       rt.zoneRes.push(fg2);
       var shore = new T.Mesh(fg2, fm2); shore.rotation.x = -Math.PI / 2; shore.position.set(0, 0.08, SHORE + 0.05); grp.add(shore);
+      // 해변으로 밀려오는 두 번째 포말 띠 — 더 넓고 옅게
+      var fm3 = new T.MeshBasicMaterial({ map: foamTex(rt).clone(), transparent: true, opacity: 0.34, depthWrite: false });
+      fm3.map.wrapS = fm3.map.wrapT = T.RepeatWrapping; fm3.map.repeat.set(16 * SEAW / 60, 1); fm3.map.needsUpdate = true;
+      rt.zoneRes.push(fm3, fm3.map);
+      rt.foamMats.push({ mat: fm3, sx: 0.028, sy: 0.02 });
+      var fg3 = new T.PlaneGeometry(SEAW, 2.8 * KS);
+      rt.zoneRes.push(fg3);
+      var shore2 = new T.Mesh(fg3, fm3); shore2.rotation.x = -Math.PI / 2; shore2.position.set(0, 0.072, SHORE + 1.5 * KS); grp.add(shore2);
     }
   }
 
@@ -4231,7 +4542,12 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       bl.rotation.z = -k * 2.094; rotor.add(bl);
     }
     rotor.rotation.z = (sd % 9) * 0.35;
-    rt.spinners.push({ obj: rotor, speed: 1.4 + (sd % 5) * 0.09 });
+    rt.spinners.push({ obj: rotor, speed: 1.4 + (sd % 5) * 0.09, gen: true });
+    // ⚡ 오버클럭 전기 테두리 — 평소엔 꺼져 있고, 켜면 노랗게 빛난다
+    var gm = new T.MeshBasicMaterial({ color: 0xffc23a, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false });
+    rt.zoneRes.push(gm); rt.genGlowMats.push(gm);
+    var ringT = new T.TorusGeometry(0.24 * s, 0.032 * s, 6, 18); rt.zoneRes.push(ringT);
+    var ring = new T.Mesh(ringT, gm); ring.position.set(0, 0.16 + poleH + 0.06, 0.22); g.add(ring);
   }
 
   function bDam(rt, g, b, i, sd) {
@@ -4356,7 +4672,12 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
         bl.position.set(Math.sin(k * 1.5708) * 0.2, Math.cos(k * 1.5708) * 0.2, 0);
         bl.rotation.z = -k * 1.5708; wheel.add(bl);
       }
-      rt.spinners.push({ obj: wheel, speed: 1.0 + s * 0.3 });
+      rt.spinners.push({ obj: wheel, speed: 1.0 + s * 0.3, gen: true });
+      // ⚡ 오버클럭 전기 테두리
+      var gm = new T.MeshBasicMaterial({ color: 0x59e0ff, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false });
+      rt.zoneRes.push(gm); rt.genGlowMats.push(gm);
+      var ringT = new T.TorusGeometry(0.34, 0.036, 6, 18); rt.zoneRes.push(ringT);
+      var ring = new T.Mesh(ringT, gm); ring.position.set(x, 0.28, 0.58); g.add(ring);
     }
   }
 
@@ -4639,7 +4960,7 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       npc.grp.scale.setScalar(0.92 + rnd() * 0.14);
       world.add(npc.grp);
       npc.cx = tx(bl.c); npc.cz = tz(bl.r); npc.L = (SLAB + YARD) / 4; npc.p = rnd() * 8 * npc.L; npc.dir = rnd() < 0.5 ? 1 : -1;   // 인도 한가운데(2.39)
-      npc.speed = (0.72 + rnd() * 0.5) * 1.4; npc.y = slabH(rt, bl.r, bl.c, bl.i);   // 사람 크기는 그대로, 넓어진 블록에 맞춰 발걸음만 조금 빠르게
+      npc.speed = (0.72 + rnd() * 0.5) * 0.85; npc.y = slabH(rt, bl.r, bl.c, bl.i);   // 2026-12-26g: 행인이 너무 빨라 천천히(26e의 약 60%)로
       rt.npcs.push(npc);
     }
   }
@@ -4652,13 +4973,14 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
     return [cx - L, cz + L - t, 0, -1];
   }
   function updateNPCs(rt, dt) {
+    var bst = rt.ocOn ? 1.45 : 1;   // ⚡ 오버클럭 — 행인들도 빨라지지만 과하진 않게 (크기·수는 그대로)
     for (var k = 0; k < rt.npcs.length; k++) {
       var n = rt.npcs[k];
-      n.p += n.speed * dt * n.dir;
+      n.p += n.speed * bst * dt * n.dir;
       var sp = squarePoint(n.cx, n.cz, n.L, n.p);
       n.grp.position.set(sp[0], n.y, sp[1]);
       n.grp.rotation.y = Math.atan2(sp[2] * n.dir, sp[3] * n.dir);
-      var ph = rt.t * (5.0 + n.speed * 1.6) + k, sw = Math.sin(ph) * 0.62;
+      var ph = rt.t * (5.0 + n.speed * bst * 1.6) + k, sw = Math.sin(ph) * 0.62;
       n.legL.rotation.x = sw; n.legR.rotation.x = -sw;
       n.armL.rotation.x = -sw * 0.8; n.armR.rotation.x = sw * 0.8;
       n.pivot.position.y = Math.abs(Math.sin(ph)) * 0.035;
@@ -4718,17 +5040,18 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       var e = edges[Math.floor(rnd() * edges.length)];
       var car = makeCarMesh(rt, colors[k % colors.length], false);
       world.add(car.grp);
-      rt.cars.push({ from: e[0], to: e[1], t: rnd(), speed: (1.6 + rnd() * 1.3) * 1.35, mesh: car.grp, wheels: car.wheels, rot: 0 });
+      rt.cars.push({ from: e[0], to: e[1], t: rnd(), speed: (1.6 + rnd() * 1.3) * 0.8, mesh: car.grp, wheels: car.wheels, rot: 0 });   // 2026-12-26g: 차도 천천히(26e의 약 60%)
     }
   }
   function updateCars(rt, dt) {
     var nodes = rt.roadNodes; if (!nodes) return;
+    var bst = rt.ocOn ? 1.45 : 1;   // ⚡ 오버클럭 — 자동차도 빨라지지만 과하진 않게 (크기·수는 그대로)
     for (var k = 0; k < rt.cars.length; k++) {
       var c = rt.cars[k];
       var f = c.from, tt = c.to;
       var fx = bx(f % 9), fz = bz(Math.floor(f / 9)), tx1 = bx(tt % 9), tz1 = bz(Math.floor(tt / 9));
       var dx = tx1 - fx, dz = tz1 - fz, len = Math.hypot(dx, dz) || 1;
-      c.t += c.speed * dt / len;
+      c.t += c.speed * bst * dt / len;
       if (c.t >= 1) {
         var nb = nodes[tt], opts = nb.filter(function (n) { return n !== f; });
         if (!opts.length) opts = [f];
@@ -4745,17 +5068,18 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       var target = Math.atan2(ux, uz);
       c.rot += angDiff(c.rot, target) * Math.min(1, dt * 9);
       c.mesh.rotation.y = c.rot;
-      for (var w = 0; w < c.wheels.length; w++) c.wheels[w].rotation.x += c.speed * dt / 0.16;
+      for (var w = 0; w < c.wheels.length; w++) c.wheels[w].rotation.x += c.speed * bst * dt / 0.16;
     }
   }
 
   function updateFountains(rt) {
+    var spd = rt.ocOn ? 0.82 : 0.55, hk = rt.ocOn ? 1.16 : 1.0;   // ⚡ 오버클럭 — 분수 물줄기가 더 활기차게
     for (var k = 0; k < rt.fountains.length; k++) {
       var f = rt.fountains[k];
       for (var i = 0; i < f.N; i++) {
-        var t = (rt.t * 0.55 + i / f.N) % 1, ang = i * 2.39996, rad = 0.05 + 0.44 * t;
+        var t = (rt.t * spd + i / f.N) % 1, ang = i * 2.39996, rad = 0.05 + 0.44 * t;
         f.pos[i * 3] = Math.sin(ang) * rad;
-        f.pos[i * 3 + 1] = 1.02 + 1.05 * Math.sin(t * Math.PI) + 0.25 * t;
+        f.pos[i * 3 + 1] = 1.02 + 1.05 * hk * Math.sin(t * Math.PI) + 0.25 * t;
         f.pos[i * 3 + 2] = Math.cos(ang) * rad;
       }
       f.geo.attributes.position.needsUpdate = true;
@@ -4972,6 +5296,7 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
     rt.zoneRes = []; rt.matCache = {}; rt.geoCache = {}; rt.mats = {}; rt.signMats = [];
     rt.lamps = []; rt.spinners = []; rt.npcs = []; rt.cars = []; rt.fountains = []; rt.blockers = []; rt.nearList = [];
     rt.waterMats = []; rt.beacons = []; rt.foamMats = []; rt.part = null; rt.nearIdx = -1; rt.roadNodes = null;
+    rt.genGlowMats = []; rt.festGroup = null; rt.festRes = []; rt.festPart = null; rt.festOn = false; rt.festId = ''; rt.ocOn = isOcOn(); rt.festT = 0;
     var world = new T.Group(); rt.world = world; rt.scene.add(world);
 
     rt.mats.win = new T.MeshStandardMaterial({ color: '#9cc8e8', roughness: 0.25, metalness: 0.15, emissive: 0xffc46b, emissiveIntensity: 0.05 });
@@ -5043,6 +5368,8 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
     rt.pcar.grp.visible = rt.mode === 'drive';
     rt.scene.add(rt.pcar.grp);
     applyAtmosphere(rt);
+    rt.ocOn = isOcOn();
+    if (isFestActive()) makeFestival(rt);   // 🎪 축제 중이면 등불·꽃가루도 함께
     return world;
   }
 
@@ -5050,6 +5377,7 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
     for (var i = 0; i < arr.length; i++) { try { if (arr[i] && arr[i].dispose) arr[i].dispose(); } catch (e) { } }
   }
   function disposeZone(rt) {
+    disposeFestival(rt);
     if (rt.pcar && rt.pcar.grp) { rt.scene.remove(rt.pcar.grp); rt.pcar = null; }
     if (rt.world) { rt.scene.remove(rt.world); rt.world = null; }
     disposeList(rt.zoneRes);
@@ -5057,6 +5385,7 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
     rt.lamps = []; rt.spinners = []; rt.npcs = []; rt.cars = []; rt.fountains = []; rt.blockers = []; rt.nearList = [];
     if (rt.outerH) rt.outerH = null;
     rt.waterMats = []; rt.beacons = []; rt.foamMats = []; rt.part = null; rt.nearIdx = -1; rt.roadNodes = null;
+    rt.genGlowMats = [];
   }
 
   /* ------------------------------------------------------------------ */
@@ -5152,7 +5481,7 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       var fwdX = -Math.sin(cam.yaw), fwdZ = -Math.cos(cam.yaw);
       var rightX = Math.cos(cam.yaw), rightZ = -Math.sin(cam.yaw);
       var mx = fwdX * iy + rightX * ix, mz = fwdZ * iy + rightZ * ix, ml = Math.hypot(mx, mz);
-      var moving = inMag > 0 && ml > 0.0001, sp = sprint ? 8.2 : 4.6;   // 넓어진 마을에 맞춰 보행 속도만 조금 빠르게 (사람 크기는 그대로)
+      var moving = inMag > 0 && ml > 0.0001, sp = (sprint ? 8.2 : 4.6) * (rt.ocOn ? 1.8 : 1);   // ⚡ 오버클럭이면 걷기 속도 1.8배
       if (moving) {
         mx /= ml; mz /= ml;
         var nx = pl.x + mx * sp * dt, nz = pl.z + mz * sp * dt;
@@ -5170,7 +5499,7 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       pl.speed = moving ? sp : 0;
     } else {
       var throttle = iy, steer = ix;
-      var maxV = sprint ? 14.2 : 9.8, acc = 11.5, v = pl.speed;   // 넓어진 도로에 맞춰 주행 속도만 조금 빠르게 (차 크기는 그대로)
+      var maxV = (sprint ? 14.2 : 9.8) * (rt.ocOn ? 1.8 : 1), acc = 11.5 * (rt.ocOn ? 1.55 : 1), v = pl.speed;   // ⚡ 오버클럭이면 주행 속도 1.8배
       if (throttle > 0.1) v += acc * throttle * dt;
       else if (throttle < -0.1) v += acc * 0.7 * throttle * dt;
       else v *= Math.exp(-1.7 * dt);
@@ -5270,7 +5599,7 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
     }
     if (best < 0) { rt.nearIdx = -1; rt.cardSig = ''; UI.card.classList.remove('on'); return; }
     var nn = rt.nearList[best], b = gv.S.map[nn.i];
-    var sig = nn.i + '|' + (b && b.done ? 1 : 0) + '|' + (b && b.lv || 0) + '|' + (b && b.hurt ? 1 : 0) + '|' + (b && b.endAt || 0);
+    var sig = nn.i + '|' + (b && b.done ? 1 : 0) + '|' + (b && b.lv || 0) + '|' + (b && b.hurt ? 1 : 0) + '|' + (b && b.endAt || 0) + '|' + (rt.ocOn ? 1 : 0);
     if (best === rt.nearIdx && sig === rt.cardSig) return;
     rt.nearIdx = best; rt.cardSig = sig;
     drawCard(rt, nn);
@@ -5292,7 +5621,16 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
   }
 
   function updateSpinners(rt, dt) {
-    for (var i = 0; i < rt.spinners.length; i++) rt.spinners[i].obj.rotation.z += rt.spinners[i].speed * dt;
+    var oc = rt.ocOn;
+    for (var i = 0; i < rt.spinners.length; i++) {
+      var sp = rt.spinners[i];
+      // ⚡ 오버클럭 — 발전기(풍력 날개·조력 수차)는 3.6배 빨리 돈다
+      sp.obj.rotation.z += sp.speed * dt * (oc ? (sp.gen ? 3.6 : 1) : 1);
+    }
+    // 발전기 주변 전기 테두리 빛깔
+    for (i = 0; i < (rt.genGlowMats || []).length; i++) {
+      rt.genGlowMats[i].opacity = oc ? (0.6 + 0.32 * Math.sin(rt.t * 7.5 + i * 1.7)) : 0;
+    }
     for (i = 0; i < rt.beacons.length; i++) {
       var b = rt.beacons[i]; b.grp.rotation.y += dt * 2.7; b.mat.opacity = rt.night ? 0.24 : 0;
     }
@@ -5302,7 +5640,7 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       var f = rt.foamMats[i];
       if (f.mat.map) { f.mat.map.offset.x += f.sx * dt; f.mat.map.offset.y += f.sy * dt; }
     }
-    if (rt.mats.fountWater) rt.mats.fountWater.emissiveIntensity = 0.22 + (rt.night ? 0.8 : 0) + Math.sin(rt.t * 2.2) * 0.1;
+    if (rt.mats.fountWater) rt.mats.fountWater.emissiveIntensity = 0.22 + (rt.night ? 0.8 : 0) + Math.sin(rt.t * (rt.ocOn ? 3.4 : 2.2)) * 0.1;
   }
 
   function rebuildForSeason(rt, id) {
@@ -5364,6 +5702,181 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
   }
 
   /* ------------------------------------------------------------------ */
+  /*  🎪 계절 마을 축제 — 등불 가랜드 · 계절 꽃가루/반짝임 · HUD 배지               */
+  /* ------------------------------------------------------------------ */
+  var FEST_PAL = {
+    spring: { lights: ['#ff8fbe', '#ffd1e3', '#fff0b8', '#ffb3d9'], dot: '240,180,210', partCols: ['#ffc2dd', '#ffd6e8', '#fff0f6', '#ff9ec8'], add: false, tex: 'petal' },
+    summer: { lights: ['#ffb347', '#ffe08a', '#7fe8ff', '#ffffff'], dot: '190,240,255', partCols: ['#9fe8ff', '#ffffff', '#ffe58a', '#7fd0ff'], add: true, tex: 'dot' },
+    autumn: { lights: ['#ff9a3c', '#ffc857', '#ff6b4a', '#ffe08a'], dot: '255,210,150', partCols: ['#e07a2f', '#d9532b', '#f0a93a', '#f4c04a'], add: false, tex: 'leaf' },
+    winter: { lights: ['#bfe8ff', '#ffffff', '#ffe08a', '#9fd8ff'], dot: '220,240,255', partCols: ['#ffffff', '#cfeaff', '#e8f4ff', '#ffd980'], add: true, tex: 'dot' }
+  };
+  function makeFestival(rt) {
+    if (rt.festGroup || !rt.world) return;
+    var T = rt.THREE, fi = festNow(); if (!fi) return;
+    var fp = FEST_PAL[fi.id] || FEST_PAL.spring;
+    var grp = new T.Group(); rt.world.add(grp); rt.festGroup = grp; rt.festRes = [];
+    var rnd = rngFrom(5150 + rt.zoneIdx * 31);
+    var lantPos = [], lantCol = [], polePos = [], linePts = [];
+    var c = new T.Color(), k, q;
+    var LY = 4.55, SAG = 0.55;
+    function addPole(x, z) { polePos.push([x, LY, z]); }
+    function addString(x0, z0, x1, z1, y, n) {
+      var pts = [], segs = 6;
+      for (var s = 0; s <= segs; s++) {
+        var u = s / segs;
+        pts.push([x0 + (x1 - x0) * u, y - Math.sin(u * Math.PI) * SAG, z0 + (z1 - z0) * u]);
+      }
+      for (s = 0; s < segs; s++) linePts.push(pts[s][0], pts[s][1], pts[s][2], pts[s + 1][0], pts[s + 1][1], pts[s + 1][2]);
+      var cnt = n || 6;
+      for (s = 0; s < cnt; s++) {
+        var u2 = (s + 0.5) / cnt, lx = x0 + (x1 - x0) * u2, lz = z0 + (z1 - z0) * u2;
+        lantPos.push(lx, y - Math.sin(u2 * Math.PI) * SAG - 0.18, lz);
+        lantCol.push(fp.lights[(s + Math.floor(rnd() * 4)) % fp.lights.length]);
+      }
+    }
+    // ---- 세로·가로 도로 위 등불 가랜드 (짝수 교차마다) ----
+    var kx, kz, r, cc, i, j2;
+    for (kx = 1; kx < NC; kx++) {
+      for (r = 0; r < NR; r++) {
+        if (!vPass(rt, kx, r) || ((r + kx) % 2) !== 0) continue;
+        var zr = tz(r), xl = bx(kx) - HALFW - 0.86, xr = bx(kx) + HALFW + 0.86;
+        addPole(xl, zr); addPole(xr, zr);
+        addString(xl, zr, xr, zr, LY, 6);
+      }
+    }
+    for (kz = 1; kz < NR; kz++) {
+      for (cc = 0; cc < NC; cc++) {
+        if (!hPass(rt, kz, cc) || ((cc + kz) % 2) !== 0) continue;
+        var xc = tx(cc), z0 = bz(kz) - HALFW - 0.86, z1 = bz(kz) + HALFW + 0.86;
+        addPole(xc, z0); addPole(xc, z1);
+        addString(xc, z0, xc, z1, LY, 6);
+      }
+    }
+    // ---- 1구역 다리 — 난간 위 등불 줄 + 덱 중앙 아치 ----
+    if (rt.zoneIdx === 0) {
+      for (r = 0; r < NR; r++) {
+        if (!bridgeDoneAt(rt, r)) continue;
+        var bzc = bridgeCenterZ(r), bxa = bx(4) + 0.7, bxb = bx(5) - 0.7;
+        addString(bxa, bzc - 1.24, bxb, bzc - 1.24, BRIDGE_Y + 1.95, 5);
+        addString(bxa, bzc + 1.24, bxb, bzc + 1.24, BRIDGE_Y + 1.95, 5);
+        addString(tx(4), bzc - 1.5, tx(4), bzc + 1.5, BRIDGE_Y + 2.5, 4);
+      }
+    }
+    // ---- 분수대 둘레 등불 링 ----
+    var zS = rt.zoneIdx * ZT;
+    for (j2 = 0; j2 < ZT; j2++) {
+      var b = gv.S.map[zS + j2];
+      if (!b || !b.done || b.k !== 'dfount') continue;
+      var rr = Math.floor(j2 / NC), c2 = j2 % NC, fx0 = tx(c2), fz0 = tz(rr), by0 = slabH(rt, rr, c2, zS + j2);
+      for (k = 0; k < 8; k++) {
+        var ang = k / 8 * Math.PI * 2;
+        lantPos.push(fx0 + Math.cos(ang) * 2.9, by0 + 2.15 + Math.sin(ang * 3) * 0.18, fz0 + Math.sin(ang) * 2.9);
+        lantCol.push(fp.lights[k % fp.lights.length]);
+      }
+    }
+    // ---- 등불 인스턴스 (한 번에 그린다) ----
+    var nL = lantPos.length / 3;
+    if (nL) {
+      var lg = new T.SphereGeometry(0.15, 10, 8); lg.scale(1, 1.3, 1); rt.festRes.push(lg);
+      var lm = new T.MeshBasicMaterial({ toneMapped: false }); rt.festRes.push(lm);
+      var li = new T.InstancedMesh(lg, lm, nL);
+      var m4 = new T.Matrix4(), q0 = new T.Quaternion(), sc0 = new T.Vector3(1, 1, 1), pv0 = new T.Vector3();
+      for (k = 0; k < nL; k++) {
+        pv0.set(lantPos[k * 3], lantPos[k * 3 + 1], lantPos[k * 3 + 2]);
+        m4.compose(pv0, q0, sc0); li.setMatrixAt(k, m4);
+        c.set(lantCol[k]); li.setColorAt(k, c);
+      }
+      li.instanceMatrix.needsUpdate = true; if (li.instanceColor) li.instanceColor.needsUpdate = true;
+      li.frustumCulled = false; grp.add(li);
+      // 은은한 등불 후광
+      var hg = new T.BufferGeometry();
+      hg.setAttribute('position', new T.BufferAttribute(new Float32Array(lantPos), 3));
+      var hcol = new Float32Array(nL * 3);
+      for (k = 0; k < nL; k++) { c.set(lantCol[k]); hcol[k * 3] = c.r; hcol[k * 3 + 1] = c.g; hcol[k * 3 + 2] = c.b; }
+      hg.setAttribute('color', new T.BufferAttribute(hcol, 3)); rt.festRes.push(hg);
+      var hm = new T.PointsMaterial({ map: softDotTex(rt, 'festglow', '255,220,170'), size: 1.0, transparent: true, opacity: 0.55, depthWrite: false, vertexColors: true, blending: T.AdditiveBlending, sizeAttenuation: true });
+      rt.festRes.push(hm);
+      var hpts = new T.Points(hg, hm); hpts.frustumCulled = false; grp.add(hpts);
+    }
+    // ---- 기둥 ----
+    var nP = polePos.length;
+    if (nP) {
+      var pg = new T.CylinderGeometry(0.048, 0.068, 1, 6); rt.festRes.push(pg);
+      var pm = new T.MeshStandardMaterial({ color: '#3a4050', roughness: 0.8 }); rt.festRes.push(pm);
+      var pi = new T.InstancedMesh(pg, pm, nP);
+      var m42 = new T.Matrix4(), q2 = new T.Quaternion(), sc2 = new T.Vector3(), pv2 = new T.Vector3();
+      for (k = 0; k < nP; k++) {
+        var pp = polePos[k];
+        pv2.set(pp[0], pp[1] / 2, pp[2]); sc2.set(1, pp[1], 1);
+        m42.compose(pv2, q2, sc2); pi.setMatrixAt(k, m42);
+      }
+      pi.instanceMatrix.needsUpdate = true; pi.frustumCulled = false; grp.add(pi);
+    }
+    // ---- 줄 ----
+    if (linePts.length) {
+      var wg = new T.BufferGeometry(); wg.setAttribute('position', new T.Float32BufferAttribute(linePts, 3)); rt.festRes.push(wg);
+      var wm = new T.LineBasicMaterial({ color: 0x3a3348, transparent: true, opacity: 0.85 }); rt.festRes.push(wm);
+      var wl = new T.LineSegments(wg, wm); wl.frustumCulled = false; grp.add(wl);
+    }
+    // ---- 계절 꽃가루 · 꽃잎 · 반짝임 ----
+    var N = 240, pos = new Float32Array(N * 3), col = new Float32Array(N * 3), dat = [];
+    var map = fp.tex === 'petal' ? petalTex(rt) : fp.tex === 'leaf' ? leafTex(rt) : softDotTex(rt, 'festspark', fp.dot);
+    for (k = 0; k < N; k++) {
+      pos[k * 3] = (rnd() - 0.5) * 58; pos[k * 3 + 1] = 0.8 + rnd() * 15; pos[k * 3 + 2] = (rnd() - 0.5) * 46;
+      c.set(fp.partCols[Math.floor(rnd() * fp.partCols.length)]);
+      col[k * 3] = c.r; col[k * 3 + 1] = c.g; col[k * 3 + 2] = c.b;
+      dat.push({ vy: 0.45 + rnd() * 0.75, ph: rnd() * 6.28, sw: 0.5 + rnd() * 1.0, sp: 0.6 + rnd() * 1.4 });
+    }
+    var pgeo = new T.BufferGeometry();
+    pgeo.setAttribute('position', new T.BufferAttribute(pos, 3));
+    pgeo.setAttribute('color', new T.BufferAttribute(col, 3));
+    rt.festRes.push(pgeo);
+    var pmat = new T.PointsMaterial({ map: map, size: fp.tex === 'dot' ? 0.34 : 0.4, transparent: true, opacity: 0.95, depthWrite: false, vertexColors: true, sizeAttenuation: true, alphaTest: 0.05, blending: fp.add ? T.AdditiveBlending : T.NormalBlending });
+    rt.festRes.push(pmat);
+    var pts = new T.Points(pgeo, pmat); pts.frustumCulled = false; grp.add(pts);
+    rt.festPart = { pts: pts, dat: dat, N: N };
+    rt.festOn = true; rt.festId = fi.id;
+  }
+  function updateFestParticles(rt, dt) {
+    var p = rt.festPart; if (!p) return;
+    var arr = p.pts.geometry.attributes.position.array, t = rt.t;
+    for (var i = 0; i < p.N; i++) {
+      var d = p.dat[i], k3 = i * 3;
+      arr[k3 + 1] -= d.vy * dt;
+      arr[k3] += Math.sin(t * d.sp + d.ph) * d.sw * dt * 0.7 + 0.18 * dt;
+      arr[k3 + 2] += Math.cos(t * d.sp * 0.8 + d.ph) * 0.5 * dt + 0.12 * dt;
+      if (arr[k3 + 1] < 0.5) arr[k3 + 1] = 16 + d.ph * 0.35;
+      if (arr[k3] > 29) arr[k3] = -29; else if (arr[k3] < -29) arr[k3] = 29;
+      if (arr[k3 + 2] > 23) arr[k3 + 2] = -23; else if (arr[k3 + 2] < -23) arr[k3 + 2] = 23;
+    }
+    p.pts.geometry.attributes.position.needsUpdate = true;
+  }
+  function disposeFestival(rt) {
+    if (rt.festGroup) { if (rt.world) rt.world.remove(rt.festGroup); rt.festGroup = null; }
+    disposeList(rt.festRes || []);
+    rt.festRes = []; rt.festPart = null; rt.festOn = false; rt.festId = '';
+  }
+  // ⚡ OC · 🎪 축제 — 2D 상태를 3D HUD·소품에 맞춘다 (0.2초마다)
+  function syncModeUI(rt) {
+    var oc = isOcOn(), cool = isOcCooling(), nw = Date.now();
+    rt.ocOn = oc;
+    if (UI.oc) {
+      UI.oc.classList.toggle('on', oc); UI.oc.classList.toggle('cool', cool);
+      UI.oc.textContent = cool ? '🔥 ' + Math.ceil(((gv.S.ocCoolUntil || 0) - nw) / 1000) + 's' : (oc ? '⚡ OC ' + Math.round(gv.S.ocHeat || 0) + '%' : '⚡ OC');
+      UI.oc.title = cool ? '과열 쿨다운 중 — 열기가 식으면 다시 켤 수 있어요' : oc ? '오버클럭 가동 중 — 걷기·운전 1.8× · 발전기 3.6×' : '오버클럭 켜기 — 걷기·운전 1.8× · 발전기 3.6×';
+    }
+    if (UI.root) UI.root.classList.toggle('oc', oc);
+    var fa = isFestActive();
+    if (fa && !rt.festGroup) makeFestival(rt);
+    else if (!fa && rt.festGroup) disposeFestival(rt);
+    if (UI.fest) {
+      var fi = fa ? festNow() : null;
+      if (fi) { UI.fest.classList.add('on'); UI.fest.textContent = '🎪 ' + fi.e + ' ' + fi.n + ' 진행 중 · ' + fmtLeft(fi.leftMs); }
+      else { UI.fest.classList.remove('on'); UI.fest.textContent = ''; }
+    }
+  }
+
+  /* ------------------------------------------------------------------ */
   /*  프레임 루프                                                          */
   /* ------------------------------------------------------------------ */
   function frame(now) {
@@ -5373,12 +5886,16 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
     var cs = curSeason();
     if (cs && cs.id !== RT.seasonId) rebuildForSeason(RT, cs.id);
     if (!RT) return;
+    RT.ocOn = isOcOn();
     var sn = !!gv.S.night;
     if (sn !== RT.night) { RT.night = sn; applyAtmosphere(RT); updateDayUI(RT); }
     updatePlayer(RT, dt);
     updateNPCs(RT, dt); updateCars(RT, dt);
     updateFountains(RT); updateParticles(RT, dt);
     updateSpinners(RT, dt); updatePulses(RT, dt); updateFoam(RT, dt);
+    updateFestParticles(RT, dt);
+    RT.syncT = (RT.syncT || 0) - dt;
+    if (RT.syncT <= 0) { RT.syncT = 0.2; syncModeUI(RT); }
     for (var i = 0; i < RT.waterMats.length; i++) RT.waterMats[i].uniforms.uTime.value = RT.t;
     updateLampPool(RT, dt); updateCard(RT, dt);
     var cam = RT.camera.position;
@@ -5451,6 +5968,8 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       '    <button class="g3pill" data-z="2">🏖️ 바닷가</button>',
       '  </div>',
       '  <div id="gv3dRight">',
+      '    <div id="gv3dFest" class="g3pill"></div>',
+      '    <button id="gv3dOc" class="g3pill" title="오버클럭 — 걷기·운전 1.8× · 발전기 3.6×">⚡ OC</button>',
       '    <div id="gv3dSeason" class="g3seg"></div>',
       '    <button id="gv3dDay" class="g3pill">🌙 야경</button>',
       '    <div id="gv3dMode" class="g3seg">',
@@ -5470,6 +5989,7 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       root: el, canvas: el.querySelector('#gv3dCv'), top: el.querySelector('#gv3dTop'),
       back: el.querySelector('#gv3dBack'), zones: el.querySelector('#gv3dZones'),
       season: el.querySelector('#gv3dSeason'), day: el.querySelector('#gv3dDay'), mode: el.querySelector('#gv3dMode'),
+      oc: el.querySelector('#gv3dOc'), fest: el.querySelector('#gv3dFest'),
       card: el.querySelector('#gv3dCard'), cardIc: el.querySelector('#gv3dCard .ic'), cardNm: el.querySelector('#gv3dCard .nm'),
       cardLv: el.querySelector('#gv3dCard .lv'), cardTx: el.querySelector('#gv3dCard small'),
       joy: el.querySelector('#gv3dJoy'), joyKnob: el.querySelector('#gv3dJoy i'),
@@ -5488,6 +6008,10 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
     UI.season.addEventListener('click', function (e) {
       var b = e.target.closest('button[data-s]'); if (!b || gv.S.mode !== 'sandbox') return;
       gv.S.seasonIdx = +b.dataset.s; gv.S.seasonAt = Date.now(); save(); renderAll(); SND.click();
+    });
+    UI.oc.addEventListener('click', function () {
+      gvToggleOc();
+      if (RT) { RT.ocOn = isOcOn(); syncModeUI(RT); }
     });
     setupJoystick();
   }
@@ -5718,7 +6242,7 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
         if (seq !== openSeq) { RT = rt; close(); return; }
         RT = rt;
         hideLoading(); opening = false;
-        updateZoneUI(RT); updateSeasonUI(RT); updateDayUI(RT);
+        updateZoneUI(RT); updateSeasonUI(RT); updateDayUI(RT); syncModeUI(RT);
       } catch (e) {
         console.warn('[gv3d] 생성 실패', e); opening = false; showError(e);
       }
@@ -5763,7 +6287,8 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
     isOpen: function () { return !!RT; },
     toggle: function () { if (RT) close(); else open(); },
     get rt() { return RT; },
-    switchZone: switchZone, setMode: setMode, toggleNight: toggleNight
+    switchZone: switchZone, setMode: setMode, toggleNight: toggleNight,
+    toggleOc: function () { gvToggleOc(); if (RT) { RT.ocOn = isOcOn(); syncModeUI(RT); } }
   };
   var b3d = document.getElementById('b3d');
   if (b3d) b3d.addEventListener('click', function (e) {
@@ -5779,7 +6304,7 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
 /* 홈 화면에 추가(설치) 지원 — 실패해도 게임에는 영향 없음 */
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js?v=9', { updateViaCache: 'none' }).then(reg => {
+    navigator.serviceWorker.register('sw.js?v=10', { updateViaCache: 'none' }).then(reg => {
       try { reg.update(); } catch (e) { }
     }).catch(() => { });
   });
