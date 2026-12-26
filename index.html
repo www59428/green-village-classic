@@ -3112,7 +3112,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { sav
    2분마다 자기 파일을 캐시 없이 다시 받아 BUILD 를 견준다. 기록은 localStorage 라 안 날아간다.
    ⚠ 창(M)이 열려 있으면 기다린다 — 노동·퀴즈 중에 끊으면 하던 것이 사라진다.
    ⚠ 고칠 때마다 BUILD 를 올릴 것. 안 올리면 아무도 새로고침하지 않는다. */
-const BUILD = 'classic-2026-12-26e';
+const BUILD = 'classic-2026-12-26f';
 let newBuild = false;
 function checkBuild() {
   if (newBuild || wiping) return;
@@ -3164,7 +3164,7 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
 </script>
 <script id="gv3dScript">
 /* =====================================================================
-   🚶 3D 산책 · 드라이브 — 마을건설단 (classic-2026-12-26a)
+   🚶 3D 산책 · 드라이브 — 마을건설단 (classic-2026-12-26f)
    ---------------------------------------------------------------------
    · Three.js r160 (CDN → 페이지 내장 사본 → 안내 문구 순서로 폴백)
    · 마을의 실제 세이브(S)를 읽어 고른 구역의 타일·건물·소품을 그대로 3D로 짓는다.
@@ -3232,8 +3232,10 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
   var BSC = KS;                                       // 건물·소품 배율 — 넓어진 땅에서 건물이 작거나 떠 보이지 않게 함께 1.6배
   var TSC = 1.4;                                      // 나무 배율
   var SHORE = tz(NR - 2) + HALF;                      // 16 — 바닷가 모래줄 끝(바다 시작선)
-  var BRIDGE_Y = 0.8;                                 // 다리 덱 높이 (0.5 × 1.6)
-  var BRIDGE_HW = 0.92 * KS;                          // 1.472 — 다리 위를 걸을 수 있는 반폭
+  var BRIDGE_Y = 0.8;                                 // 다리 덱 아스팔트 윗면 높이 (도로 0.04 위, 로컬 0.50 × 1.6)
+  var BRIDGE_HW = ROADW / 2;                          // 1.36 — 다리 통행 반폭 = 도로 반폭 (난간 안쪽과 맞물린다)
+  var BRIDGE_RAMP = 2.2;                              // 경사로 수평 길이 — 강가 도로 위로 2.2유닛 오르내린다
+  var BRIDGE_ZOFF = 4;                                // 다리 덱 중심 = 타일 남쪽 가로 도로 경계 (bz(r+1) = 타일 중심 +4)
   var BOUND_X = NC * TS / 2 + 3.2, BOUND_Z = NR * TS / 2 + 3.2;   // 35.2 / 27.2 — 걸을 수 있는 바깥 한계
   var FOGK = 1.45;                                    // 안개 거리 배율 — 넓어진 마을에 맞춰 지평선 안개를 멀리
 
@@ -3783,39 +3785,43 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
     var b = gv.S.map[r * NC + 4];
     return !!(b && b.k === 'bridge' && b.done);
   }
-  function bridgeStripWalkable(rt, r, fz, kx) {   // 다리 좌우 진입로(도로 띠) — 다리 덱과 육지 블록을 이어 준다
-    return (kx === 4 || kx === 5) && Math.abs(fz) <= BRIDGE_HW && bridgeDoneAt(rt, r);
+  function bridgeCenterZ(r) { return bz(r + 1); }   // r번째 강 타일의 다리가 놓이는 가로 도로 중심선 (타일 남쪽 경계)
+  function bridgeDeckYAt(rt, x, z) {                // 다리 덱·경사로 위면 그 높이를, 아니면 -1을 돌려준다
+    if (rt.zoneIdx !== 0) return -1;
+    var X0 = bx(4), X1 = bx(5);                      // 강 폭 0..8
+    if (x < X0 - BRIDGE_RAMP || x > X1 + BRIDGE_RAMP) return -1;
+    for (var r = 0; r < NR; r++) {
+      if (!bridgeDoneAt(rt, r)) continue;
+      if (Math.abs(z - bridgeCenterZ(r)) > BRIDGE_HW) continue;
+      if (x < X0) return lerp(0.04, BRIDGE_Y, clamp((x - (X0 - BRIDGE_RAMP)) / BRIDGE_RAMP, 0, 1));
+      if (x > X1) return lerp(0.04, BRIDGE_Y, clamp((X1 + BRIDGE_RAMP - x) / BRIDGE_RAMP, 0, 1));
+      return BRIDGE_Y;
+    }
+    return -1;
   }
   function groundYAt(rt, x, z) {
+    var by = bridgeDeckYAt(rt, x, z);
+    if (by >= 0) return by;
     var t = tileAt(rt, x, z);
     if (!t) return 0.02;
     var inX = Math.abs(t.fx) <= EDGE, inZ = Math.abs(t.fz) <= EDGE;
     var tr = terr(t.i);
     if (inX && inZ) {
-      if (tr === 'river') return bridgeDoneAt(rt, t.r) ? BRIDGE_Y : 0.04;
+      if (tr === 'river') return 0.04;
       if (tr === 'mount' || tr === 'sea') return 0.05;
       return slabH(rt, t.r, t.c, t.i);
-    }
-    // 다리 덱 가장자리(강 타일 안쪽 띠) — 덱 높이
-    if (tr === 'river' && Math.abs(t.fz) <= BRIDGE_HW && bridgeDoneAt(rt, t.r)) return BRIDGE_Y;
-    // 육지 블록 가장자리 ↔ 다리 덱 사이 경사로 높이 (강 쪽 띠에서만)
-    if (rt.zoneIdx === 0 && Math.abs(t.fz) <= BRIDGE_HW && bridgeDoneAt(rt, t.r) &&
-        ((t.c === 3 && t.fx > EDGE) || (t.c === 5 && t.fx < -EDGE))) {
-      var sd = (t.c === 3 ? (t.fx - EDGE) : (-EDGE - t.fx)) / (HALF - EDGE);
-      return lerp(H0, BRIDGE_Y, clamp(sd, 0, 1));
     }
     return 0.04;
   }
   function walkableAt(rt, x, z) {
     if (x < -BOUND_X || x > BOUND_X || z < -BOUND_Z || z > BOUND_Z) return false;
+    if (bridgeDeckYAt(rt, x, z) >= 0) return true;   // 다리 덱·경사로는 강 위라도 걸어간다
     var t = tileAt(rt, x, z);
     if (!t) return !(rt.zoneIdx === 2 && z >= SHORE);   // 3구역 바깥 바다 쪽은 못 걸어간다
     var i = t.i, tr = terr(i);
     var inX = Math.abs(t.fx) <= EDGE, inZ = Math.abs(t.fz) <= EDGE;
     if (inX && inZ) {
-      if (tr === 'river') {
-        return bridgeDoneAt(rt, t.r) && Math.abs(t.fz) <= BRIDGE_HW;
-      }
+      if (tr === 'river') return false;
       if (tr === 'mount' || tr === 'sea') return false;
       var bl = rt.blockers;
       for (var q = 0; q < bl.length; q++) { var dx = x - bl[q].x, dz = z - bl[q].z; if (dx * dx + dz * dz < bl[q].r * bl[q].r) return false; }
@@ -3826,7 +3832,7 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       var kx0 = t.fx < 0 ? t.c : t.c + 1, kz0 = t.fz < 0 ? t.r : t.r + 1;
       return vPass(rt, kx0, t.r) || hPass(rt, kz0, t.c);
     }
-    if (!inX) { var kxv = t.fx < 0 ? t.c : t.c + 1; if (!vPass(rt, kxv, t.r) && !bridgeStripWalkable(rt, t.r, t.fz, kxv)) return false; }
+    if (!inX) { var kxv = t.fx < 0 ? t.c : t.c + 1; if (!vPass(rt, kxv, t.r)) return false; }
     if (!inZ) { if (!hPass(rt, t.fz < 0 ? t.r : t.r + 1, t.c)) return false; }
     return true;
   }
@@ -4249,30 +4255,56 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
 
   function bBridge(rt, g, b, i, sd) {
     var T = rt.THREE;
-    var stone = mat(rt, '#cfc7b6'), stoneD = mat(rt, '#a89f8c'), wood = mat(rt, '#a9743f'), asphalt = mat(rt, '#4a4f59');
-    // 교각 위 다리 덱 — 강을 가로질러 x 방향으로 (폭 1.8)
-    addBox(rt, g, 5.0, 0.16, 1.8, 0, 0.42, 0, stone);
-    addBox(rt, g, 5.0, 0.03, 1.5, 0, 0.515, 0, asphalt, { shadow: false });
-    for (var d = -1; d <= 1; d++) addBox(rt, g, 0.5, 0.02, 0.07, d * 1.5, 0.535, 0, mat(rt, '#f2e2a6'), { shadow: false });
-    // 난간 양쪽
-    for (var zz = -1; zz <= 1; zz += 2) {
-      addBox(rt, g, 5.0, 0.07, 0.09, 0, 0.86, zz * 0.86, stoneD);
-      for (var p = -2; p <= 2; p++) addBox(rt, g, 0.12, 0.34, 0.12, p * 1.2, 0.68, zz * 0.86, stone);
+    var stone = mat(rt, '#cfc7b6'), stoneD = mat(rt, '#a89f8c'), asphalt = mat(rt, '#4a4f59');
+    var dashM = mat(rt, '#f2e2a6', { roughness: 0.8 }), edgeM = mat(rt, '#8f96a3', { roughness: 0.8 });
+    // 다리는 타일 남쪽 가로 도로 경계(bz(r+1) = 타일 중심 +4유닛)에 놓인다 — 도로를 그대로 이어 받는다
+    var ZB = BRIDGE_ZOFF / KS;                      // 2.5 (로컬)
+    var RAMP = BRIDGE_RAMP / KS;                    // 1.375 (로컬) — 경사로 수평 길이
+    var RAILZ = 0.86;                               // 난간·옹벽 중심(로컬) = 도로 가장자리 1.376유닛
+    var ZTOP = BRIDGE_Y / KS;                       // 0.5 (로컬) — 덱 아스팔트 윗면
+    var Y0 = 0.04 / KS;                             // 0.025 (로컬) — 도로 높이
+    // 1) 덱 — 강 폭 8유닛(로컬 −2.5..2.5)을 꽉 채우고 윗면이 정확히 BRIDGE_Y
+    addBox(rt, g, 5.0, 0.16, 1.8, 0, ZTOP - 0.10, ZB, stone);
+    addBox(rt, g, 5.0, 0.02, 1.7, 0, ZTOP - 0.01, ZB, asphalt, { shadow: false });
+    // 중앙 노란 점선 — 도로 차선과 같은 리듬(1.5유닛 주기 · 0.8유닛 길이 · 0.22유닛 폭)
+    for (var d = 0; d < 5; d++) addBox(rt, g, 0.5, 0.008, 0.1375, -2.03125 + d * 0.9375, ZTOP + 0.004, ZB, dashM, { shadow: false });
+    // 도로 가장자리 흰 선
+    for (var zz = -1; zz <= 1; zz += 2) addBox(rt, g, 5.0, 0.008, 0.05, 0, ZTOP + 0.004, ZB + zz * 0.80, edgeM, { shadow: false });
+    // 2) 양쪽 강가 교각(아부트먼트) — 덱 밑에서 강변을 받친다
+    addBox(rt, g, 0.36, ZTOP - 0.02, 1.76, -2.32, (ZTOP - 0.02) / 2, ZB, stoneD);
+    addBox(rt, g, 0.36, ZTOP - 0.02, 1.76, 2.32, (ZTOP - 0.02) / 2, ZB, stoneD);
+    // 3) 난간 — 도로 가장자리 선 위로, 북·남 양쪽
+    for (zz = -1; zz <= 1; zz += 2) {
+      var rz = ZB + zz * RAILZ;
+      addBox(rt, g, 5.0, 0.07, 0.08, 0, 0.86, rz, stoneD);
+      for (var p = -2; p <= 2; p++) addBox(rt, g, 0.12, 0.36, 0.10, p * 1.2, 0.68, rz, stone);
     }
-    // 아치 2겹
+    // 4) 아치 2겹
     var archG = geo(rt, 'arch:2.3', function (TT) { return new TT.TorusGeometry(2.3, 0.16, 7, 22, Math.PI); });
     for (zz = -1; zz <= 1; zz += 2) {
-      var arch = new T.Mesh(archG, stoneD); arch.position.set(0, 0.02, zz * 0.62); arch.scale.y = 0.16; arch.castShadow = true; g.add(arch);
+      var arch = new T.Mesh(archG, stoneD); arch.position.set(0, 0.02, ZB + zz * 0.62); arch.scale.y = 0.16; arch.castShadow = true; g.add(arch);
     }
-    // 양 끝 경사로 (다리 덱 끝 2.5 → 육지 블록 가장자리 3.35, 높이 0.53 → H0/BSC 0.0875)
-    var r1 = addBox(rt, g, 0.96, 0.1, 1.8, -2.925, 0.264, 0, stone); r1.rotation.z = 0.479;
-    var r2 = addBox(rt, g, 0.96, 0.1, 1.8, 2.925, 0.264, 0, stone); r2.rotation.z = -0.479;
-    // 등불 기둥 4개
+    // 5) 양 끝 경사로 — 강가 도로 위로 2.2유닛. 바닥끝은 도로 높이(0.04), 덱끝은 덱 높이(0.8)에 정확히 맞춘다
+    var th = Math.atan2(ZTOP - Y0, RAMP), Ls = Math.sqrt(RAMP * RAMP + (ZTOP - Y0) * (ZTOP - Y0));
+    for (var sgn = -1; sgn <= 1; sgn += 2) {         // sgn −1 = 서쪽, +1 = 동쪽
+      var mx = sgn * (2.5 + RAMP / 2), my = (Y0 + ZTOP) / 2, sz = -sgn * th;
+      var nx = sgn * Math.sin(th), ny = Math.cos(th);   // 경사면 위쪽 법선
+      var rb = addBox(rt, g, Ls, 0.16, 1.8, mx - nx * 0.08, my - ny * 0.08, ZB, stone); rb.rotation.z = sz;
+      var rp = addBox(rt, g, Ls, 0.02, 1.7, mx - nx * 0.004, my - ny * 0.004, ZB, asphalt, { shadow: false }); rp.rotation.z = sz;
+      var rd = addBox(rt, g, 0.5, 0.008, 0.1375, mx + nx * 0.010, my + ny * 0.010, ZB, dashM, { shadow: false }); rd.rotation.z = sz;
+      // 경사로 양옆 낮은 옹벽 + 도로에 닿는 끝 기둥 — 덱 난간으로 이어진다
+      for (zz = -1; zz <= 1; zz += 2) {
+        var pw = addBox(rt, g, Ls, 0.2, 0.08, mx + nx * 0.10, my + ny * 0.10, ZB + zz * RAILZ, stone); pw.rotation.z = sz;
+        addBox(rt, g, 0.16, 0.30, 0.14, sgn * (2.5 + RAMP), 0.15, ZB + zz * RAILZ, stoneD);
+      }
+    }
+    // 6) 등불 기둥 4개 — 덱 양 끝 난간 위
     for (var q = -1; q <= 1; q += 2) for (zz = -1; zz <= 1; zz += 2) {
-      addCyl(rt, g, 0.04, 0.05, 0.85, q * 2.15, 1.3, zz * 0.82, mat(rt, '#3d4450'), { seg: 8 });
-      addSph(rt, g, 0.1, q * 2.15, 1.78, zz * 0.82, rt.mats.bulb, { shadow: false });
-      halo(rt, g, q * 2.15, 1.78, zz * 0.82, 1.9);
-      rt.lamps.push({ x: g.position.x + q * 2.15 * BSC, y: g.position.y + 1.78 * BSC, z: g.position.z + zz * 0.82 * BSC, color: 0xffcc80, power: 0.7 });
+      var lz = ZB + zz * RAILZ;
+      addCyl(rt, g, 0.04, 0.05, 0.85, q * 2.15, 1.3, lz, mat(rt, '#3d4450'), { seg: 8 });
+      addSph(rt, g, 0.1, q * 2.15, 1.78, lz, rt.mats.bulb, { shadow: false });
+      halo(rt, g, q * 2.15, 1.78, lz, 1.9);
+      rt.lamps.push({ x: g.position.x + q * 2.15 * BSC, y: g.position.y + 1.78 * BSC, z: g.position.z + lz * BSC, color: 0xffcc80, power: 0.7 });
     }
   }
 
@@ -4450,7 +4482,7 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
     fn(rt, g, b, i, sd);
     if (k === 'wind') rt.blockers.push({ x: x, z: z, r: 0.5 * BSC });
     else if (k !== 'bridge' && k !== 'dam' && k !== 'tunnel' && k !== 'seawall' && k !== 'tidal') rt.blockers.push({ x: x, z: z, r: 1.32 * BSC });
-    rt.nearList.push({ i: i, k: k, x: x, z: z, lv: gv.lvOf(b) || 1, done: true, hurt: !!b.hurt });
+    rt.nearList.push({ i: i, k: k, x: x, z: k === 'bridge' ? bridgeCenterZ(r) : z, lv: gv.lvOf(b) || 1, done: true, hurt: !!b.hurt });
   }
 
   /* ------------------------------------------------------------------ */
@@ -5747,7 +5779,7 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
 /* 홈 화면에 추가(설치) 지원 — 실패해도 게임에는 영향 없음 */
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js?v=8', { updateViaCache: 'none' }).then(reg => {
+    navigator.serviceWorker.register('sw.js?v=9', { updateViaCache: 'none' }).then(reg => {
       try { reg.update(); } catch (e) { }
     }).catch(() => { });
   });
