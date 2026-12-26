@@ -3628,6 +3628,12 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
           g.beginPath(); g.ellipse(x0 + TS * GPX / 2, z0 + TS * GPX / 2, 46 * PXS, 34 * PXS, 0, 0, Math.PI * 2); g.stroke();
         }
       }
+      if (z === 2) { // 모래줄 바깥 여백도 모래빛으로 이어 준다 — 바깥 지형 해변(sstep 시작 7.36)과 이음매 없게
+        var mz0 = Z(SHORE - 5.4 * KS), mz1 = Z(SHORE);
+        g.fillStyle = P.sand; g.fillRect(0, mz0, DRAW_W, mz1 - mz0);
+        var rndm = rngFrom(913 + z);
+        for (var qm = 0; qm < 900; qm++) { g.fillStyle = qm % 2 ? 'rgba(255,255,255,.26)' : 'rgba(170,140,95,.22)'; g.fillRect(rndm() * DRAW_W, mz0 + rndm() * (mz1 - mz0), 2 * PXS, 2 * PXS); }
+      }
       if (z === 2) { // 물가 젖은 모래
         var wz = Z(SHORE);
         var grd = g.createLinearGradient(0, wz - 40 * PXS, 0, wz);
@@ -3803,7 +3809,7 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
   function walkableAt(rt, x, z) {
     if (x < -BOUND_X || x > BOUND_X || z < -BOUND_Z || z > BOUND_Z) return false;
     var t = tileAt(rt, x, z);
-    if (!t) return true;
+    if (!t) return !(rt.zoneIdx === 2 && z >= SHORE);   // 3구역 바깥 바다 쪽은 못 걸어간다
     var i = t.i, tr = terr(i);
     var inX = Math.abs(t.fx) <= EDGE, inZ = Math.abs(t.fz) <= EDGE;
     if (inX && inZ) {
