@@ -3112,7 +3112,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { sav
    2분마다 자기 파일을 캐시 없이 다시 받아 BUILD 를 견준다. 기록은 localStorage 라 안 날아간다.
    ⚠ 창(M)이 열려 있으면 기다린다 — 노동·퀴즈 중에 끊으면 하던 것이 사라진다.
    ⚠ 고칠 때마다 BUILD 를 올릴 것. 안 올리면 아무도 새로고침하지 않는다. */
-const BUILD = 'classic-2026-12-26b';
+const BUILD = 'classic-2026-12-26c';
 let newBuild = false;
 function checkBuild() {
   if (newBuild || wiping) return;
@@ -5181,7 +5181,7 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       '</div>',
       '<div id="gv3dCard"><div class="ic">🏠</div><div class="tx"><b><span class="nm">주택</span><span class="lv">Lv.1</span></b><small></small></div></div>',
       '<div id="gv3dJoy"><i></i></div>',
-      '<div id="gv3dHints">WASD 이동 · 드래그 회전 · Q/E 회전 · 휠 확대 · Shift 달리기 · Space 점프/경적 · Esc 나가기</div>',
+      '<div id="gv3dHints">WASD 이동 · 좌/우클릭 드래그 회전 · Q/E 회전 · 휠 확대 · Shift 달리기 · Space 점프/경적 · Esc 나가기</div>',
       '<div id="gv3dLoading"><div class="sp"></div><b>🌿 3D 마을을 짓는 중…</b><small>잠깐만 기다려 줘</small></div>',
       '<div id="gv3dErr"><div class="em">😥</div><b></b><small></small><div class="row"><button class="g3pill" id="gv3dRetry">🔄 다시 시도</button><button class="g3pill" id="gv3dErrBack">🔙 마을로</button></div></div>'
     ].join('\n');
@@ -5197,6 +5197,8 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       err: el.querySelector('#gv3dErr'), errB: el.querySelector('#gv3dErr b'), errS: el.querySelector('#gv3dErr small'),
       retry: el.querySelector('#gv3dRetry'), errBack: el.querySelector('#gv3dErrBack')
     };
+    // 3D 오버레이 안에서만 브라우저 기본 오른쪽 클릭 메뉴를 막는다 (2D 화면의 우클릭 메뉴는 그대로)
+    el.addEventListener('contextmenu', function (e) { e.preventDefault(); });
     UI.back.addEventListener('click', function () { close(); });
     UI.retry.addEventListener('click', function () { hideError(); open(); });
     UI.errBack.addEventListener('click', function () { close(); });
@@ -5308,14 +5310,27 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
     rt.onResize = function () { resize(rt); };
     window.addEventListener('resize', rt.onResize);
     var pts = rt.pointers;
+    // 카메라 회전 드래그 — 마우스 왼쪽(0)·오른쪽(2) 버튼 모두, 터치·펜은 그대로
+    function isDragButton(e) {
+      if (e.pointerType !== 'mouse') return true;
+      return e.button === 0 || e.button === 2;
+    }
+    function endDrag(e) {
+      if (!pts.has(e.pointerId)) return;
+      pts.delete(e.pointerId); rt.pinch = 0;
+      if (!pts.size) cv.classList.remove('drag');
+    }
     cv.addEventListener('pointerdown', function (e) {
-      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (!isDragButton(e)) return;
+      if (e.pointerType === 'mouse') e.preventDefault();   // 우클릭 드래그 중 텍스트 선택·기본 동작 방지
       if (cv.setPointerCapture) { try { cv.setPointerCapture(e.pointerId); } catch (er) { } }
       pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
       cv.classList.add('drag');
     });
     cv.addEventListener('pointermove', function (e) {
       var p = pts.get(e.pointerId); if (!p) return;
+      // 마우스: 누른 버튼이 하나도 없는데 움직임이 오면 pointerup을 놓친 것 → 드래그 종료 (굳음 방지)
+      if (e.pointerType === 'mouse' && !(e.buttons & 3)) { endDrag(e); return; }
       var dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
       if (pts.size >= 2) {  // 두 손가락 — 확대
         var arr = []; pts.forEach(function (v) { arr.push(v); });
@@ -5326,9 +5341,12 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       rt.cam.yaw -= dx * 0.0055; rt.cam.pitch = clamp(rt.cam.pitch + dy * 0.004, 0.1, 1.28);
     });
     function endPtr(e) {
-      if (!pts.has(e.pointerId)) return;
-      pts.delete(e.pointerId); rt.pinch = 0;
-      if (!pts.size) cv.classList.remove('drag');
+      var p = pts.get(e.pointerId); if (!p) return;
+      // 마우스: 왼쪽·오른쪽 중 하나만 떼고 다른 쪽을 아직 누르고 있으면 그대로 이어서 회전한다
+      if (e.type === 'pointerup' && e.pointerType === 'mouse' && (e.buttons & 3)) {
+        p.x = e.clientX; p.y = e.clientY; return;
+      }
+      endDrag(e);
     }
     cv.addEventListener('pointerup', endPtr); cv.addEventListener('pointercancel', endPtr);
     cv.addEventListener('lostpointercapture', endPtr);
@@ -5481,7 +5499,7 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
 /* 홈 화면에 추가(설치) 지원 — 실패해도 게임에는 영향 없음 */
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js?v=5', { updateViaCache: 'none' }).then(reg => {
+    navigator.serviceWorker.register('sw.js?v=6', { updateViaCache: 'none' }).then(reg => {
       try { reg.update(); } catch (e) { }
     }).catch(() => { });
   });
