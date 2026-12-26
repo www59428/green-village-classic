@@ -4726,7 +4726,7 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
     var steel = mat(rt, '#8b96a0', { roughness: 0.55, metalness: 0.45 }), steelD = mat(rt, '#5b6772', { roughness: 0.55, metalness: 0.45 }), steelB = mat(rt, '#3d4c5b', { roughness: 0.6, metalness: 0.35 });
     var blue = mat(rt, '#2f8fd0'), blueD = mat(rt, '#1f6ea8'), navy = mat(rt, '#1d3a54'), yellow = mat(rt, '#f2c14e', { roughness: 0.6 }), dark = mat(rt, '#0c141c');
     var white = mat(rt, '#f2f5f7'), roofM = mat(rt, '#2f6f9e');
-    var B = { conc: [], concD: [], concL: [], steel: [], steelD: [], steelB: [], navy: [], yellow: [], dark: [], white: [], blue: [], roof: [], win: [] };
+    var B = { conc: [], concD: [], concL: [], steel: [], steelD: [], steelB: [], navy: [], yellow: [], dark: [], white: [], blue: [], blueD: [], roof: [], win: [] };
     function bxi(arr, w, h, d, x, y, z, o) { o = o || {}; arr.push({ g: boxGeo(rt, w, h, d), x: x, y: y, z: z, ry: o.ry || 0, rx: o.rx || 0, rz: o.rz || 0 }); }
     function cyi(arr, rT, rB, h, x, y, z, seg, o) { o = o || {}; arr.push({ g: cylGeo(rt, rT, rB, h, seg || 12), x: x, y: y, z: z, ry: o.ry || 0, rx: o.rx || 0, rz: o.rz || 0 }); }
     var k, sx, gi;
@@ -4844,6 +4844,7 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
     mergeMesh(rt, g, B.dark, dark, { shadow: false });
     mergeMesh(rt, g, B.white, white);
     mergeMesh(rt, g, B.blue, blue);
+    mergeMesh(rt, g, B.blueD, blueD);
     mergeMesh(rt, g, B.roof, roofM);
     mergeMesh(rt, g, B.win, rt.mats.win, { shadow: false });
 
