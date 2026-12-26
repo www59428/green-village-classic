@@ -1,6 +1,6 @@
 /* 마을건설단 (클래식) — 최소 서비스 워커
    네트워크 우선: 항상 최신 파일을 받고, 오프라인일 때만 캐시를 쓴다. */
-const CACHE = 'green-village-classic-v5';
+const CACHE = 'green-village-classic-v6';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {

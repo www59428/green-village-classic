@@ -3112,7 +3112,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { sav
    2분마다 자기 파일을 캐시 없이 다시 받아 BUILD 를 견준다. 기록은 localStorage 라 안 날아간다.
    ⚠ 창(M)이 열려 있으면 기다린다 — 노동·퀴즈 중에 끊으면 하던 것이 사라진다.
    ⚠ 고칠 때마다 BUILD 를 올릴 것. 안 올리면 아무도 새로고침하지 않는다. */
-const BUILD = 'classic-2026-12-26c';
+const BUILD = 'classic-2026-12-26d';
 let newBuild = false;
 function checkBuild() {
   if (newBuild || wiping) return;
@@ -3474,7 +3474,16 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
     sky.uSunAmt.value = night ? 0.75 : 1.0;
 
     rt.renderer.toneMappingExposure = atm.exposure;
-    rt.scene.fog.color.set(atm.fog); rt.scene.fog.near = atm.fogNear; rt.scene.fog.far = atm.fogFar;
+    // 안개 색 = 하늘 지평선 색과 똑같이 맞춘다 (허공·이음매 제거)
+    //  · 하늘 셰이더는 선형 색 값을 톤매핑 없이 그대로 화면에 쓴다 → 지평선(d.y=0)의 화면색은
+    //    mix(linear(uHor), linear(uBot), 0.5)
+    //  · 표준 재질의 안개(r160)는 톤매핑·색변환 뒤 출력 색공간에서 fog.color 의 sRGB 값과 섞인다
+    //    → 그 화면색을 sRGB 로 가진 색을 선형으로 되돌려 fog.color 에 넣으면 정확히 같아진다
+    var hc = new T.Color(atm.horizon), bc = new T.Color(atm.skyBot);
+    var hr = (hc.r + bc.r) * 0.5, hg = (hc.g + bc.g) * 0.5, hb = (hc.b + bc.b) * 0.5;
+    rt.horizonRGB = [hr, hg, hb];
+    rt.scene.fog.color.setRGB(hr, hg, hb, T.SRGBColorSpace);
+    rt.scene.fog.near = atm.fogNear; rt.scene.fog.far = atm.fogFar;
 
     rt.hemi.color.set(atm.hemiSky); rt.hemi.groundColor.set(atm.hemiGnd); rt.hemi.intensity = atm.hemiInt;
     rt.sunLight.color.set(atm.sunCol); rt.sunLight.intensity = atm.sunInt;
@@ -3504,6 +3513,9 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       u.uColA.value.set(night ? PAL.nightWater.waterA : (P.waterA || '#2f9fe8'));
       u.uColB.value.set(night ? PAL.nightWater.waterB : (P.waterB || '#93e6ff'));
       u.uNight.value = night ? 1 : 0;
+      // 물도 먼 곳은 하늘 지평선 색 안개로 사라지게 (바다·강이 지평선까지 이어짐)
+      u.uFogColor.value.setRGB(hr, hg, hb);
+      u.uFogNear.value = atm.fogNear; u.uFogFar.value = atm.fogFar;
     }
     rt.lampNight = night;
   }
@@ -3515,14 +3527,15 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       uniforms: {
         uTime: { value: 0 }, uColA: { value: new T.Color('#2f9fe8') }, uColB: { value: new T.Color('#93e6ff') },
         uNight: { value: 0 }, uFlow: { value: new T.Vector2(o.fx == null ? 0 : o.fx, o.fz == null ? 1 : o.fz) },
-        uScale: { value: o.scale || 1.0 }, uOpacity: { value: o.opacity == null ? 0.94 : o.opacity }
+        uScale: { value: o.scale || 1.0 }, uOpacity: { value: o.opacity == null ? 0.94 : o.opacity },
+        uFogColor: { value: new T.Color('#d6efff') }, uFogNear: { value: 46 }, uFogFar: { value: 142 }
       },
       vertexShader: [
-        'varying vec3 vW; varying vec2 vUv;',
-        'void main(){ vUv = uv; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }'
+        'varying vec3 vW; varying vec2 vUv; varying float vDepth;',
+        'void main(){ vUv = uv; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; vec4 mv = viewMatrix * w; vDepth = -mv.z; gl_Position = projectionMatrix * mv; }'
       ].join('\n'),
       fragmentShader: [
-        'uniform float uTime, uNight, uScale, uOpacity; uniform vec3 uColA, uColB; uniform vec2 uFlow; varying vec3 vW; varying vec2 vUv;',
+        'uniform float uTime, uNight, uScale, uOpacity, uFogNear, uFogFar; uniform vec3 uColA, uColB, uFogColor; uniform vec2 uFlow; varying vec3 vW; varying vec2 vUv; varying float vDepth;',
         'void main(){',
         '  vec2 p = vW.xz * uScale;',
         '  float t = uTime;',
@@ -3531,7 +3544,9 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
         '  float sh = pow(max(0.0, 0.5 + 0.5 * w1 * w2), 3.2);',
         '  vec3 col = mix(uColA, uColB, 0.3 + 0.42 * sh + 0.14 * sin(p.y * 0.55 + t * 0.45));',
         '  col += vec3(1.0, 0.98, 0.9) * sh * (0.30 + 0.35 * uNight);',
-        '  gl_FragColor = vec4(col, uOpacity);',
+        '  float ff = smoothstep(uFogNear, uFogFar, vDepth);',
+        '  col = mix(col, uFogColor, ff);',
+        '  gl_FragColor = vec4(col, mix(uOpacity, 1.0, ff));',
         '}'
       ].join('\n')
     });
@@ -3662,33 +3677,35 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
   function buildWater(rt, z, grp) {
     var T = rt.THREE, meshObj;
     if (z === 0) {
-      // 강 — 4번째 열(2.5)을 세로로 흐른다 (북쪽 -25 → 남쪽 15)
+      // 강 — 4번째 열(2.5)을 세로로 흐른다. 양쪽(남·북) 끝을 멀리 안개 속까지 이어 붙인다
       var wm = makeWaterMat(rt, { fx: 0.0, fz: 1.0, scale: 1.15, opacity: 0.94 });
-      var rg = new T.PlaneGeometry(5, 40);
-      var rv = new T.Mesh(rg, wm); rv.rotation.x = -Math.PI / 2; rv.position.set(tx(4), 0.05, -5);
+      var RIVLEN = 520;
+      var rg = new T.PlaneGeometry(5, RIVLEN);
+      var rv = new T.Mesh(rg, wm); rv.rotation.x = -Math.PI / 2; rv.position.set(tx(4), 0.05, 0);
       rt.zoneRes.push(rg); grp.add(rv);
       // 물가 포말
       var fm = new T.MeshBasicMaterial({ map: foamTex(rt), transparent: true, opacity: 0.5, depthWrite: false });
-      fm.map = fm.map.clone(); fm.map.wrapS = fm.map.wrapT = T.RepeatWrapping; fm.map.repeat.set(1, 16); fm.map.needsUpdate = true;
+      fm.map = fm.map.clone(); fm.map.wrapS = fm.map.wrapT = T.RepeatWrapping; fm.map.repeat.set(1, 16 * RIVLEN / 40); fm.map.needsUpdate = true;
       rt.zoneRes.push(fm); rt.zoneRes.push(fm.map);
       rt.foamMats = rt.foamMats || [];
       rt.foamMats.push({ mat: fm, sx: 0, sy: 0.08 });
-      var fg = new T.PlaneGeometry(0.5, 40);
+      var fg = new T.PlaneGeometry(0.5, RIVLEN);
       rt.zoneRes.push(fg);
-      var f1 = new T.Mesh(fg, fm); f1.rotation.x = -Math.PI / 2; f1.position.set(tx(4) - 2.42, 0.075, -5); grp.add(f1);
-      var f2 = new T.Mesh(fg, fm); f2.rotation.x = -Math.PI / 2; f2.position.set(tx(4) + 2.42, 0.075, -5); grp.add(f2);
+      var f1 = new T.Mesh(fg, fm); f1.rotation.x = -Math.PI / 2; f1.position.set(tx(4) - 2.42, 0.075, 0); grp.add(f1);
+      var f2 = new T.Mesh(fg, fm); f2.rotation.x = -Math.PI / 2; f2.position.set(tx(4) + 2.42, 0.075, 0); grp.add(f2);
     } else if (z === 2) {
-      // 바다 — 아래쪽 행(10..15)부터 바깥까지
+      // 바다 — 아래쪽 행(10..15)부터 바깥 지평선까지 이어지는 바다
       var sm = makeWaterMat(rt, { fx: 0.5, fz: 0.25, scale: 0.55, opacity: 0.95 });
-      var sg = new T.PlaneGeometry(90, 52);
-      var sea = new T.Mesh(sg, sm); sea.rotation.x = -Math.PI / 2; sea.position.set(0, 0.05, 10 + 26);
+      var SEAW = 620, SEALEN = 480;
+      var sg = new T.PlaneGeometry(SEAW, SEALEN);
+      var sea = new T.Mesh(sg, sm); sea.rotation.x = -Math.PI / 2; sea.position.set(0, 0.05, 10 + SEALEN / 2);
       rt.zoneRes.push(sg); grp.add(sea);
       var fm2 = new T.MeshBasicMaterial({ map: foamTex(rt), transparent: true, opacity: 0.62, depthWrite: false });
-      fm2.map = fm2.map.clone(); fm2.map.wrapS = fm2.map.wrapT = T.RepeatWrapping; fm2.map.repeat.set(22, 1.6); fm2.map.needsUpdate = true;
+      fm2.map = fm2.map.clone(); fm2.map.wrapS = fm2.map.wrapT = T.RepeatWrapping; fm2.map.repeat.set(22 * SEAW / 60, 1.6); fm2.map.needsUpdate = true;
       rt.zoneRes.push(fm2); rt.zoneRes.push(fm2.map);
       rt.foamMats = rt.foamMats || [];
       rt.foamMats.push({ mat: fm2, sx: -0.06, sy: 0 });
-      var fg2 = new T.PlaneGeometry(60, 1.5);
+      var fg2 = new T.PlaneGeometry(SEAW, 1.5);
       rt.zoneRes.push(fg2);
       var shore = new T.Mesh(fg2, fm2); shore.rotation.x = -Math.PI / 2; shore.position.set(0, 0.08, 10.05); grp.add(shore);
     }
@@ -4693,6 +4710,196 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
     p.pts.geometry.attributes.position.needsUpdate = true;
   }
 
+  /* ------------------------------------------------------------------ */
+  /*  바깥 지형 — 마을 너머 사방 지평선까지: 초원·강·산줄기·바다            */
+  /*  (허공 제거: 마을 지면 슬래브 가장자리가 하늘과 맞닿던 문제)          */
+  /* ------------------------------------------------------------------ */
+  var OUT_EXT = 300;       // 바깥 지형 반경 (안개 far ≤ 152 보다 훨씬 멀다)
+  function sstep(a, b, x) { var t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }
+  function hnoise(x, z) {  // -1..1 부드러운 굴곡
+    return Math.sin(x * 0.041 + z * 0.023 + 0.7) * 0.5
+      + Math.sin(x * 0.017 - z * 0.031 + 2.3) * 0.35
+      + Math.sin(x * 0.093 + z * 0.071 + 4.1) * 0.15;
+  }
+  function ridgeNoise(x, z, k, ph) {
+    var v = 1 - Math.abs(Math.sin(x * 0.028 * k + z * 0.011 * k + ph) * Math.cos(z * 0.033 * k - x * 0.008 * k + ph * 1.7));
+    return Math.pow(clamp(v, 0, 1), 1.5);
+  }
+  function makeOuterHeight(rt, z) {
+    var riverX = tx(4);
+    return function (x, zz) {
+      var dx = Math.max(0, Math.abs(x) - GW / 2), dz = Math.max(0, Math.abs(zz) - GH / 2);
+      var dist = Math.sqrt(dx * dx + dz * dz);
+      var ramp = sstep(2, 30, dist);
+      if (z === 0) {
+        // 강 마을 — 완만한 초원 언덕 + 강이 흐르는 골짜기
+        var corridor = Math.abs(x - riverX);
+        var bank = sstep(5.5, 17, corridor);
+        var h = ramp * bank * (2.0 + 3.4 * (0.5 + 0.5 * hnoise(x, zz)) + 7.0 * sstep(55, 220, dist) * (0.5 + 0.5 * hnoise(x * 0.55 + 7, zz * 0.55 - 3)));
+        var dip = (1 - sstep(2.6, 5.6, corridor)) * ramp;
+        return h - dip * 0.42;
+      }
+      if (z === 1) {
+        // 산 너머 — 겹겹이 두른 산줄기 (멀수록 높게)
+        var n1 = 0.5 + 0.5 * hnoise(x * 0.7 + 11, zz * 0.7 - 5);
+        var r1 = ridgeNoise(x, zz, 1.0, 0.6);
+        var r2 = ridgeNoise(x, zz, 2.15, 2.1);
+        var far = sstep(26, 190, dist);
+        return ramp * (2.6 + 9.5 * n1 + far * (r1 * 34 + r2 * 15 + 9));
+      }
+      // 바닷가 — 남쪽 z≥10 은 바다(해저), 북·동·서쪽은 해안 언덕과 모래 해변
+      if (zz >= 10) return -0.08 - 1.3 * sstep(10, 13.5, zz);
+      var beach = sstep(4.6, 8.6, zz);
+      var hl = ramp * (1.5 + 4.0 * (0.5 + 0.5 * hnoise(x * 0.8 + 3, zz * 0.8)) + 6.5 * sstep(45, 190, dist) * (0.5 + 0.5 * hnoise(x * 0.5 - 4, zz * 0.5 + 9)));
+      return hl * (1 - beach);
+    };
+  }
+  function outerVertexColor(rt, x, zz, h, c) {
+    var T = rt.THREE, P = rt.P, z = rt.zoneIdx, winter = rt.seasonId === 'winter';
+    if (z === 2) {
+      if (zz >= 10) { c.set('#2f6a9e'); return; }                 // 바다 밑
+      if (zz >= 4.6) {                                            // 해변 모래
+        c.set(P.sand);
+        c.offsetHSL(0, 0, (Math.sin(x * 0.35 + zz * 0.7) * 0.5 + 0.5) * 0.05 - 0.025);
+        return;
+      }
+    }
+    var gmix = 0.5 + 0.5 * hnoise(x * 1.3 + 5, zz * 1.3 - 2);
+    c.set(P.grass).lerp(new T.Color(P.grass2), gmix);
+    var rocky = z === 1 ? 18 : 9;
+    var snowy = z === 1 ? (winter ? 13 : 36) : (winter ? 9.5 : 999);
+    c.lerp(new T.Color(P.hill), sstep(2.2, z === 1 ? 12 : 8, h) * 0.85);
+    if (h > rocky) c.lerp(new T.Color(P.rock), sstep(rocky, rocky + 7, h) * 0.85);
+    if (h > snowy) c.lerp(new T.Color(winter ? '#f7fafc' : P.rockTop), sstep(snowy, snowy + 6, h));
+    c.offsetHSL(0, 0, Math.sin(x * 1.71 + zz * 2.13) * Math.cos(x * 2.7 - zz * 1.3) * 0.028);
+  }
+  function makeAxis(inner, ext) {
+    var pos = [], d = inner, step = 3.75, i;
+    while (d < ext - 0.01) { d = Math.min(ext, d + step); pos.push(d); step = Math.min(42, step * 1.17); }
+    var mid = [], n = Math.max(1, Math.round(inner * 2 / 10));
+    for (i = 1; i < n; i++) mid.push(-inner + i * (inner * 2 / n));
+    var neg = []; for (i = pos.length - 1; i >= 0; i--) neg.push(-pos[i]);
+    return neg.concat([-inner], mid, [inner], pos);
+  }
+  function buildOuterTerrain(rt, world, z) {
+    var T = rt.THREE;
+    rt.outerH = makeOuterHeight(rt, z);
+    var xs = makeAxis(GW / 2, OUT_EXT), zs = makeAxis(GH / 2, OUT_EXT);
+    var nx = xs.length, nz = zs.length;
+    var pos = [], col = [], idx = [], vmap = new Int32Array(nx * nz), c = new T.Color(), i;
+    for (i = 0; i < vmap.length; i++) vmap[i] = -1;
+    function vid(ix, iz) {
+      var k = iz * nx + ix;
+      if (vmap[k] >= 0) return vmap[k];
+      var x = xs[ix], zz = zs[iz], h = rt.outerH(x, zz);
+      var id = pos.length / 3;
+      pos.push(x, h, zz);
+      outerVertexColor(rt, x, zz, h, c);
+      col.push(c.r, c.g, c.b);
+      vmap[k] = id; return id;
+    }
+    for (var iz = 0; iz < nz - 1; iz++) for (var ix = 0; ix < nx - 1; ix++) {
+      var cx = (xs[ix] + xs[ix + 1]) / 2, cz = (zs[iz] + zs[iz + 1]) / 2;
+      if (Math.abs(cx) < GW / 2 && Math.abs(cz) < GH / 2) continue;   // 마을 지면(60×50) 안은 비운다
+      if (z === 2 && cz > 16) continue;                              // 바다 밑은 해변 근처만
+      var a = vid(ix, iz), b = vid(ix + 1, iz), cc = vid(ix, iz + 1), d = vid(ix + 1, iz + 1);
+      idx.push(a, cc, b, b, cc, d);
+    }
+    var g = new T.BufferGeometry();
+    g.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+    g.setAttribute('color', new T.Float32BufferAttribute(col, 3));
+    g.setIndex(idx);
+    g.computeVertexNormals();
+    var m = new T.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0, flatShading: true });
+    rt.zoneRes.push(g, m);
+    var om = new T.Mesh(g, m); om.receiveShadow = true; world.add(om);
+
+    if (z === 2) {
+      // 바다 멀리 작은 바위 섬 몇 곳 (안개에 어렴풋이)
+      var rnd = rngFrom(6021), rockM = mat(rt, rt.P.rock, { roughness: 1 }), snowM = mat(rt, '#f7fafc', { roughness: 1 });
+      var isleG = geo(rt, 'isle:cone', function (TT) { return new TT.ConeGeometry(1, 1, 8); });
+      var isles = [[-96, 86, 5.5], [128, 132, 7.5], [-38, 196, 9], [196, 62, 6], [-182, 150, 8]];
+      for (i = 0; i < isles.length; i++) {
+        var it = isles[i], ih = it[2] * (1.1 + rnd() * 0.5), ir = it[2] * (1.25 + rnd() * 0.4);
+        mesh(rt, world, isleG, rockM, it[0], ih / 2 - 0.35, it[1], { sx: ir, sy: ih, sz: ir, shadow: false });
+        mesh(rt, world, isleG, rockM, it[0] + ir * 0.35, ih * 0.31 - 0.2, it[1] - ir * 0.3, { sx: ir * 0.72, sy: ih * 0.62, sz: ir * 0.72, shadow: false });
+        if (rt.seasonId === 'winter') mesh(rt, world, isleG, snowM, it[0], ih * 0.86, it[1], { sx: ir * 0.4, sy: ih * 0.4, sz: ir * 0.4, shadow: false });
+      }
+    }
+  }
+  function buildOuterTrees(rt, world, z) {
+    var T = rt.THREE, P = rt.P, rnd = rngFrom(7310 + z * 97), list = [], i;
+    var winter = rt.seasonId === 'winter';
+    var riverX = tx(4);
+    var want = z === 2 ? 230 : (z === 1 ? 360 : 420);
+    function okSpot(x, zz) {
+      if (Math.abs(x) < 34 && Math.abs(zz) < 29) return false;
+      if (z === 0 && Math.abs(x - riverX) < 8) return false;
+      if (z === 2 && zz > 7.2) return false;
+      return true;
+    }
+    var clusters = [];
+    for (i = 0; i < 13; i++) {
+      var ang0 = (i / 13) * Math.PI * 2 + rnd() * 0.7, rad0 = 44 + rnd() * 86;
+      var cx = Math.cos(ang0) * rad0, cz = Math.sin(ang0) * rad0 * 0.9;
+      if (okSpot(cx, cz)) clusters.push({ x: cx, z: cz, r: 7 + rnd() * 10 });
+    }
+    var tries = 0, snowLine = z === 1 ? (winter ? 24 : 38) : 999;
+    while (list.length < want && tries++ < 8000) {
+      var x, zz;
+      if (clusters.length && rnd() < 0.74) {
+        var cl = clusters[Math.floor(rnd() * clusters.length)];
+        var a = rnd() * 6.2832, rr = Math.sqrt(rnd()) * cl.r;
+        x = cl.x + Math.cos(a) * rr; zz = cl.z + Math.sin(a) * rr;
+      } else {
+        var a2 = rnd() * 6.2832, r2 = 36 + Math.sqrt(rnd()) * 125;
+        x = Math.cos(a2) * r2; zz = Math.sin(a2) * r2 * 0.92;
+      }
+      if (!okSpot(x, zz)) continue;
+      var gy = rt.outerH(x, zz);
+      if (gy < 0.02 || gy > snowLine) continue;
+      var dist = Math.sqrt(Math.pow(Math.max(0, Math.abs(x) - GW / 2), 2) + Math.pow(Math.max(0, Math.abs(zz) - GH / 2), 2));
+      if (dist > 175) continue;
+      var con = z === 1 ? rnd() < 0.74 : (rnd() < 0.24 || (winter && rnd() < 0.5));
+      var s = (0.95 + rnd() * 0.8) * (1 + dist * 0.0045);
+      list.push({ x: x, z: zz, y: gy, s: s, con: con });
+    }
+    if (!list.length) return;
+    var trunkG = new T.CylinderGeometry(0.1, 0.16, 1, 5); trunkG.translate(0, 0.5, 0);
+    var leafG = new T.IcosahedronGeometry(1, 0);
+    var coneG = new T.ConeGeometry(1, 1, 7);
+    var trunkM = new T.MeshStandardMaterial({ color: '#7a5236', roughness: 1 });
+    var leafM = new T.MeshStandardMaterial({ color: '#ffffff', roughness: 0.95 });
+    var coneM = new T.MeshStandardMaterial({ color: '#ffffff', roughness: 0.95 });
+    rt.zoneRes.push(trunkG, leafG, coneG, trunkM, leafM, coneM);
+    var leaves = list.filter(function (t) { return !t.con; });
+    var cones = list.filter(function (t) { return t.con; });
+    var ti = new T.InstancedMesh(trunkG, trunkM, list.length);
+    var li = leaves.length ? new T.InstancedMesh(leafG, leafM, leaves.length * 2) : null;
+    var ci = cones.length ? new T.InstancedMesh(coneG, coneM, cones.length * 2) : null;
+    var m4 = new T.Matrix4(), col = new T.Color(), q = 0, lq = 0, cq = 0;
+    list.forEach(function (t) {
+      var th = (t.con ? 0.72 : 0.92) * t.s;
+      m4.makeScale(t.s * 0.95, th, t.s * 0.95); m4.setPosition(t.x, t.y, t.z); ti.setMatrixAt(q++, m4);
+      if (t.con) {
+        var ch = 1.9 * t.s, cr = 0.74 * t.s;
+        m4.makeScale(cr, ch, cr); m4.setPosition(t.x, t.y + th + ch / 2 - 0.1, t.z); ci.setMatrixAt(cq, m4);
+        col.set(P.conifer); ci.setColorAt(cq++, col);
+        m4.makeScale(cr * 0.6, ch * 0.4, cr * 0.6); m4.setPosition(t.x, t.y + th + ch * 0.88, t.z); ci.setMatrixAt(cq, m4);
+        col.set(winter ? '#f7fafc' : (rt.seasonId === 'autumn' ? '#4c8a5c' : '#4fa878')); ci.setColorAt(cq++, col);
+      } else {
+        var lr = 0.78 * t.s;
+        col.set(P.leaf[Math.floor(rnd() * P.leaf.length)]);
+        m4.makeScale(lr, lr * 0.95, lr); m4.setPosition(t.x, t.y + th + lr * 0.55, t.z); li.setMatrixAt(lq, m4); li.setColorAt(lq++, col);
+        col.set(P.leaf[Math.floor(rnd() * P.leaf.length)]);
+        m4.makeScale(lr * 0.68, lr * 0.68, lr * 0.68); m4.setPosition(t.x + 0.34 * t.s, t.y + th + lr * 1.1, t.z - 0.16 * t.s); li.setMatrixAt(lq, m4); li.setColorAt(lq++, col);
+      }
+    });
+    ti.instanceMatrix.needsUpdate = true; world.add(ti);
+    if (li) { li.instanceMatrix.needsUpdate = true; if (li.instanceColor) li.instanceColor.needsUpdate = true; world.add(li); }
+    if (ci) { ci.instanceMatrix.needsUpdate = true; if (ci.instanceColor) ci.instanceColor.needsUpdate = true; world.add(ci); }
+  }
+
   function buildZone(rt, z) {
     var T = rt.THREE, S = gv.S, P = rt.P, i, r, c, j, q;
     rt.zoneIdx = z;
@@ -4719,6 +4926,9 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
     rt.zoneRes.push(groundMat, gGeo);
     var ground = new T.Mesh(gGeo, groundMat);
     ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; world.add(ground);
+
+    // 마을 지면 바깥 — 사방 지평선까지 이어지는 땅·언덕·산·바다
+    buildOuterTerrain(rt, world, z);
 
     buildWater(rt, z, world);
 
@@ -4757,6 +4967,7 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       if (b) buildStructure(rt, b, gi, j, Math.floor(j / NC), j % NC);
     }
     buildTrees(rt, world);
+    buildOuterTrees(rt, world, z);
     buildAutoLamps(rt, world);
     buildNPCs(rt, world);
     buildCars(rt, world);
@@ -4778,6 +4989,7 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
     disposeList(rt.zoneRes);
     rt.zoneRes = []; rt.matCache = {}; rt.geoCache = {}; rt.mats = {}; rt.signMats = [];
     rt.lamps = []; rt.spinners = []; rt.npcs = []; rt.cars = []; rt.fountains = []; rt.blockers = []; rt.nearList = [];
+    if (rt.outerH) rt.outerH = null;
     rt.waterMats = []; rt.beacons = []; rt.foamMats = []; rt.part = null; rt.nearIdx = -1; rt.roadNodes = null;
   }
 
@@ -4940,6 +5152,8 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
     var cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
     var cx = cam.tx + Math.sin(cam.yaw) * cp * cam.dist, cy = cam.ty + sp * cam.dist, cz = cam.tz + Math.cos(cam.yaw) * cp * cam.dist;
     if (cy < 0.7) cy = 0.7;
+    // 카메라가 마을 밖 바깥 지형(언덕·산) 속으로 파고들지 않게 그 위로 올려 둔다
+    if (rt.outerH) { var oh = rt.outerH(cx, cz); if (oh > 0.01 && cy < oh + 0.85) cy = oh + 0.85; }
     rt.camera.position.set(cx, cy, cz);
     rt.camera.lookAt(cam.tx, cam.ty, cam.tz);
   }
@@ -5499,7 +5713,7 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
 /* 홈 화면에 추가(설치) 지원 — 실패해도 게임에는 영향 없음 */
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js?v=6', { updateViaCache: 'none' }).then(reg => {
+    navigator.serviceWorker.register('sw.js?v=7', { updateViaCache: 'none' }).then(reg => {
       try { reg.update(); } catch (e) { }
     }).catch(() => { });
   });
