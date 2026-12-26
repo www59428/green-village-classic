@@ -3905,6 +3905,25 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
     });
   }
 
+  /* 2026-12-26h — 조력 발전소 수문 아래에서 솟구치는 물거품 (이음매 없이 반복되는 흰 거품 덩어리) */
+  function churnTex(rt) {
+    return gtex(rt, 'churn', 256, 256, function (g) {
+      g.clearRect(0, 0, 256, 256);
+      var rnd = rngFrom(7781), i, q, wx, wy;
+      g.filter = 'blur(1.2px)';
+      for (q = 0; q < 3; q++) for (i = 0; i < 62; i++) {
+        var x = rnd() * 256, y = rnd() * 256, rx = 9 + rnd() * 19, ry = 5 + rnd() * 11, rot = (rnd() - 0.5) * 0.8, a = 0.18 + rnd() * 0.46;
+        g.fillStyle = 'rgba(255,255,255,' + a.toFixed(2) + ')';
+        for (wx = -1; wx <= 1; wx++) for (wy = -1; wy <= 1; wy++) { g.beginPath(); g.ellipse(x + wx * 256, y + wy * 256, rx, ry, rot, 0, Math.PI * 2); g.fill(); }
+      }
+      g.filter = 'none';
+      for (i = 0; i < 240; i++) {
+        var bx = rnd() * 256, by = rnd() * 256, br = 1 + rnd() * 2.4;
+        g.fillStyle = 'rgba(255,255,255,' + (0.4 + rnd() * 0.5).toFixed(2) + ')';
+        for (wx = -1; wx <= 1; wx++) for (wy = -1; wy <= 1; wy++) { g.beginPath(); g.arc(bx + wx * 256, by + wy * 256, br, 0, Math.PI * 2); g.fill(); }
+      }
+    });
+  }
   function beamPoolTex(rt) {
     return gtex(rt, 'beampool', 128, 128, function (g) {
       g.clearRect(0, 0, 128, 128);
@@ -4847,19 +4866,19 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
     mergeMesh(rt, g, B.win, rt.mats.win, { shadow: false });
 
     // ---- 수문 아래로 쏟아지는 하얀 물거품 (아래쪽 +z = 바다 쪽) ----
-    function churn(w, d, x, z, op, rx2, sx2, pulse, y) {
-      var fm = new T.MeshBasicMaterial({ map: foamTex(rt).clone(), transparent: true, opacity: op, depthWrite: false });
-      fm.map.wrapS = fm.map.wrapT = T.RepeatWrapping; fm.map.repeat.set(rx2, 1); fm.map.needsUpdate = true;
+    function churn(w, d, x, z, op, rep, sx2, pulse, y) {
+      var fm = new T.MeshBasicMaterial({ map: churnTex(rt).clone(), transparent: true, opacity: op, depthWrite: false });
+      fm.map.wrapS = fm.map.wrapT = T.RepeatWrapping; fm.map.repeat.set(w * rep, d * rep); fm.map.needsUpdate = true;
       rt.zoneRes.push(fm, fm.map);
       rt.foamMats.push({ mat: fm, sx: sx2, sy: 0.05, pulse: pulse, baseOp: op });
       var pg = new T.PlaneGeometry(w, d); rt.zoneRes.push(pg);
       var pm = new T.Mesh(pg, fm); pm.rotation.x = -Math.PI / 2; pm.position.set(x, y == null ? 0.055 : y, z); g.add(pm);
     }
-    churn(1.5, 0.85, -1.01, 1.52, 0.88, 1.9, 0.26, 3.1);
-    churn(1.5, 0.85, 1.01, 1.52, 0.88, 1.9, 0.26, 3.1);
-    churn(1.9, 0.9, -1.01, 2.05, 0.54, 2.3, -0.15, 2.3, 0.048);
-    churn(1.9, 0.9, 1.01, 2.05, 0.54, 2.3, -0.15, 2.3, 0.048);
-    churn(2.0, 0.6, 0, 1.48, 0.7, 1.5, 0.34, 4.0);
+    churn(1.55, 1.0, -1.01, 1.42, 0.96, 0.72, 0.3, 3.1);
+    churn(1.55, 1.0, 1.01, 1.42, 0.96, 0.72, 0.3, 3.1);
+    churn(2.0, 1.15, -1.01, 2.02, 0.64, 0.55, -0.17, 2.3, 0.048);
+    churn(2.0, 1.15, 1.01, 2.02, 0.64, 0.55, -0.17, 2.3, 0.048);
+    churn(2.1, 0.7, 0, 1.4, 0.82, 0.6, 0.38, 4.0);
 
     // 따뜻한 제어실 불빛 (밤 가로등 풀에 등록)
     rt.lamps.push({ x: g.position.x - 1.85 * BSC, y: g.position.y + 3.6 * BSC, z: g.position.z, color: 0xffd08a, power: 1.5 });
