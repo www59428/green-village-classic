@@ -5048,6 +5048,7 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
     while (list.length < 240 && tries++ < 1400) {
       var x = (rnd() - 0.5) * 58 * KS, z = (rnd() - 0.5) * 48 * KS;
       if (Math.abs(x) < 21.4 * KS && Math.abs(z) < 16.4 * KS) continue;
+      if (outerRoadDist(rt.zoneIdx, x, z) < RING_RHW + RING_SW + 3.2) continue;   // 외곽으로 나가는 연결로 자리는 비운다
       if (rt.zoneIdx === 2 && z > tz(NR - 2) + 1.1 * KS) continue;
       if (rt.zoneIdx === 1 && x < -21.5 * KS) continue;
       if (rt.zoneIdx === 0 && Math.abs(x - tx(4)) < 3.3 * KS) continue;
@@ -5401,7 +5402,7 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       var rd = Math.abs(ringSDF(x, zz));
       var cd = connDist(cs, x, zz);
       if (cd < rd) rd = cd;
-      if (rd < RING_RHW + RING_SW + 40) h = h * sstep(RING_RHW + RING_SW + 10, RING_RHW + RING_SW + 40, rd);
+      if (rd < RING_RHW + RING_SW + 84) h = h * sstep(RING_RHW + RING_SW + 34, RING_RHW + RING_SW + 84, rd);
       return h;
     };
   }
