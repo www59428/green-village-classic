@@ -3284,7 +3284,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { sav
    2분마다 자기 파일을 캐시 없이 다시 받아 BUILD 를 견준다. 기록은 localStorage 라 안 날아간다.
    ⚠ 창(M)이 열려 있으면 기다린다 — 노동·퀴즈 중에 끊으면 하던 것이 사라진다.
    ⚠ 고칠 때마다 BUILD 를 올릴 것. 안 올리면 아무도 새로고침하지 않는다. */
-const BUILD = 'classic-2026-12-26g';
+const BUILD = 'classic-2026-12-26h';
 let newBuild = false;
 function checkBuild() {
   if (newBuild || wiping) return;
@@ -3336,7 +3336,7 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
 </script>
 <script id="gv3dScript">
 /* =====================================================================
-   🚶 3D 산책 · 드라이브 — 마을건설단 (classic-2026-12-26g)
+   🚶 3D 산책 · 드라이브 — 마을건설단 (classic-2026-12-26h)
    ---------------------------------------------------------------------
    · Three.js r160 (CDN → 페이지 내장 사본 → 안내 문구 순서로 폴백)
    · 마을의 실제 세이브(S)를 읽어 고른 구역의 타일·건물·소품을 그대로 3D로 짓는다.
@@ -3410,6 +3410,22 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
   var BRIDGE_ZOFF = 4;                                // 다리 덱 중심 = 타일 남쪽 가로 도로 경계 (bz(r+1) = 타일 중심 +4)
   var BOUND_X = NC * TS / 2 + 3.2, BOUND_Z = NR * TS / 2 + 3.2;   // 35.2 / 27.2 — 걸을 수 있는 바깥 한계
   var FOGK = 1.45;                                    // 안개 거리 배율 — 넓어진 마을에 맞춰 지평선 안개를 멀리
+  /* ---- 2026-12-26h — 6배 체감 외곽 세계 · 🛣️ 외곽 순환 도로(Outer Ring Loop) ---- */
+  var OUT_FOGK = 2.9;                                 // 안개 far 배율 — 외곽 지형 반경(1000)과 함께 지평선을 멀리
+  var OUT_EXT = 1000;                                 // 바깥 지형 반경 (사방 1000유닛 — 어느 각도에서도 끝이 안개 밖)
+  var RING_XR = 260, RING_ZR = 210, RING_CR = 78;     // 순환로 중심선 반폭(x/z)과 모서리 라운드 반지름
+  var RING_RHW = 3.4, RING_SW = 0.9;                  // 도로 반폭(6.8폭 2차선) · 갓길
+  var RING_DECK = 1.15;                               // 수상 교량·방파제 도로 높이 (강·바다 위)
+  var RING_TEXLEN = 2 * (RING_RHW + RING_SW);         // 도로 텍스처 1회 반복 길이 (8.6)
+  var RING_OUTX = RING_XR + 48, RING_OUTZ = RING_ZR + 48;   // 외곽에서 걸을 수 있는 한계
+  var LOOK_HALF = 8, LOOK_DEPTH = 10;                 // 전망대 쉼터: 도로 방향 반길이 · 바깥쪽 깊이
+  var LOOKOUTS = [
+    { x: -150, z: -RING_ZR, tx: 1, tz: 0, nx: 0, nz: -1 },
+    { x: 150, z: -RING_ZR, tx: 1, tz: 0, nx: 0, nz: -1 },
+    { x: RING_XR, z: -74, tx: 0, tz: 1, nx: 1, nz: 0 },
+    { x: -RING_XR, z: 70, tx: 0, tz: 1, nx: -1, nz: 0 },
+    { x: 96, z: RING_ZR, tx: 1, tz: 0, nx: 0, nz: 1 }
+  ];
 
   var clamp = function (v, a, b) { return Math.min(b, Math.max(a, v)); };
   var lerp = function (a, b, t) { return a + (b - a) * t; };
@@ -3595,6 +3611,29 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
   function addSph(rt, parent, r, x, y, z, material, opt) { return mesh(rt, parent, sphGeo(rt, r, (opt && opt.ws) || 12, (opt && opt.hs) || 10), material, x, y, z, opt); }
   function addCone(rt, parent, r, h, x, y, z, material, opt) { return mesh(rt, parent, coneGeo(rt, r, h, (opt && opt.seg) || 16), material, x, y, z, opt); }
   function addPlane(rt, parent, w, h, material, x, y, z, opt) { return mesh(rt, parent, planeGeo(rt, w, h), material, x, y, z, opt); }
+  // 2026-12-26h — 같은 재질의 조각들을 한 지오메트리로 합쳐 그리기 호출을 줄인다 (조력 발전소 부품용)
+  function mergeMesh(rt, parent, list, material, opt) {
+    var T = rt.THREE, pos = [], nor = [], uv = [], m4 = new T.Matrix4(), e = new T.Euler(), q = new T.Quaternion(), v = new T.Vector3(), s = new T.Vector3(), i, k;
+    for (i = 0; i < list.length; i++) {
+      var it = list[i], g = it.g.index ? it.g.toNonIndexed() : it.g.clone();
+      e.set(it.rx || 0, it.ry || 0, it.rz || 0); q.setFromEuler(e);
+      v.set(it.x || 0, it.y || 0, it.z || 0);
+      s.set(it.sx == null ? 1 : it.sx, it.sy == null ? 1 : it.sy, it.sz == null ? 1 : it.sz);
+      m4.compose(v, q, s); g.applyMatrix4(m4);
+      var pa = g.attributes.position.array, na = g.attributes.normal ? g.attributes.normal.array : null, ua = g.attributes.uv ? g.attributes.uv.array : null;
+      for (k = 0; k < pa.length; k++) pos.push(pa[k]);
+      if (na) for (k = 0; k < na.length; k++) nor.push(na[k]);
+      if (ua) for (k = 0; k < ua.length; k++) uv.push(ua[k]); else for (k = 0; k < pa.length / 3; k++) { uv.push(0); uv.push(0); }
+      g.dispose();
+    }
+    var bg = new T.BufferGeometry();
+    bg.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+    if (nor.length) bg.setAttribute('normal', new T.Float32BufferAttribute(nor, 3)); else bg.computeVertexNormals();
+    bg.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
+    rt.zoneRes.push(bg);
+    var m = new T.Mesh(bg, material); m.castShadow = !(opt && opt.shadow === false); m.receiveShadow = m.castShadow;
+    parent.add(m); return m;
+  }
 
   function halo(rt, parent, x, y, z, scale, color) {
     var T = rt.THREE;
@@ -3631,7 +3670,7 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
         '}'
       ].join('\n')
     });
-    var sky = new T.Mesh(new T.SphereGeometry(300, 32, 18), skyMat);
+    var sky = new T.Mesh(new T.SphereGeometry(1800, 32, 18), skyMat);
     sky.frustumCulled = false; rt.scene.add(sky);
     rt.sky = sky; rt.skyMat = skyMat; rt.globalRes.push(skyMat, sky.geometry);
 
@@ -3643,7 +3682,7 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
     // 별
     var starPos = [], rnd = rngFrom(777), i, k;
     for (i = 0; i < 900; i++) {
-      var th = rnd() * Math.PI * 2, ph = Math.acos(rnd() * 0.94 + 0.02), rr = 280;
+      var th = rnd() * Math.PI * 2, ph = Math.acos(rnd() * 0.94 + 0.02), rr = 1650;
       starPos.push(Math.sin(ph) * Math.cos(th) * rr, Math.cos(ph) * rr, Math.sin(ph) * Math.sin(th) * rr);
     }
     var sg = new T.BufferGeometry(); sg.setAttribute('position', new T.Float32BufferAttribute(starPos, 3));
@@ -3655,11 +3694,11 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
     var cloudMat = new T.SpriteMaterial({ map: cloudTex(rt), color: 0xffffff, transparent: true, opacity: 0.85, depthWrite: false, fog: false });
     rt.cloudMat = cloudMat; rt.globalRes.push(cloudMat);
     rt.clouds = [];
-    for (k = 0; k < 10; k++) {
+    for (k = 0; k < 14; k++) {
       var sp = new T.Sprite(cloudMat);
-      var ang = (k / 10) * Math.PI * 2 + rnd() * 0.5, rad = 120 + rnd() * 95;
-      sp.position.set(Math.cos(ang) * rad, 13 + rnd() * 20, Math.sin(ang) * rad);
-      var sc = 26 + rnd() * 30; sp.scale.set(sc * 1.9, sc * 0.86, 1);
+      var ang = (k / 14) * Math.PI * 2 + rnd() * 0.5, rad = 320 + rnd() * 460;
+      sp.position.set(Math.cos(ang) * rad, 95 + rnd() * 190, Math.sin(ang) * rad);
+      var sc = 70 + rnd() * 110; sp.scale.set(sc * 1.9, sc * 0.86, 1);
       sp.userData.v = 0.5 + rnd() * 0.8; sp.userData.ang = ang; sp.userData.rad = rad;
       rt.scene.add(sp); rt.clouds.push(sp);
     }
@@ -3684,14 +3723,14 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
     var hr = (hc.r + bc.r) * 0.5, hg = (hc.g + bc.g) * 0.5, hb = (hc.b + bc.b) * 0.5;
     rt.horizonRGB = [hr, hg, hb];
     rt.scene.fog.color.setRGB(hr, hg, hb, T.SRGBColorSpace);
-    rt.scene.fog.near = atm.fogNear * FOGK; rt.scene.fog.far = atm.fogFar * FOGK;
+    rt.scene.fog.near = atm.fogNear * FOGK; rt.scene.fog.far = atm.fogFar * FOGK * OUT_FOGK;
 
     rt.hemi.color.set(atm.hemiSky); rt.hemi.groundColor.set(atm.hemiGnd); rt.hemi.intensity = atm.hemiInt;
     rt.sunLight.color.set(atm.sunCol); rt.sunLight.intensity = atm.sunInt;
     rt.sunLight.position.set(sd[0] * 70, sd[1] * 70, sd[2] * 70);
 
     rt.sunSpriteMat.color.set(night ? 0xc9d6ff : 0xfff2cc);
-    var ssc = night ? 22 : 48; rt.sunSprite.scale.set(ssc, ssc, 1);
+    var ssc = night ? 132 : 292; rt.sunSprite.scale.set(ssc, ssc, 1);
     rt.sunSpriteMat.opacity = night ? 0.9 : 1;
 
     rt.starsMat.opacity = night ? atm.starOp : 0;
@@ -3723,7 +3762,7 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       u.uShoreZ.value = SHORE;
       // 물도 먼 곳은 하늘 지평선 색 안개로 사라지게 (바다·강이 지평선까지 이어짐)
       u.uFogColor.value.setRGB(hr, hg, hb);
-      u.uFogNear.value = atm.fogNear * FOGK; u.uFogFar.value = atm.fogFar * FOGK;
+      u.uFogNear.value = atm.fogNear * FOGK; u.uFogFar.value = atm.fogFar * FOGK * OUT_FOGK;
     }
     rt.lampNight = night;
   }
@@ -3986,7 +4025,7 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
     if (z === 0) {
       // 강 — 5번째 열(tx(4)=4)을 세로로 흐른다. 폭 = 타일 한 칸(8), 양쪽(남·북) 끝을 멀리 안개 속까지 이어 붙인다
       var wm = makeWaterMat(rt, { fx: 0.0, fz: 1.0, scale: 1.15 / KS, opacity: 0.94, mode: 0, ripScale: 0.075 });
-      var RIVLEN = 700;
+      var RIVLEN = 2400;
       var rg = new T.PlaneGeometry(TS, RIVLEN);
       var rv = new T.Mesh(rg, wm); rv.rotation.x = -Math.PI / 2; rv.position.set(tx(4), 0.05, 0);
       rt.zoneRes.push(rg); grp.add(rv);
@@ -4019,7 +4058,7 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
     } else if (z === 2) {
       // 바다 — 바닷가 모래줄 끝(SHORE=16)부터 바깥 지평선까지 이어지는 바다
       var sm = makeWaterMat(rt, { fx: 0.14, fz: 1.0, scale: 0.55 / KS, opacity: 0.95, mode: 1, ripScale: 0.10 });
-      var SEAW = 760, SEALEN = 560;
+      var SEAW = 2600, SEALEN = 1700;
       var sg = new T.PlaneGeometry(SEAW, SEALEN);
       var sea = new T.Mesh(sg, sm); sea.rotation.x = -Math.PI / 2; sea.position.set(0, 0.05, SHORE + SEALEN / 2);
       rt.zoneRes.push(sg); grp.add(sea);
@@ -4113,6 +4152,12 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
   function groundYAt(rt, x, z) {
     var by = bridgeDeckYAt(rt, x, z);
     if (by >= 0) return by;
+    if (x < -BOUND_X || x > BOUND_X || z < -BOUND_Z || z > BOUND_Z) {
+      // 2026-12-26h — 마을 밖: 외곽 도로면 도로 높이, 아니면 바깥 지형 높이
+      if (outerRoadDist(rt.zoneIdx, x, z) <= RING_RHW + RING_SW + 0.6 || onLookout(rt.zoneIdx, x, z)) return 0.06 + roadLift(rt.zoneIdx, x, z);
+      if (rt.outerH) return Math.max(0.03, rt.outerH(x, z) + 0.02);
+      return 0.04;
+    }
     var t = tileAt(rt, x, z);
     if (!t) return 0.02;
     var inX = Math.abs(t.fx) <= EDGE, inZ = Math.abs(t.fz) <= EDGE;
@@ -4125,7 +4170,7 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
     return 0.04;
   }
   function walkableAt(rt, x, z) {
-    if (x < -BOUND_X || x > BOUND_X || z < -BOUND_Z || z > BOUND_Z) return false;
+    if (x < -BOUND_X || x > BOUND_X || z < -BOUND_Z || z > BOUND_Z) return outerWalkable(rt, x, z);
     if (bridgeDeckYAt(rt, x, z) >= 0) return true;   // 다리 덱·경사로는 강 위라도 걸어간다
     var t = tileAt(rt, x, z);
     if (!t) return !(rt.zoneIdx === 2 && z >= SHORE);   // 3구역 바깥 바다 쪽은 못 걸어간다
@@ -4145,6 +4190,20 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
     }
     if (!inX) { var kxv = t.fx < 0 ? t.c : t.c + 1; if (!vPass(rt, kxv, t.r)) return false; }
     if (!inZ) { if (!hPass(rt, t.fz < 0 ? t.r : t.r + 1, t.c)) return false; }
+    return true;
+  }
+  // 2026-12-26h — 마을 밖 통행: 순환로·연결로·전망대 위는 언제나, 그 밖은 경사 지지 않은 바깥 땅만
+  function outerWalkable(rt, x, z) {
+    var zid = rt.zoneIdx;
+    if (Math.abs(x) > RING_OUTX || Math.abs(z) > RING_OUTZ) return false;
+    if (outerRoadDist(zid, x, z) <= RING_RHW + RING_SW + 0.6 || onLookout(zid, x, z)) return true;
+    if (zid === 2 && z >= SHORE - 0.3) return false;                     // 3구역 바다
+    if (zid === 0 && Math.abs(x - tx(4)) < HALF + 1.2) return false;     // 1구역 강물
+    if (!rt.outerH) return false;
+    var h = rt.outerH(x, z);
+    if (h > 6.2) return false;                                            // 높은 산·언덕은 못 올라간다
+    var e = 1.1;
+    if (Math.abs(rt.outerH(x + e, z) - h) > 1.15 || Math.abs(rt.outerH(x, z + e) - h) > 1.15) return false;   // 급경사는 자연스러운 절벽
     return true;
   }
 
@@ -4655,30 +4714,156 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
   }
 
   function bTidal(rt, g, b, i, sd) {
+    /* ==================================================================
+       2026-12-26h — 🌊 조력 발전소 3D 디테일 업그레이드
+       · 콘크리트 터빈 하우징 + 쌍 수문(twin sluice gates) · 무거운 강철 리브 · 어두운 취수 아치
+       · 8날개 회전 수차 2기 (오버클럭 시 3.6배 + 전기 테두리 발광)
+       · 수문 위 강철 보행로 + 안전 난간 · 경사 지붕 제어실(밤에는 창문이 따뜻하게 빛남) + '조력 발전소' 간판
+       · 지붕 호박색 경고등 부드럽게 깜빡임 · 수문 아래(바다 쪽) 하얀 물거품 분출
+       ================================================================== */
     var T = rt.THREE;
-    var conc = mat(rt, '#cfd4d8'), steel = mat(rt, '#8b96a0'), blue = mat(rt, '#2f8fd0');
-    addBox(rt, g, 4.6, 0.4, 1.9, 0, 0.4, 0, conc);
-    addBox(rt, g, 4.7, 0.12, 2.0, 0, 0.66, 0, mat(rt, '#e2e6e9'));
-    addBox(rt, g, 1.3, 0.9, 1.1, -1.5, 1.15, 0, mat(rt, '#f4f7f9'));
-    addBox(rt, g, 1.42, 0.1, 1.22, -1.5, 1.64, 0, blue);
-    winMesh(rt, g, 0.4, 0.3, -1.5, 1.2, 0.56, 'win');
-    signBoard(rt, g, 'tidal', '조력', '#2f8fd0', '#ffffff', -1.5, 1.86, 0.4, 0.7, 0.24);
-    for (var s = 0; s < 2; s++) {
-      var x = 0.2 + s * 1.4;
-      addBox(rt, g, 0.5, 0.7, 0.5, x, 0.95, 0, steel);
-      var wheel = new T.Group(); wheel.position.set(x, 0.28, 0.55); g.add(wheel);
-      for (var k = 0; k < 4; k++) {
-        var bl = new T.Mesh(boxGeo(rt, 0.16, 0.7, 0.05), blue);
-        bl.position.set(Math.sin(k * 1.5708) * 0.2, Math.cos(k * 1.5708) * 0.2, 0);
-        bl.rotation.z = -k * 1.5708; wheel.add(bl);
-      }
-      rt.spinners.push({ obj: wheel, speed: 1.0 + s * 0.3, gen: true });
-      // ⚡ 오버클럭 전기 테두리
-      var gm = new T.MeshBasicMaterial({ color: 0x59e0ff, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false });
-      rt.zoneRes.push(gm); rt.genGlowMats.push(gm);
-      var ringT = new T.TorusGeometry(0.34, 0.036, 6, 18); rt.zoneRes.push(ringT);
-      var ring = new T.Mesh(ringT, gm); ring.position.set(x, 0.28, 0.58); g.add(ring);
+    var conc = mat(rt, '#cfd4d8'), concD = mat(rt, '#a3aab0'), concL = mat(rt, '#e6eaed');
+    var steel = mat(rt, '#8b96a0', { roughness: 0.55, metalness: 0.45 }), steelD = mat(rt, '#5b6772', { roughness: 0.55, metalness: 0.45 }), steelB = mat(rt, '#3d4c5b', { roughness: 0.6, metalness: 0.35 });
+    var blue = mat(rt, '#2f8fd0'), blueD = mat(rt, '#1f6ea8'), navy = mat(rt, '#1d3a54'), yellow = mat(rt, '#f2c14e', { roughness: 0.6 }), dark = mat(rt, '#0c141c');
+    var white = mat(rt, '#f2f5f7'), roofM = mat(rt, '#2f6f9e');
+    var B = { conc: [], concD: [], concL: [], steel: [], steelD: [], steelB: [], navy: [], yellow: [], dark: [], white: [], blue: [], roof: [], win: [] };
+    function bxi(arr, w, h, d, x, y, z, o) { o = o || {}; arr.push({ g: boxGeo(rt, w, h, d), x: x, y: y, z: z, ry: o.ry || 0, rx: o.rx || 0, rz: o.rz || 0 }); }
+    function cyi(arr, rT, rB, h, x, y, z, seg, o) { o = o || {}; arr.push({ g: cylGeo(rt, rT, rB, h, seg || 12), x: x, y: y, z: z, ry: o.ry || 0, rx: o.rx || 0, rz: o.rz || 0 }); }
+    var k, sx, gi;
+
+    // ---- 기초 받침 · 터빈 하우징 플랫폼 ----
+    bxi(B.concD, 5.05, 0.34, 3.3, 0, 0.17, 0);
+    bxi(B.conc, 5.0, 0.5, 3.1, 0, 0.5, 0);
+    bxi(B.concL, 5.2, 0.12, 3.3, 0, 0.8, 0);
+    for (sx = -1; sx <= 1; sx += 2) {
+      bxi(B.conc, 0.34, 1.5, 2.4, sx * 2.36, 1.2, 0);
+      bxi(B.concL, 0.42, 0.16, 2.6, sx * 2.36, 2.0, 0);
     }
+    // ---- 교각 3개 (왼쪽·가운데·오른쪽) + 상부 보(릴) ----
+    [-2.02, 0, 2.02].forEach(function (px) {
+      bxi(B.conc, 0.86, 1.7, 1.55, px, 1.62, 0);
+      bxi(B.concL, 0.94, 0.12, 1.65, px, 2.53, 0);
+      bxi(B.concD, 0.2, 1.35, 0.08, px, 1.58, 0.8);
+      bxi(B.concD, 0.2, 1.35, 0.08, px, 1.58, -0.8);
+    });
+    bxi(B.conc, 5.0, 0.42, 1.75, 0, 2.78, 0);
+    bxi(B.concL, 5.1, 0.1, 1.85, 0, 3.03, 0);
+    bxi(B.steelD, 5.0, 0.09, 0.06, 0, 2.62, 0.885);
+    bxi(B.steelD, 5.0, 0.09, 0.06, 0, 2.62, -0.885);
+
+    // ---- 쌍 수문: 어두운 취수 아치 · 강철 수문 패널 + 리브 · 인양 장치 · 8날개 수차 ----
+    [-1.01, 1.01].forEach(function (gx, idx) {
+      // 어두운 취수구 (수차 뒤 그늘)
+      bxi(B.dark, 1.16, 1.62, 0.3, gx, 1.64, 0.02);
+      // 수문 아치 테두리 (강철 반원 아치)
+      var archG = new T.TorusGeometry(0.62, 0.09, 6, 16, Math.PI);
+      rt.zoneRes.push(archG);
+      B.steelD.push({ g: archG, x: gx, y: 1.64, z: -0.13 });
+      // 수문 패널 (강철) — 바다 쪽 면
+      bxi(B.steelB, 1.2, 1.62, 0.1, gx, 1.64, 0.2);
+      for (k = -2; k <= 2; k++) bxi(B.steel, 0.07, 1.62, 0.11, gx + k * 0.24, 1.64, 0.27);
+      bxi(B.steel, 1.2, 0.1, 0.11, gx, 1.2, 0.28);
+      bxi(B.steel, 1.2, 0.1, 0.11, gx, 2.08, 0.28);
+      // 인양 호이스트 빔 · 기어 · 체인
+      bxi(B.steelD, 1.35, 0.12, 0.14, gx, 2.64, -0.66);
+      cyi(B.yellow, 0.1, 0.1, 0.16, gx - 0.34, 2.73, -0.66, 10, { rx: Math.PI / 2 });
+      cyi(B.yellow, 0.1, 0.1, 0.16, gx + 0.34, 2.73, -0.66, 10, { rx: Math.PI / 2 });
+      cyi(B.steel, 0.028, 0.028, 0.34, gx - 0.34, 2.46, -0.66, 6);
+      cyi(B.steel, 0.028, 0.028, 0.34, gx + 0.34, 2.46, -0.66, 6);
+      // 8날개 수차 (수문 앞 · 바다 쪽에서도 보이도록 +z 쪽에도 하나)
+      [0, 1].forEach(function (side) {
+        var wheel = new T.Group(); wheel.position.set(gx, 1.66, side ? 0.42 : -0.36); g.add(wheel);
+        var blades = [];
+        for (var q = 0; q < 8; q++) {
+          var ang = q * Math.PI / 4;
+          blades.push({ g: boxGeo(rt, 0.3, 0.4, 0.06), x: Math.sin(ang) * 0.36, y: Math.cos(ang) * 0.36, z: 0, rz: -ang });
+        }
+        mergeMesh(rt, wheel, blades, blue, { shadow: false });
+        var hub = new T.Mesh(cylGeo(rt, 0.13, 0.13, 0.2, 12), steelD); hub.rotation.x = Math.PI / 2; wheel.add(hub);
+        rt.spinners.push({ obj: wheel, speed: 1.05 + idx * 0.28 + side * 0.12, gen: true });
+        // ⚡ 오버클럭 전기 테두리 (수차 앞쪽만 보이게)
+        if (!side) {
+          var gm = new T.MeshBasicMaterial({ color: 0x59e0ff, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false });
+          rt.zoneRes.push(gm); rt.genGlowMats.push(gm);
+          var ringT = new T.TorusGeometry(0.68, 0.045, 6, 20); rt.zoneRes.push(ringT);
+          var ring = new T.Mesh(ringT, gm); ring.position.set(gx, 1.66, -0.46); g.add(ring);
+        }
+      });
+    });
+
+    // ---- 수문 위 강철 보행로 + 안전 난간 ----
+    bxi(B.steelD, 5.0, 0.07, 0.96, 0, 3.14, 0);
+    bxi(B.steel, 5.0, 0.09, 0.06, 0, 3.2, 0.44);
+    bxi(B.steel, 5.0, 0.09, 0.06, 0, 3.2, -0.44);
+    for (k = 0; k < 7; k++) {
+      var rx = -2.25 + k * 0.75;
+      bxi(B.steel, 0.055, 0.64, 0.055, rx, 3.5, 0.43);
+      bxi(B.steel, 0.055, 0.64, 0.055, rx, 3.5, -0.43);
+    }
+    for (var hh = 0; hh < 2; hh++) {
+      bxi(B.yellow, 4.62, 0.055, 0.055, 0, 3.56 + hh * 0.22, 0.43);
+      bxi(B.yellow, 4.62, 0.055, 0.055, 0, 3.56 + hh * 0.22, -0.43);
+    }
+
+    // ---- 제어실 (왼쪽 릴 위, 경사 지붕 · 창문 · 간판) ----
+    bxi(B.white, 1.14, 0.95, 1.66, -1.85, 3.5, 0);
+    bxi(B.blue, 1.2, 0.12, 1.74, -1.85, 3.1, 0);
+    bxi(B.roof, 1.38, 0.09, 1.96, -1.85, 4.0, 0, { rz: 0.14 });
+    bxi(B.blueD, 1.3, 0.07, 1.86, -1.85, 3.965, 0, { rz: 0.14 });
+    bxi(B.win, 0.76, 0.34, 0.06, -1.85, 3.66, -0.84);
+    bxi(B.win, 0.76, 0.34, 0.06, -1.85, 3.66, 0.84);
+    bxi(B.win, 0.06, 0.5, 0.86, -1.27, 3.55, 0);
+    bxi(B.navy, 0.34, 0.5, 0.05, -1.5, 3.3, 0.855);
+    bxi(B.steelD, 0.28, 0.07, 0.16, -2.32, 3.2, -0.6);
+
+    // ---- '조력 발전소' 간판 (양쪽 면) ----
+    var signTexT = signTex(rt, 'tidal2', '조력 발전소', '#1f6fb0', '#ffffff', { w: 320, h: 76, border: '#7fc8ff' });
+    var sm2 = signMat(rt, signTexT);
+    bxi(B.navy, 2.62, 0.46, 0.06, 0.42, 2.8, -0.93);
+    bxi(B.navy, 2.62, 0.46, 0.06, 0.42, 2.8, 0.93);
+    addPlane(rt, g, 2.5, 0.38, sm2, 0.42, 2.8, -0.97, { ry: Math.PI, shadow: false });
+    addPlane(rt, g, 2.5, 0.38, sm2, 0.42, 2.8, 0.97, { shadow: false });
+
+    // ---- 옥상 경고등 (호박/빨강 — 부드럽게 깜빡임) ----
+    var warn = new T.MeshStandardMaterial({ color: '#ff5a2a', roughness: 0.4, emissive: 0xff3a10, emissiveIntensity: 1.2 });
+    rt.zoneRes.push(warn); rt.warnMats.push(warn);
+    cyi(B.steelD, 0.03, 0.035, 0.42, -1.85, 4.24, 0.42, 6);
+    var beacon = new T.Mesh(sphGeo(rt, 0.15, 10, 8), warn); beacon.position.set(-1.85, 4.52, 0.42); g.add(beacon);
+    halo(rt, g, -1.85, 4.52, 0.42, 2.4);
+    cyi(B.steelD, 0.11, 0.13, 0.08, -1.85, 4.06, 0.42, 8);
+
+    // ---- 합치기 (재질별 1메시 → 그리기 호출 절약) ----
+    mergeMesh(rt, g, B.conc, conc);
+    mergeMesh(rt, g, B.concD, concD);
+    mergeMesh(rt, g, B.concL, concL);
+    mergeMesh(rt, g, B.steel, steel);
+    mergeMesh(rt, g, B.steelD, steelD);
+    mergeMesh(rt, g, B.steelB, steelB);
+    mergeMesh(rt, g, B.navy, navy);
+    mergeMesh(rt, g, B.yellow, yellow);
+    mergeMesh(rt, g, B.dark, dark, { shadow: false });
+    mergeMesh(rt, g, B.white, white);
+    mergeMesh(rt, g, B.blue, blue);
+    mergeMesh(rt, g, B.roof, roofM);
+    mergeMesh(rt, g, B.win, rt.mats.win, { shadow: false });
+
+    // ---- 수문 아래로 쏟아지는 하얀 물거품 (아래쪽 +z = 바다 쪽) ----
+    function churn(w, d, x, z, op, rx2, sx2, pulse, y) {
+      var fm = new T.MeshBasicMaterial({ map: foamTex(rt).clone(), transparent: true, opacity: op, depthWrite: false });
+      fm.map.wrapS = fm.map.wrapT = T.RepeatWrapping; fm.map.repeat.set(rx2, 1); fm.map.needsUpdate = true;
+      rt.zoneRes.push(fm, fm.map);
+      rt.foamMats.push({ mat: fm, sx: sx2, sy: 0.05, pulse: pulse, baseOp: op });
+      var pg = new T.PlaneGeometry(w, d); rt.zoneRes.push(pg);
+      var pm = new T.Mesh(pg, fm); pm.rotation.x = -Math.PI / 2; pm.position.set(x, y == null ? 0.055 : y, z); g.add(pm);
+    }
+    churn(1.5, 0.95, -1.01, 1.08, 0.86, 1.9, 0.24, 3.1);
+    churn(1.5, 0.95, 1.01, 1.08, 0.86, 1.9, 0.24, 3.1);
+    churn(1.9, 1.1, -1.01, 1.68, 0.52, 2.3, -0.14, 2.3, 0.048);
+    churn(1.9, 1.1, 1.01, 1.68, 0.52, 2.3, -0.14, 2.3, 0.048);
+    churn(2.0, 0.7, 0, 1.0, 0.68, 1.5, 0.32, 4.0);
+
+    // 따뜻한 제어실 불빛 (밤 가로등 풀에 등록)
+    rt.lamps.push({ x: g.position.x - 1.85 * BSC, y: g.position.y + 3.6 * BSC, z: g.position.z, color: 0xffd08a, power: 1.5 });
   }
 
   function bGeneric(rt, g, b, i, sd) {
@@ -5104,7 +5289,73 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
   /*  바깥 지형 — 마을 너머 사방 지평선까지: 초원·강·산줄기·바다            */
   /*  (허공 제거: 마을 지면 슬래브 가장자리가 하늘과 맞닿던 문제)          */
   /* ------------------------------------------------------------------ */
-  var OUT_EXT = 300;       // 바깥 지형 반경 (안개 far ≤ 152 보다 훨씬 멀다)
+  /* 2026-12-26h — 외곽 순환로 기하 헬퍼 (SD F · 연결로 · 도로 높이)              */
+  function ringSDF(x, z) {
+    var qx = Math.abs(x) - (RING_XR - RING_CR), qz = Math.abs(z) - (RING_ZR - RING_CR);
+    var ox = Math.max(qx, 0), oz = Math.max(qz, 0);
+    return Math.sqrt(ox * ox + oz * oz) + Math.min(Math.max(qx, qz), 0) - RING_CR;
+  }
+  var _connCache = {};
+  function connList(z) {
+    if (_connCache[z]) return _connCache[z];
+    var L = [], vx = z === 1 ? -16 : -32;                 // 2구역(산 너머)은 서쪽 산기슭을 피해 x=-16에서 올라간다
+    if (z === 2) {
+      L.push({ x0: -32, z0: -24, x1: -32, z1: -RING_ZR });
+      L.push({ x0: 32, z0: -24, x1: 32, z1: -RING_ZR });
+      L.push({ x0: -32, z0: -24, x1: -RING_XR, z1: -24 });
+      L.push({ x0: 32, z0: -24, x1: RING_XR, z1: -24 });
+      L.push({ x0: -34.5, z0: 16, x1: -34.5, z1: RING_ZR });   // 해변 도로 끝 → 해안 방파제 도로로 이어지는 수상 교량
+      L.push({ x0: 34.5, z0: 16, x1: 34.5, z1: RING_ZR });
+    } else if (z === 1) {
+      L.push({ x0: vx, z0: -24, x1: vx, z1: -RING_ZR });
+      L.push({ x0: vx, z0: 24, x1: vx, z1: RING_ZR });
+      L.push({ x0: 32, z0: -24, x1: 32, z1: -RING_ZR });
+      L.push({ x0: 32, z0: 24, x1: 32, z1: RING_ZR });
+      L.push({ x0: -24, z0: -24, x1: -RING_XR, z1: -24 });
+      L.push({ x0: -24, z0: 24, x1: -RING_XR, z1: 24 });
+      L.push({ x0: 32, z0: -24, x1: RING_XR, z1: -24 });
+      L.push({ x0: 32, z0: 24, x1: RING_XR, z1: 24 });
+    } else {
+      L.push({ x0: -32, z0: -24, x1: -32, z1: -RING_ZR });
+      L.push({ x0: -32, z0: 24, x1: -32, z1: RING_ZR });
+      L.push({ x0: 32, z0: -24, x1: 32, z1: -RING_ZR });
+      L.push({ x0: 32, z0: 24, x1: 32, z1: RING_ZR });
+      L.push({ x0: -32, z0: -24, x1: -RING_XR, z1: -24 });
+      L.push({ x0: -32, z0: 24, x1: -RING_XR, z1: 24 });
+      L.push({ x0: 32, z0: -24, x1: RING_XR, z1: -24 });
+      L.push({ x0: 32, z0: 24, x1: RING_XR, z1: 24 });
+    }
+    _connCache[z] = L; return L;
+  }
+  function connDist(cs, x, zz) {
+    var d = 1e9;
+    for (var i = 0; i < cs.length; i++) {
+      var c = cs[i], vx = c.x1 - c.x0, vz = c.z1 - c.z0, L2 = vx * vx + vz * vz || 1;
+      var t = clamp(((x - c.x0) * vx + (zz - c.z0) * vz) / L2, 0, 1);
+      var px = x - (c.x0 + vx * t), pz = zz - (c.z0 + vz * t);
+      var dd = Math.sqrt(px * px + pz * pz);
+      if (dd < d) d = dd;
+    }
+    return d;
+  }
+  function outerRoadDist(z, x, zz) {
+    var r = Math.abs(ringSDF(x, zz));
+    var c = connDist(connList(z), x, zz);
+    return r < c ? r : c;
+  }
+  function onLookout(z, x, zz) {
+    for (var i = 0; i < LOOKOUTS.length; i++) {
+      var L = LOOKOUTS[i], dx = x - L.x, dz = zz - L.z;
+      var a = dx * L.tx + dz * L.tz, b = dx * L.nx + dz * L.nz;
+      if (Math.abs(a) <= LOOK_HALF && b >= -RING_RHW - RING_SW - 0.6 && b <= RING_RHW + LOOK_DEPTH) return true;
+    }
+    return false;
+  }
+  function roadLift(z, x, zz) {        // 도로가 물 위로 들려 있는 높이 (강다리 · 해안 교량)
+    if (z === 2) return RING_DECK * sstep(SHORE, SHORE + 16, zz);
+    if (z === 0) return RING_DECK * (1 - sstep(5.6, 21, Math.abs(x - tx(4))));
+    return 0;
+  }
   function sstep(a, b, x) { var t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }
   function hnoise(x, z) {  // -1..1 부드러운 굴곡
     return Math.sin(x * 0.041 + z * 0.023 + 0.7) * 0.5
@@ -5116,32 +5367,42 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
     return Math.pow(clamp(v, 0, 1), 1.5);
   }
   function makeOuterHeight(rt, z) {
-    var riverX = tx(4);
+    var riverX = tx(4), cs = connList(z);
     return function (x, zz) {
       var dx = Math.max(0, Math.abs(x) - GW / 2), dz = Math.max(0, Math.abs(zz) - GH / 2);
       var dist = Math.sqrt(dx * dx + dz * dz);
       var ramp = sstep(2, 30, dist);
+      var h;
       if (z === 0) {
-        // 강 마을 — 완만한 초원 언덕 + 강이 흐르는 골짜기 (강 폭도 1.6배)
+        // 강 마을 — 완만한 초원 언덕 + 강이 흐르는 골짜기 · 멀리 겹겹이 능선
         var corridor = Math.abs(x - riverX);
         var bank = sstep(5.5 * KS, 17 * KS, corridor);
-        var h = ramp * bank * (2.0 + 3.4 * (0.5 + 0.5 * hnoise(x, zz)) + 7.0 * sstep(55, 220, dist) * (0.5 + 0.5 * hnoise(x * 0.55 + 7, zz * 0.55 - 3)));
+        h = ramp * bank * (2.0 + 3.4 * (0.5 + 0.5 * hnoise(x, zz)) + 7.0 * sstep(55, 220, dist) * (0.5 + 0.5 * hnoise(x * 0.55 + 7, zz * 0.55 - 3))
+            + 24.0 * sstep(230, 560, dist) * (0.3 + 0.7 * ridgeNoise(x, zz, 0.55, 1.3)));
         var dip = (1 - sstep(2.6 * KS, 5.6 * KS, corridor)) * ramp;
-        return h - dip * 0.42;
-      }
-      if (z === 1) {
-        // 산 너머 — 겹겹이 두른 산줄기 (멀수록 높게)
+        h = h - dip * 0.42;
+      } else if (z === 1) {
+        // 산 너머 — 겹겹이 두른 산줄기 (멀수록 높게 · 6배 체감 먼 산맥까지)
         var n1 = 0.5 + 0.5 * hnoise(x * 0.7 + 11, zz * 0.7 - 5);
         var r1 = ridgeNoise(x, zz, 1.0, 0.6);
         var r2 = ridgeNoise(x, zz, 2.15, 2.1);
-        var far = sstep(26, 190, dist);
-        return ramp * (2.6 + 9.5 * n1 + far * (r1 * 34 + r2 * 15 + 9));
+        var r3 = ridgeNoise(x, zz, 0.5, 4.2);
+        var far = sstep(26, 190, dist), far2 = sstep(200, 520, dist);
+        h = ramp * (2.6 + 9.5 * n1 + far * (r1 * 34 + r2 * 15 + 9) + far2 * (r3 * 48 + 14));
+      } else {
+        // 바닷가 — 남쪽 z ≥ SHORE 은 바다(해저), 북·동·서쪽은 해안 언덕과 모래 해변
+        if (zz >= SHORE) return -0.08 - 1.3 * sstep(SHORE, SHORE + 3.5 * KS, zz);
+        var beach = sstep(SHORE - 5.4 * KS, SHORE - 1.4 * KS, zz);
+        var hl = ramp * (1.5 + 4.0 * (0.5 + 0.5 * hnoise(x * 0.8 + 3, zz * 0.8)) + 6.5 * sstep(45, 190, dist) * (0.5 + 0.5 * hnoise(x * 0.5 - 4, zz * 0.5 + 9))
+            + 22.0 * sstep(230, 560, dist) * (0.3 + 0.7 * ridgeNoise(x, zz, 0.55, 2.7)));
+        h = hl * (1 - beach);
       }
-      // 바닷가 — 남쪽 z ≥ SHORE 은 바다(해저), 북·동·서쪽은 해안 언덕과 모래 해변
-      if (zz >= SHORE) return -0.08 - 1.3 * sstep(SHORE, SHORE + 3.5 * KS, zz);
-      var beach = sstep(SHORE - 5.4 * KS, SHORE - 1.4 * KS, zz);
-      var hl = ramp * (1.5 + 4.0 * (0.5 + 0.5 * hnoise(x * 0.8 + 3, zz * 0.8)) + 6.5 * sstep(45, 190, dist) * (0.5 + 0.5 * hnoise(x * 0.5 - 4, zz * 0.5 + 9)));
-      return hl * (1 - beach);
+      // 2026-12-26h — 외곽 순환 도로·연결로 깔린 땅 — 도로 폭 안팎은 반듯하게 깎고 바깥으로 완만히 되돌린다
+      var rd = Math.abs(ringSDF(x, zz));
+      var cd = connDist(cs, x, zz);
+      if (cd < rd) rd = cd;
+      if (rd < RING_RHW + RING_SW + 40) h = h * sstep(RING_RHW + RING_SW + 10, RING_RHW + RING_SW + 40, rd);
+      return h;
     };
   }
   function outerVertexColor(rt, x, zz, h, c) {
@@ -5221,37 +5482,40 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
     var T = rt.THREE, P = rt.P, rnd = rngFrom(7310 + z * 97), list = [], i;
     var winter = rt.seasonId === 'winter';
     var riverX = tx(4);
-    var want = z === 2 ? 300 : (z === 1 ? 470 : 540);
+    var want = z === 2 ? 560 : (z === 1 ? 780 : 840);
+    var ocs = connList(z);
     function okSpot(x, zz) {
       if (Math.abs(x) < GW / 2 + 6.4 && Math.abs(zz) < GH / 2 + 6.4) return false;
+      if (outerRoadDist(z, x, zz) < RING_RHW + RING_SW + 8) return false;      // 순환로·연결로·전망대 자리는 비운다
+      if (Math.abs(x) > 660 || Math.abs(zz) > 640) return false;
       if (z === 0 && Math.abs(x - riverX) < 8 * KS) return false;
       if (z === 2 && zz > tz(NR - 2) - 0.3 * KS) return false;
       return true;
     }
     var clusters = [];
-    for (i = 0; i < 13; i++) {
-      var ang0 = (i / 13) * Math.PI * 2 + rnd() * 0.7, rad0 = (44 + rnd() * 86) * KS;
+    for (i = 0; i < 26; i++) {
+      var ang0 = (i / 26) * Math.PI * 2 + rnd() * 0.5, rad0 = (52 + rnd() * 190) * KS;
       var cx = Math.cos(ang0) * rad0, cz = Math.sin(ang0) * rad0 * 0.9;
-      if (okSpot(cx, cz)) clusters.push({ x: cx, z: cz, r: (7 + rnd() * 10) * KS });
+      if (okSpot(cx, cz)) clusters.push({ x: cx, z: cz, r: (8 + rnd() * 15) * KS });
     }
     var tries = 0, snowLine = z === 1 ? (winter ? 24 : 38) : 999;
-    while (list.length < want && tries++ < 14000) {
+    while (list.length < want && tries++ < 26000) {
       var x, zz;
-      if (clusters.length && rnd() < 0.74) {
+      if (clusters.length && rnd() < 0.68) {
         var cl = clusters[Math.floor(rnd() * clusters.length)];
         var a = rnd() * 6.2832, rr = Math.sqrt(rnd()) * cl.r;
         x = cl.x + Math.cos(a) * rr; zz = cl.z + Math.sin(a) * rr;
       } else {
-        var a2 = rnd() * 6.2832, r2 = (36 + Math.sqrt(rnd()) * 125) * KS;
+        var a2 = rnd() * 6.2832, r2 = (40 + Math.sqrt(rnd()) * 380) * KS;
         x = Math.cos(a2) * r2; zz = Math.sin(a2) * r2 * 0.92;
       }
       if (!okSpot(x, zz)) continue;
       var gy = rt.outerH(x, zz);
       if (gy < 0.02 || gy > snowLine) continue;
       var dist = Math.sqrt(Math.pow(Math.max(0, Math.abs(x) - GW / 2), 2) + Math.pow(Math.max(0, Math.abs(zz) - GH / 2), 2));
-      if (dist > 185) continue;
+      if (dist > 520) continue;
       var con = z === 1 ? rnd() < 0.74 : (rnd() < 0.24 || (winter && rnd() < 0.5));
-      var s = (0.95 + rnd() * 0.8) * (1 + dist * 0.0045) * TSC;
+      var s = (0.95 + rnd() * 0.8) * (1 + dist * 0.0052) * TSC;
       list.push({ x: x, z: zz, y: gy, s: s, con: con });
     }
     if (!list.length) return;
@@ -5290,13 +5554,420 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
     if (ci) { ci.instanceMatrix.needsUpdate = true; if (ci.instanceColor) ci.instanceColor.needsUpdate = true; world.add(ci); }
   }
 
+  /* ================================================================== */
+  /*  2026-12-26h — 외곽 순환 드라이브 도로 (Outer Ring Loop)                  */
+  /*  · 6배 체감 외곽: 520×420 유닛 순환로 · 마을 도로와 연결로 8개              */
+  /*  · 1구역 강다리 · 3구역 해안 방파제 교량 · 전망대 쉼터 · 가드레일 · 가로등    */
+  /* ================================================================== */
+  function ringPath() {
+    if (ringPath.cache) return ringPath.cache;
+    var AX = RING_XR - RING_CR, AZ = RING_ZR - RING_CR, CR = RING_CR, segs = [], L = 0;
+    function addS(x0, z0, x1, z1) { var len = Math.hypot(x1 - x0, z1 - z0); segs.push({ t: 0, x0: x0, z0: z0, x1: x1, z1: z1, len: len }); L += len; }
+    function addA(cx, cz, a0, a1) { var len = Math.abs(a1 - a0) * CR; segs.push({ t: 1, cx: cx, cz: cz, a0: a0, a1: a1, len: len }); L += len; }
+    addS(AX, -RING_ZR, -AX, -RING_ZR);
+    addA(-AX, -AZ, -Math.PI / 2, -Math.PI);
+    addS(-RING_XR, -AZ, -RING_XR, AZ);
+    addA(-AX, AZ, Math.PI, Math.PI / 2);
+    addS(-AX, RING_ZR, AX, RING_ZR);
+    addA(AX, AZ, Math.PI / 2, 0);
+    addS(RING_XR, AZ, RING_XR, -AZ);
+    addA(AX, -AZ, 0, -Math.PI / 2);
+    var cur = 0;
+    for (var i = 0; i < segs.length; i++) { segs[i].s0 = cur; cur += segs[i].len; }
+    ringPath.cache = { segs: segs, L: L };
+    return ringPath.cache;
+  }
+  function ringAt(s) {
+    var p = ringPath(), L = p.L; s = ((s % L) + L) % L;
+    for (var i = 0; i < p.segs.length; i++) {
+      var g = p.segs[i]; if (s > g.s0 + g.len && i < p.segs.length - 1) continue;
+      var u = clamp((s - g.s0) / g.len, 0, 1), x, z, tx, tz;
+      if (!g.t) {
+        x = g.x0 + (g.x1 - g.x0) * u; z = g.z0 + (g.z1 - g.z0) * u;
+        tx = (g.x1 - g.x0) / g.len; tz = (g.z1 - g.z0) / g.len;
+      } else {
+        var a = g.a0 + (g.a1 - g.a0) * u, cs = Math.cos(a), sn = Math.sin(a);
+        x = g.cx + cs * RING_CR; z = g.cz + sn * RING_CR;
+        var dir = g.a1 > g.a0 ? 1 : -1;
+        tx = -sn * dir; tz = cs * dir;
+      }
+      return { x: x, z: z, tx: tx, tz: tz, nx: -tz, nz: tx, s: s };
+    }
+    return { x: 0, z: 0, tx: 1, tz: 0, nx: 0, nz: 1, s: 0 };
+  }
+  function roadTex(rt) {
+    return gtex(rt, 'outerroad', 256, 256, function (g) {
+      var S = 256, sh = Math.round(RING_SW / RING_TEXLEN * S);     // 26.8px 갓길
+      g.fillStyle = '#9d988c'; g.fillRect(0, 0, S, S);
+      var rnd = rngFrom(5511), i;
+      for (i = 0; i < 520; i++) { g.fillStyle = rnd() > 0.5 ? 'rgba(255,255,255,.10)' : 'rgba(0,0,0,.12)'; g.fillRect(rnd() * S, rnd() * S, 2 + rnd() * 3, 2 + rnd() * 3); }
+      g.fillStyle = '#454a54'; g.fillRect(sh, 0, S - sh * 2, S);
+      for (i = 0; i < 620; i++) { g.fillStyle = rnd() > 0.5 ? 'rgba(255,255,255,.055)' : 'rgba(0,0,0,.13)'; g.fillRect(sh + rnd() * (S - sh * 2), rnd() * S, 2 + rnd() * 3, 2 + rnd() * 3); }
+      // 차선 흔적 (바퀴 자국)
+      g.fillStyle = 'rgba(0,0,0,.10)';
+      g.fillRect(sh + (S - sh * 2) * 0.20, 0, (S - sh * 2) * 0.11, S); g.fillRect(sh + (S - sh * 2) * 0.69, 0, (S - sh * 2) * 0.11, S);
+      // 가장자리 흰 실선
+      g.fillStyle = 'rgba(246,247,242,.88)';
+      g.fillRect(sh + 5, 0, 5, S); g.fillRect(S - sh - 10, 0, 5, S);
+      // 가운데 노란 점선 (4.3유닛 길이 · 4.3유닛 간격)
+      g.fillStyle = 'rgba(246,222,140,.92)';
+      g.fillRect(S / 2 - 3.5, 0, 7, Math.round(S * 0.5));
+      // 갓길 경계 암선
+      g.fillStyle = 'rgba(0,0,0,.22)'; g.fillRect(sh - 2, 0, 2, S); g.fillRect(S - sh, 0, 2, S);
+    });
+  }
+  function roadPlainTex(rt) {
+    return gtex(rt, 'outerroad_plain', 128, 128, function (g) {
+      g.fillStyle = '#454a54'; g.fillRect(0, 0, 128, 128);
+      var rnd = rngFrom(6621);
+      for (var i = 0; i < 240; i++) { g.fillStyle = rnd() > 0.5 ? 'rgba(255,255,255,.06)' : 'rgba(0,0,0,.13)'; g.fillRect(rnd() * 128, rnd() * 128, 2 + rnd() * 3, 2 + rnd() * 3); }
+    });
+  }
+  function concatParts(rt, parts) {
+    var T = rt.THREE, pos = [], uv = [], idx = [], base = 0, i, k;
+    for (i = 0; i < parts.length; i++) {
+      var p = parts[i];
+      for (k = 0; k < p.pos.length; k++) pos.push(p.pos[k]);
+      for (k = 0; k < p.uv.length; k++) uv.push(p.uv[k]);
+      for (k = 0; k < p.idx.length; k++) idx.push(p.idx[k] + base);
+      base += p.pos.length / 3;
+    }
+    var bg = new T.BufferGeometry();
+    bg.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+    bg.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
+    bg.setIndex(idx); bg.computeVertexNormals();
+    rt.zoneRes.push(bg); return bg;
+  }
+  function buildOuterRoads(rt, world, z) {
+    var T = rt.THREE, cs = connList(z), i, k, q;
+    var p = ringPath(), L = p.L, ringPts = [], n = Math.ceil(L / 2.4), s;
+    for (i = 0; i <= n; i++) { s = i * L / n; q = ringAt(s); q.v = s / RING_TEXLEN; ringPts.push(q); }
+    var connPts = [];
+    for (i = 0; i < cs.length; i++) {
+      var c = cs[i], vx = c.x1 - c.x0, vz = c.z1 - c.z0, len = Math.hypot(vx, vz), dx = vx / len, dz = vz / len;
+      var arr = [], m = Math.max(2, Math.ceil(len / 2.4));
+      for (k = 0; k <= m; k++) {
+        var d = -1.2 + (len + 1.2) * k / m;
+        arr.push({ x: c.x0 + dx * d, z: c.z0 + dz * d, nx: -dz, nz: dx, tx: dx, tz: dz, v: (d + 1.2) / RING_TEXLEN });
+      }
+      connPts.push(arr);
+    }
+    // ---- 1) 아스팔트 띠 (순환로 + 연결로) — 한 번에 그린다 ----
+    function ribbonGeo(arr, halfW) {
+      var pos = [], uv = [], idx = [], v;
+      for (v = 0; v < arr.length; v++) {
+        var a = arr[v], y = 0.06 + roadLift(z, a.x, a.z);
+        pos.push(a.x - a.nx * halfW, y, a.z - a.nz * halfW, a.x + a.nx * halfW, y, a.z + a.nz * halfW);
+        uv.push(0, a.v, 1, a.v);
+        if (v < arr.length - 1) { var b0 = v * 2; idx.push(b0, b0 + 1, b0 + 2, b0 + 1, b0 + 3, b0 + 2); }
+      }
+      return { pos: pos, uv: uv, idx: idx };
+    }
+    var rparts = [ribbonGeo(ringPts, RING_RHW + RING_SW)];
+    for (i = 0; i < connPts.length; i++) rparts.push(ribbonGeo(connPts[i], RING_RHW + RING_SW));
+    var roadMat = new T.MeshStandardMaterial({ map: roadTex(rt), roughness: 0.93, metalness: 0 });
+    rt.zoneRes.push(roadMat);
+    var roadMesh = new T.Mesh(concatParts(rt, rparts), roadMat); roadMesh.receiveShadow = true; world.add(roadMesh);
+
+    // ---- 2) 교량 옹벽(스커트) · 난간 벽(파라펫) — 물 위로 들린 구간 ----
+    var concD = new T.MeshStandardMaterial({ color: '#8f979d', roughness: 0.95, side: T.DoubleSide });
+    var concL = new T.MeshStandardMaterial({ color: '#dfe3e4', roughness: 0.9, side: T.DoubleSide });
+    rt.zoneRes.push(concD, concL);
+    var skirtPos = [], parapetPos = [];
+    function addQuadTo(arr, a, b, c2, d2) {
+      arr.push(a[0], a[1], a[2], b[0], b[1], b[2], c2[0], c2[1], c2[2], a[0], a[1], a[2], c2[0], c2[1], c2[2], d2[0], d2[1], d2[2]);
+    }
+    function edgeBuild(arr, halfW) {
+      for (var v = 0; v < arr.length - 1; v++) {
+        var a = arr[v], b = arr[v + 1];
+        var yA = 0.06 + roadLift(z, a.x, a.z), yB = 0.06 + roadLift(z, b.x, b.z);
+        if (Math.max(yA, yB) < 0.1) continue;
+        for (var si = -1; si <= 1; si += 2) {
+          var ax = a.x + a.nx * halfW * si, az = a.z + a.nz * halfW * si, bx = b.x + b.nx * halfW * si, bz = b.z + b.nz * halfW * si;
+          // 물 아래까지 내려오는 옹벽
+          addQuadTo(skirtPos, [ax, yA, az], [bx, yB, bz], [bx, -0.9, bz], [ax, -0.9, az]);
+          if (Math.max(yA, yB) > 0.35) {
+            var pw = 0.3, ph = 0.62;
+            var aox = a.x + a.nx * (halfW + pw) * si, aoz = a.z + a.nz * (halfW + pw) * si, box2 = b.x + b.nx * (halfW + pw) * si, boz = b.z + b.nz * (halfW + pw) * si;
+            addQuadTo(parapetPos, [ax, yA - 0.3, az], [bx, yB - 0.3, bz], [bx, yB + ph, bz], [ax, yA + ph, az]);            // 안쪽 면
+            addQuadTo(parapetPos, [aox, yA - 0.3, aoz], [box2, yB - 0.3, boz], [box2, yB + ph, boz], [aox, yA + ph, aoz]);  // 바깥 면
+            addQuadTo(parapetPos, [ax, yA + ph, az], [bx, yB + ph, bz], [box2, yB + ph, boz], [aox, yA + ph, aoz]);          // 윗면
+          }
+        }
+      }
+    }
+    edgeBuild(ringPts, RING_RHW + RING_SW);
+    for (i = 0; i < connPts.length; i++) edgeBuild(connPts[i], RING_RHW + RING_SW);
+    function rawGeo(arr) {
+      var bg = new T.BufferGeometry();
+      bg.setAttribute('position', new T.Float32BufferAttribute(arr, 3));
+      bg.computeVertexNormals(); rt.zoneRes.push(bg); return bg;
+    }
+    if (skirtPos.length) { var skm = new T.Mesh(rawGeo(skirtPos), concD); skm.receiveShadow = true; world.add(skm); }
+    if (parapetPos.length) { var ppm = new T.Mesh(rawGeo(parapetPos), concL); world.add(ppm); }
+
+    // ---- 3) 교각 (물 위 구간) ----
+    var pil = [];
+    function pillarsOf(arr) {
+      var acc = 0, lastD = 99;
+      for (var v = 1; v < arr.length; v++) {
+        var a = arr[v - 1], b = arr[v]; acc += Math.hypot(b.x - a.x, b.z - a.z);
+        var li = roadLift(z, b.x, b.z);
+        if (li < 0.55) { lastD = 99; continue; }
+        if (acc - lastD < 24) continue;
+        lastD = acc;
+        var y = 0.06 + li;
+        for (var si = -1; si <= 1; si += 2) pil.push({ x: b.x + b.nx * (RING_RHW - 0.9) * si, z: b.z + b.nz * (RING_RHW - 0.9) * si, y: y - 0.25, sy: y + 2.0 });
+      }
+    }
+    pillarsOf(ringPts); for (i = 0; i < connPts.length; i++) pillarsOf(connPts[i]);
+    if (pil.length) {
+      var pg = new T.CylinderGeometry(0.72, 0.9, 1, 8); rt.zoneRes.push(pg);
+      var pim = new T.InstancedMesh(pg, mat(rt, '#a3a8ab', { roughness: 0.95 }), pil.length), m4 = new T.Matrix4(), qv = new T.Quaternion(), vv = new T.Vector3(), sv = new T.Vector3();
+      for (i = 0; i < pil.length; i++) {
+        vv.set(pil[i].x, pil[i].y - pil[i].sy / 2, pil[i].z); sv.set(1, pil[i].sy, 1);
+        m4.compose(vv, qv, sv); pim.setMatrixAt(i, m4);
+      }
+      pim.instanceMatrix.needsUpdate = true; world.add(pim);
+    }
+
+    // ---- 4) 육지 구간 가드레일 (바깥쪽) ----
+    var posts = [], bars = [];
+    for (s = 0; s < L; s += 8.5) {
+      var rp = ringAt(s), lf = roadLift(z, rp.x, rp.z);
+      if (lf > 0.25) continue;
+      if (connDist(cs, rp.x, rp.z) < 15) continue;
+      if (onLookout(z, rp.x, rp.z)) continue;
+      var px2 = rp.x + rp.nx * (RING_RHW + RING_SW - 0.22), pz2 = rp.z + rp.nz * (RING_RHW + RING_SW - 0.22);
+      if (Math.abs(px2) > RING_XR + 30 || Math.abs(pz2) > RING_ZR + 30) continue;
+      var gy = rt.outerH ? Math.max(0.0, rt.outerH(px2, pz2)) : 0;
+      posts.push({ x: px2, y: gy + 0.48, z: pz2, ry: Math.atan2(rp.tx, rp.tz) });
+      bars.push({ x: px2, y: gy + 0.86, z: pz2, ry: Math.atan2(rp.tx, rp.tz) });
+    }
+    var railM = mat(rt, '#b8bec4', { roughness: 0.5, metalness: 0.55 });
+    if (posts.length) {
+      var pgeo = new T.BoxGeometry(0.1, 0.96, 0.1), rgeo = new T.BoxGeometry(0.07, 0.16, 8.9); rt.zoneRes.push(pgeo, rgeo);
+      var pim2 = new T.InstancedMesh(pgeo, railM, posts.length), rim2 = new T.InstancedMesh(rgeo, railM, bars.length);
+      var mm = new T.Matrix4(), qq = new T.Quaternion(), ee = new T.Euler(), vv2 = new T.Vector3(), ss = new T.Vector3(1, 1, 1);
+      for (i = 0; i < posts.length; i++) { ee.set(0, posts[i].ry, 0); qq.setFromEuler(ee); vv2.set(posts[i].x, posts[i].y, posts[i].z); mm.compose(vv2, qq, ss); pim2.setMatrixAt(i, mm); }
+      for (i = 0; i < bars.length; i++) { ee.set(0, bars[i].ry, 0); qq.setFromEuler(ee); vv2.set(bars[i].x, bars[i].y, bars[i].z); mm.compose(vv2, qq, ss); rim2.setMatrixAt(i, mm); }
+      pim2.instanceMatrix.needsUpdate = true; rim2.instanceMatrix.needsUpdate = true; world.add(pim2); world.add(rim2);
+    }
+
+    // ---- 5) 가로등 (순환로 · 연결로 · 전망대) ----
+    var lampPoles = [], lampArms = [], lampBulbs = [], guard = 0;
+    function addLamp(x, y0, zz, nx, nz, side) {
+      var top = y0 + 5.2;
+      lampPoles.push({ x: x, y: y0 + 2.6, z: zz });
+      var dx = -nx * side, dz = -nz * side;
+      var ry = Math.atan2(-dz, dx);
+      lampArms.push({ x: x + dx * 0.62, y: top - 0.12, z: zz + dz * 0.62, ry: ry });
+      lampBulbs.push({ x: x + dx * 1.24, y: top - 0.24, z: zz + dz * 1.24 });
+      rt.lamps.push({ x: x + dx * 1.24, y: top - 0.24, z: zz + dz * 1.24, color: 0xffcc80, power: 1.0 });
+    }
+    for (s = 10; s < L; s += 30) {
+      var lp = ringAt(s), lf2 = roadLift(z, lp.x, lp.z), sd = (guard++ % 2) ? 1 : -1;
+      if (connDist(cs, lp.x, lp.z) < 13) continue;
+      if (onLookout(z, lp.x, lp.z)) continue;
+      if (lf2 > 0.25) addLamp(lp.x + lp.nx * (RING_RHW + 0.14) * sd, 0.06 + lf2 + 0.55, lp.z + lp.nz * (RING_RHW + 0.14) * sd, lp.nx, lp.nz, sd);
+      else {
+        var lx2 = lp.x + lp.nx * (RING_RHW + RING_SW + 0.5) * sd, lz2 = lp.z + lp.nz * (RING_RHW + RING_SW + 0.5) * sd;
+        addLamp(lx2, rt.outerH ? Math.max(0.0, rt.outerH(lx2, lz2)) : 0, lz2, lp.nx, lp.nz, sd);
+      }
+    }
+    for (i = 0; i < connPts.length; i++) {
+      var arr2 = connPts[i], acc2 = 0;
+      for (k = 1; k < arr2.length; k++) {
+        var ca = arr2[k - 1], cb = arr2[k]; acc2 += Math.hypot(cb.x - ca.x, cb.z - ca.z);
+      }
+      var total = acc2;
+      for (var dd = 14, ci2 = 0; dd < total - 14; dd += 46, ci2++) {
+        var tS = dd / total, f2 = tS * (arr2.length - 1), fi = Math.floor(f2), fu = f2 - fi;
+        var pa2 = arr2[Math.min(fi, arr2.length - 2)], pb2 = arr2[Math.min(fi + 1, arr2.length - 1)];
+        var cxp = pa2.x + (pb2.x - pa2.x) * fu, czp = pa2.z + (pb2.z - pa2.z) * fu;
+        if (connDist(cs, cxp, czp) < 6) continue;
+        var sdd = (ci2 % 2) ? 1 : -1, lf3 = roadLift(z, cxp, czp);
+        if (lf3 > 0.25) addLamp(cxp + pa2.nx * (RING_RHW + 0.14) * sdd, 0.06 + lf3 + 0.55, czp + pa2.nz * (RING_RHW + 0.14) * sdd, pa2.nx, pa2.nz, sdd);
+        else {
+          var lx3 = cxp + pa2.nx * (RING_RHW + RING_SW + 0.5) * sdd, lz3 = czp + pa2.nz * (RING_RHW + RING_SW + 0.5) * sdd;
+          addLamp(lx3, rt.outerH ? Math.max(0.0, rt.outerH(lx3, lz3)) : 0, lz3, pa2.nx, pa2.nz, sdd);
+        }
+      }
+    }
+    if (lampPoles.length) {
+      var lpg = new T.CylinderGeometry(0.07, 0.11, 5.2, 6), lag = new T.BoxGeometry(1.32, 0.08, 0.08), lbg = new T.SphereGeometry(0.19, 8, 6);
+      rt.zoneRes.push(lpg, lag, lbg);
+      var poleM = mat(rt, '#3f4650', { roughness: 0.6, metalness: 0.4 });
+      var ip1 = new T.InstancedMesh(lpg, poleM, lampPoles.length), ip2 = new T.InstancedMesh(lag, poleM, lampArms.length), ip3 = new T.InstancedMesh(lbg, rt.mats.bulb, lampBulbs.length);
+      var mm2 = new T.Matrix4(), qq2 = new T.Quaternion(), ee2 = new T.Euler(), vv3 = new T.Vector3(), ss2 = new T.Vector3(1, 1, 1);
+      for (i = 0; i < lampPoles.length; i++) { vv3.set(lampPoles[i].x, lampPoles[i].y, lampPoles[i].z); mm2.compose(vv3, qq2.identity(), ss2); ip1.setMatrixAt(i, mm2); }
+      for (i = 0; i < lampArms.length; i++) { ee2.set(0, lampArms[i].ry, 0); qq2.setFromEuler(ee2); vv3.set(lampArms[i].x, lampArms[i].y, lampArms[i].z); mm2.compose(vv3, qq2, ss2); ip2.setMatrixAt(i, mm2); }
+      for (i = 0; i < lampBulbs.length; i++) { vv3.set(lampBulbs[i].x, lampBulbs[i].y, lampBulbs[i].z); mm2.compose(vv3, qq2.identity(), ss2); ip3.setMatrixAt(i, mm2); }
+      ip1.instanceMatrix.needsUpdate = true; ip2.instanceMatrix.needsUpdate = true; ip3.instanceMatrix.needsUpdate = true;
+      world.add(ip1); world.add(ip2); world.add(ip3);
+    }
+
+    // ---- 6) 전망대 쉼터 (도로 바깥쪽 주차장형 풀아웃 + 난간) ----
+    var padMat = new T.MeshStandardMaterial({ map: roadPlainTex(rt), roughness: 0.93 });
+    padMat.map.wrapS = padMat.map.wrapT = T.RepeatWrapping; padMat.map.repeat.set(4, 2.5); padMat.map.needsUpdate = true;
+    rt.zoneRes.push(padMat);
+    var padConc = mat(rt, '#c7cbcc', { roughness: 0.95 });
+    var padPosts = [], padRails = [];
+    for (i = 0; i < LOOKOUTS.length; i++) {
+      var LO = LOOKOUTS[i];
+      var bc = RING_RHW + LOOK_DEPTH / 2 - 0.05;
+      var pcx = LO.x + LO.nx * bc, pcz = LO.z + LO.nz * bc, py = 0.06 + roadLift(z, pcx, pcz);
+      var pry = Math.atan2(-LO.tz, LO.tx);
+      var box = addBox(rt, world, LOOK_HALF * 2, 2.8, LOOK_DEPTH + 0.2, pcx, py - 1.4, pcz, padConc, { ry: pry, shadow: false });
+      box.receiveShadow = true;
+      var pgp = new T.Group(); pgp.position.set(pcx, py + 0.012, pcz); pgp.rotation.y = pry; world.add(pgp);
+      var ppl = new T.Mesh(planeGeo(rt, LOOK_HALF * 2 - 0.35, LOOK_DEPTH - 0.1), padMat); ppl.rotation.x = -Math.PI / 2; ppl.receiveShadow = true; pgp.add(ppl);
+      // 난간: 바깥 가장자리 + 양옆 절반
+      var outZ = LOOK_DEPTH / 2 - 0.1, xw = LOOK_HALF - 0.25;
+      function lw(lx, lz) { return [pcx + LO.tx * lx + LO.nx * lz, pcz + LO.tz * lx + LO.nz * lz]; }
+      for (var qx = -xw; qx <= xw + 0.01; qx += xw * 2 / 5) { var w1 = lw(qx, outZ); padPosts.push({ x: w1[0], y: py + 0.5, z: w1[1], ry: pry }); }
+      for (qx = 1; qx <= 3; qx++) {
+        var w2 = lw(-xw, outZ - qx * (outZ - 0.4) / 3), w3 = lw(xw, outZ - qx * (outZ - 0.4) / 3);
+        padPosts.push({ x: w2[0], y: py + 0.5, z: w2[1], ry: pry }); padPosts.push({ x: w3[0], y: py + 0.5, z: w3[1], ry: pry });
+      }
+      var wc = lw(0, outZ); padRails.push({ x: wc[0], y: py + 0.92, z: wc[1], ry: pry + Math.PI / 2, len: xw * 2 });
+      var wl = lw(-xw, (outZ + 0.4) / 2), wr = lw(xw, (outZ + 0.4) / 2);
+      padRails.push({ x: wl[0], y: py + 0.92, z: wl[1], ry: pry, len: outZ - 0.4 });
+      padRails.push({ x: wr[0], y: py + 0.92, z: wr[1], ry: pry, len: outZ - 0.4 });
+    }
+    if (padPosts.length) {
+      var ppg = new T.BoxGeometry(0.09, 1.0, 0.09), prg = new T.BoxGeometry(1, 0.09, 0.07); rt.zoneRes.push(ppg, prg);
+      var ip4 = new T.InstancedMesh(ppg, railM, padPosts.length), ip5 = new T.InstancedMesh(prg, railM, padRails.length);
+      var mm3 = new T.Matrix4(), qq3 = new T.Quaternion(), ee3 = new T.Euler(), vv4 = new T.Vector3(), ss3 = new T.Vector3(1, 1, 1);
+      for (i = 0; i < padPosts.length; i++) { ee3.set(0, padPosts[i].ry, 0); qq3.setFromEuler(ee3); vv4.set(padPosts[i].x, padPosts[i].y, padPosts[i].z); mm3.compose(vv4, qq3, ss3); ip4.setMatrixAt(i, mm3); }
+      for (i = 0; i < padRails.length; i++) { ee3.set(0, padRails[i].ry, 0); qq3.setFromEuler(ee3); vv4.set(padRails[i].x, padRails[i].y, padRails[i].z); ss3.set(padRails[i].len, 1, 1); mm3.compose(vv4, qq3, ss3); ip5.setMatrixAt(i, mm3); }
+      ip4.instanceMatrix.needsUpdate = true; ip5.instanceMatrix.needsUpdate = true; world.add(ip4); world.add(ip5);
+    }
+  }
+
+  /* ================================================================== */
+  /*  2026-12-26h — 멀리 보이는 외곽 랜드마크 실루엣                              */
+  /*  · 언덕 마을 지붕들 · 능선 풍력단지 · 바다 섬 · 등대                          */
+  /* ================================================================== */
+  function instFill(rt, world, geometry, material, items) {
+    var T = rt.THREE; if (!items.length) return null;
+    rt.zoneRes.push(geometry);
+    var im = new T.InstancedMesh(geometry, material, items.length), m4 = new T.Matrix4(), q = new T.Quaternion(), e = new T.Euler(), v = new T.Vector3(), s = new T.Vector3(), col = new T.Color();
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      e.set(it.rx || 0, it.ry || 0, it.rz || 0, it.order || 'XYZ'); q.setFromEuler(e);
+      v.set(it.x, it.y, it.z); s.set(it.sx == null ? 1 : it.sx, it.sy == null ? 1 : it.sy, it.sz == null ? 1 : it.sz);
+      m4.compose(v, q, s); im.setMatrixAt(i, m4);
+      if (it.color != null) { col.set(it.color); im.setColorAt(i, col); }
+    }
+    im.instanceMatrix.needsUpdate = true;
+    if (im.instanceColor) im.instanceColor.needsUpdate = true;
+    world.add(im); return im;
+  }
+  function buildOuterLandmarks(rt, world, z) {
+    var T = rt.THREE, rnd = rngFrom(9041 + z * 53), outerH = rt.outerH;
+    if (!outerH) return;
+    var wallM = new T.MeshStandardMaterial({ color: '#ffffff', roughness: 0.92 }); rt.zoneRes.push(wallM);
+    var roofM = new T.MeshStandardMaterial({ color: '#ffffff', roughness: 0.85 }); rt.zoneRes.push(roofM);
+    var silM = new T.MeshStandardMaterial({ color: '#eef3f7', roughness: 0.7, metalness: 0.1 }); rt.zoneRes.push(silM);
+    var bWall = [], bRoof = [], spires = [], towers = [], hubs = [], blades = [];
+    var colsW = ['#f2ead8', '#e9dcc4', '#f4efe4', '#dfe7ee', '#f0dcc8', '#e6ddd0'];
+    var colsR = ['#c4573f', '#4f6d8a', '#8b5a3c', '#4e7d5b', '#40485a', '#a8553c'];
+    function findSpot(rMin, rMax, hMin, hMax) {
+      for (var t = 0; t < 70; t++) {
+        var a = rnd() * 6.2832, r = rMin + Math.sqrt(rnd()) * (rMax - rMin);
+        var x = Math.cos(a) * r, zz = Math.sin(a) * r * 0.94;
+        if (Math.abs(x) < GW / 2 + 40 && Math.abs(zz) < GH / 2 + 40) continue;
+        if (outerRoadDist(z, x, zz) < 52) continue;
+        if (z === 0 && Math.abs(x - tx(4)) < 30) continue;
+        if (z === 2 && zz > SHORE - 60) continue;
+        var h = outerH(x, zz);
+        if (h < hMin || h > hMax) continue;
+        return { x: x, z: zz, h: h };
+      }
+      return null;
+    }
+    function town(x, zz, h, n, sc) {
+      for (var i = 0; i < n; i++) {
+        var ox = (rnd() - 0.5) * 50 * sc, oz = (rnd() - 0.5) * 42 * sc, gy = outerH(x + ox, zz + oz);
+        if (gy < 1.5) gy = Math.max(1.5, h);
+        var w = (5 + rnd() * 6) * sc, dd = (5 + rnd() * 6) * sc, hh = (3.6 + rnd() * 4.2) * sc, ry = rnd() * 1.2 - 0.6;
+        bWall.push({ x: x + ox, y: gy + hh / 2 - 0.4, z: zz + oz, sx: w, sy: hh, sz: dd, ry: ry, color: colsW[Math.floor(rnd() * colsW.length)] });
+        bRoof.push({ x: x + ox, y: gy + hh - 0.4 + 1.3 * sc, z: zz + oz, sx: w * 0.86, sy: 2.8 * sc, sz: dd * 0.86, ry: ry + Math.PI / 4, color: colsR[Math.floor(rnd() * colsR.length)] });
+        if (rnd() < 0.14) spires.push({ x: x + ox, y: gy + hh + 3.2 * sc, z: zz + oz, sx: 1.5 * sc, sy: 11 * sc, sz: 1.5 * sc, color: colsW[1] });
+      }
+    }
+    function windFarm(n, rMin, rMax, hMin) {
+      var placed = [];
+      for (var i = 0; i < n; i++) {
+        var sp = null;
+        for (var t = 0; t < 14; t++) {
+          var s2 = findSpot(rMin, rMax, hMin, 220);
+          if (!s2) break;
+          var ok = true; for (var q = 0; q < placed.length; q++) { if (Math.hypot(placed[q].x - s2.x, placed[q].z - s2.z) < 46) { ok = false; break; } }
+          if (ok) { sp = s2; break; }
+        }
+        if (!sp) continue;
+        placed.push(sp);
+        var th = 26 + rnd() * 13, yaw = rnd() * 6.28, y0 = sp.h - 2;
+        towers.push({ x: sp.x, y: y0 + th / 2, z: sp.z, sy: th });
+        hubs.push({ x: sp.x, y: y0 + th + 1.0, z: sp.z, ry: yaw });
+        var a0 = rnd() * 2.1;
+        for (var k = 0; k < 3; k++) {
+          var aa = a0 + k * 2.0944;
+          blades.push({ x: sp.x - Math.sin(aa) * Math.cos(yaw) * 8.4, y: y0 + th + 1.0 + Math.cos(aa) * 8.4, z: sp.z + Math.sin(aa) * Math.sin(yaw) * 8.4, ry: yaw, rz: aa, order: 'YXZ' });
+        }
+      }
+    }
+    if (z === 1) {
+      windFarm(16, 330, 640, 16);
+      for (var t1 = 0; t1 < 4; t1++) { var sp1 = findSpot(300, 560, 3, 20); if (sp1) town(sp1.x, sp1.z, sp1.h, 11 + Math.floor(rnd() * 5), 1.1 + rnd() * 0.5); }
+    } else if (z === 0) {
+      windFarm(10, 360, 650, 9);
+      for (var t2 = 0; t2 < 4; t2++) { var sp2 = findSpot(320, 600, 2, 18); if (sp2) town(sp2.x, sp2.z, sp2.h, 12 + Math.floor(rnd() * 5), 1.1 + rnd() * 0.5); }
+    } else {
+      for (var t4 = 0; t4 < 3; t4++) { var sp4 = findSpot(340, 600, 2, 16); if (sp4 && sp4.z < SHORE - 80) town(sp4.x, sp4.z, sp4.h, 11 + Math.floor(rnd() * 4), 1.1 + rnd() * 0.4); }
+      windFarm(7, 380, 640, 8);
+      // 바다 멀리 섬들 · 등대
+      var isleG = new T.ConeGeometry(1, 1, 8), isleItems = [];
+      var isles2 = [[-330, 330, 17], [120, 430, 20], [-150, 580, 26], [530, 250, 16], [-570, 200, 15], [430, 560, 23], [-420, 470, 19], [620, 420, 22]];
+      for (var t5 = 0; t5 < isles2.length; t5++) {
+        var it = isles2[t5], ih = it[2] * (1.1 + rnd() * 0.5), ir = it[2] * (1.25 + rnd() * 0.4);
+        isleItems.push({ x: it[0], y: ih / 2 - 0.35, z: it[1], sx: ir, sy: ih, sz: ir });
+        isleItems.push({ x: it[0] + ir * 0.35, y: ih * 0.31 - 0.2, z: it[1] - ir * 0.3, sx: ir * 0.72, sy: ih * 0.62, sz: ir * 0.72 });
+      }
+      var isleM = new T.MeshStandardMaterial({ color: rt.P.rock, roughness: 1 }); rt.zoneRes.push(isleM);
+      instFill(rt, world, isleG, isleM, isleItems);
+      // 등대 섬
+      var lx = 285, lz = 360, lgy = 11.6;
+      var lisle = new T.Mesh(isleG, isleM); lisle.position.set(lx, 5.2, lz); lisle.scale.set(30, 11.5, 24); world.add(lisle);
+      var grassM = new T.MeshStandardMaterial({ color: rt.P.hill, roughness: 1 }); rt.zoneRes.push(grassM);
+      var lgrass = new T.Mesh(isleG, grassM); lgrass.position.set(lx, 10.8, lz); lgrass.scale.set(21, 3.4, 16); world.add(lgrass);
+      var white = mat(rt, '#f4f6f8'), red = mat(rt, '#d24a3c'), darkL = mat(rt, '#2f3a46');
+      addCyl(rt, world, 1.8, 2.7, 16, lx, lgy + 8, lz, white, { seg: 12, shadow: false });
+      addCyl(rt, world, 2.15, 2.34, 3.0, lx, lgy + 6.4, lz, red, { seg: 12, shadow: false });
+      addCyl(rt, world, 2.0, 2.16, 3.0, lx, lgy + 12.2, lz, red, { seg: 12, shadow: false });
+      addCyl(rt, world, 2.6, 2.6, 0.6, lx, lgy + 16.4, lz, darkL, { seg: 12, shadow: false });
+      addCyl(rt, world, 1.25, 1.25, 2.2, lx, lgy + 17.8, lz, rt.mats.bulb, { seg: 10, shadow: false });
+      addCone(rt, world, 1.95, 2.5, lx, lgy + 20.15, lz, red, { seg: 10, shadow: false });
+      halo(rt, world, lx, lgy + 17.8, lz, 16);
+    }
+    instFill(rt, world, boxGeo(rt, 1, 1, 1), wallM, bWall);
+    instFill(rt, world, coneGeo(rt, 1, 1, 4), roofM, bRoof);
+    instFill(rt, world, coneGeo(rt, 1, 1, 6), silM, spires);
+    var twG = new T.CylinderGeometry(0.5, 1.0, 1, 6);
+    instFill(rt, world, twG, silM, towers);
+    instFill(rt, world, new T.BoxGeometry(2.2, 2.4, 5.0), silM, hubs);
+    instFill(rt, world, new T.BoxGeometry(1.5, 13.6, 0.5), silM, blades);
+  }
+
   function buildZone(rt, z) {
     var T = rt.THREE, S = gv.S, P = rt.P, i, r, c, j, q;
     rt.zoneIdx = z;
     rt.zoneRes = []; rt.matCache = {}; rt.geoCache = {}; rt.mats = {}; rt.signMats = [];
     rt.lamps = []; rt.spinners = []; rt.npcs = []; rt.cars = []; rt.fountains = []; rt.blockers = []; rt.nearList = [];
     rt.waterMats = []; rt.beacons = []; rt.foamMats = []; rt.part = null; rt.nearIdx = -1; rt.roadNodes = null;
-    rt.genGlowMats = []; rt.festGroup = null; rt.festRes = []; rt.festPart = null; rt.festOn = false; rt.festId = ''; rt.ocOn = isOcOn(); rt.festT = 0;
+    rt.genGlowMats = []; rt.warnMats = []; rt.festGroup = null; rt.festRes = []; rt.festPart = null; rt.festOn = false; rt.festId = ''; rt.ocOn = isOcOn(); rt.festT = 0;
     var world = new T.Group(); rt.world = world; rt.scene.add(world);
 
     rt.mats.win = new T.MeshStandardMaterial({ color: '#9cc8e8', roughness: 0.25, metalness: 0.15, emissive: 0xffc46b, emissiveIntensity: 0.05 });
@@ -5322,6 +5993,10 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
     buildOuterTerrain(rt, world, z);
 
     buildWater(rt, z, world);
+
+    // 2026-12-26h — 외곽 순환 드라이브 도로 · 연결로 · 전망대 · 먼 랜드마크
+    buildOuterRoads(rt, world, z);
+    buildOuterLandmarks(rt, world, z);
 
     // 블록 슬래브 (인도 콘크리트 + 잔디 마당)
     var slabList = [];
@@ -5385,7 +6060,7 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
     rt.lamps = []; rt.spinners = []; rt.npcs = []; rt.cars = []; rt.fountains = []; rt.blockers = []; rt.nearList = [];
     if (rt.outerH) rt.outerH = null;
     rt.waterMats = []; rt.beacons = []; rt.foamMats = []; rt.part = null; rt.nearIdx = -1; rt.roadNodes = null;
-    rt.genGlowMats = [];
+    rt.genGlowMats = []; rt.warnMats = [];
   }
 
   /* ------------------------------------------------------------------ */
@@ -5499,7 +6174,7 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       pl.speed = moving ? sp : 0;
     } else {
       var throttle = iy, steer = ix;
-      var maxV = (sprint ? 14.2 : 9.8) * (rt.ocOn ? 1.8 : 1), acc = 11.5 * (rt.ocOn ? 1.55 : 1), v = pl.speed;   // ⚡ 오버클럭이면 주행 속도 1.8배
+      var maxV = (sprint ? 18.6 : 12.6) * (rt.ocOn ? 1.8 : 1), acc = 13.5 * (rt.ocOn ? 1.55 : 1), v = pl.speed;   // 2026-12-26h: 6배 넓어진 외곽 순환로 — 주행 최고속도 상향 (오버클럭이면 1.8배)
       if (throttle > 0.1) v += acc * throttle * dt;
       else if (throttle < -0.1) v += acc * 0.7 * throttle * dt;
       else v *= Math.exp(-1.7 * dt);
@@ -5551,6 +6226,12 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
     if (rt.outerH) { var oh = rt.outerH(cx, cz); if (oh > 0.01 && cy < oh + 0.85) cy = oh + 0.85; }
     rt.camera.position.set(cx, cy, cz);
     rt.camera.lookAt(cam.tx, cam.ty, cam.tz);
+    // 해 그림자가 플레이어 주변을 따라다니게 (외곽 순환로에서도 그림자 유지)
+    var sdm = rt.atm && rt.atm.sunDir;
+    if (sdm && rt.sunLight) {
+      rt.sunLight.position.set(pl.x + sdm[0] * 70, sdm[1] * 70, pl.z + sdm[2] * 70);
+      rt.sunLight.target.position.set(pl.x, pl.y, pl.z); rt.sunLight.target.updateMatrixWorld();
+    }
   }
 
   /* ------------------------------------------------------------------ */
@@ -5634,11 +6315,16 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
     for (i = 0; i < rt.beacons.length; i++) {
       var b = rt.beacons[i]; b.grp.rotation.y += dt * 2.7; b.mat.opacity = rt.night ? 0.24 : 0;
     }
+    // 2026-12-26h — 조력 발전소 옥상 경고등: 부드럽게 깜빡인다
+    for (i = 0; i < (rt.warnMats || []).length; i++) {
+      rt.warnMats[i].emissiveIntensity = (rt.night ? 3.4 : 1.15) * (0.45 + 0.55 * (0.5 + 0.5 * Math.sin(rt.t * 2.4 + i * 1.9)));
+    }
   }
   function updateFoam(rt, dt) {
     for (var i = 0; i < (rt.foamMats || []).length; i++) {
       var f = rt.foamMats[i];
       if (f.mat.map) { f.mat.map.offset.x += f.sx * dt; f.mat.map.offset.y += f.sy * dt; }
+      if (f.pulse) f.mat.opacity = f.baseOp * (0.78 + 0.22 * Math.sin(rt.t * f.pulse + i * 1.3));
     }
     if (rt.mats.fountWater) rt.mats.fountWater.emissiveIntensity = 0.22 + (rt.night ? 0.8 : 0) + Math.sin(rt.t * (rt.ocOn ? 3.4 : 2.2)) * 0.1;
   }
@@ -5901,9 +6587,9 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
     var cam = RT.camera.position;
     RT.sky.position.copy(cam); RT.stars.position.copy(cam);
     var sd = RT.atm.sunDir;
-    RT.sunSprite.position.set(cam.x + sd[0] * 245, cam.y + sd[1] * 245, cam.z + sd[2] * 245);
+    RT.sunSprite.position.set(cam.x + sd[0] * 1500, cam.y + sd[1] * 1500, cam.z + sd[2] * 1500);
     for (i = 0; i < RT.clouds.length; i++) {
-      var c = RT.clouds[i]; c.userData.ang += dt * 0.0045 * c.userData.v;
+      var c = RT.clouds[i]; c.userData.ang += dt * 0.0022 * c.userData.v;
       c.position.x = Math.cos(c.userData.ang) * c.userData.rad; c.position.z = Math.sin(c.userData.ang) * c.userData.rad;
     }
     RT.renderer.render(RT.scene, RT.camera);
@@ -6139,7 +6825,7 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       if (pts.size >= 2) {  // 두 손가락 — 확대
         var arr = []; pts.forEach(function (v) { arr.push(v); });
         var d0 = Math.hypot(arr[0].x - arr[1].x, arr[0].y - arr[1].y);
-        if (rt.pinch) rt.cam.dist = clamp(rt.cam.dist * (rt.pinch / Math.max(1, d0)), 5.5, 42);
+        if (rt.pinch) rt.cam.dist = clamp(rt.cam.dist * (rt.pinch / Math.max(1, d0)), 5.5, 70);
         rt.pinch = d0; return;
       }
       rt.cam.yaw -= dx * 0.0055; rt.cam.pitch = clamp(rt.cam.pitch + dy * 0.004, 0.1, 1.28);
@@ -6155,7 +6841,7 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
     cv.addEventListener('pointerup', endPtr); cv.addEventListener('pointercancel', endPtr);
     cv.addEventListener('lostpointercapture', endPtr);
     cv.addEventListener('pointerleave', endPtr);
-    cv.addEventListener('wheel', function (e) { e.preventDefault(); rt.cam.dist = clamp(rt.cam.dist * Math.exp(e.deltaY * 0.001), 5.5, 42); }, { passive: false });
+    cv.addEventListener('wheel', function (e) { e.preventDefault(); rt.cam.dist = clamp(rt.cam.dist * Math.exp(e.deltaY * 0.001), 5.5, 70); }, { passive: false });
   }
 
   /* ------------------------------------------------------------------ */
@@ -6176,8 +6862,8 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
     renderer.outputColorSpace = T.SRGBColorSpace;
 
     var scene = new T.Scene();
-    scene.fog = new T.Fog('#d6efff', 46 * FOGK, 142 * FOGK);
-    var camera = new T.PerspectiveCamera(52, window.innerWidth / Math.max(1, window.innerHeight), 0.1, 700);
+    scene.fog = new T.Fog('#d6efff', 46 * FOGK, 142 * FOGK * OUT_FOGK);
+    var camera = new T.PerspectiveCamera(52, window.innerWidth / Math.max(1, window.innerHeight), 0.2, 3200);
 
     var rt = {
       THREE: T, renderer: renderer, scene: scene, camera: camera, canvas: canvas,
@@ -6304,7 +6990,7 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
 /* 홈 화면에 추가(설치) 지원 — 실패해도 게임에는 영향 없음 */
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js?v=10', { updateViaCache: 'none' }).then(reg => {
+    navigator.serviceWorker.register('sw.js?v=11', { updateViaCache: 'none' }).then(reg => {
       try { reg.update(); } catch (e) { }
     }).catch(() => { });
   });
